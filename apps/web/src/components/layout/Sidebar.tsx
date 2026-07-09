@@ -634,31 +634,52 @@ export function Sidebar({
           </div>
         )}
 
-        {/* Navigation */}
-        <nav className={cn("pt-2 pb-1 flex-shrink-0 space-y-1", isCollapsed ? "px-1" : "px-3")}>
-          {!isCollapsed && (
-            <div className="px-3 pb-1 text-[10px] font-semibold text-soft uppercase tracking-wider">
-              TRA CỨU
-            </div>
-          )}
-          {/* New Chat Button */}
-          <div className={cn("flex-shrink-0", isCollapsed ? "py-2 px-1" : "px-0 py-3")}>
-            <button
-              type="button"
-              onClick={handleNewChat}
-              className={cn(
-                "flex items-center justify-center transition-all duration-200 cursor-pointer font-medium border active:scale-[0.98] shadow-sm",
-                isCollapsed
-                  ? "w-9 h-9 mx-auto bg-[#0B3030] hover:bg-[#072424] text-white rounded-xl border-[#0B3030]"
-                  : "w-full gap-2.5 px-4 py-3 bg-[#0B3030] hover:bg-[#072424] text-white rounded-xl border-[#0B3030] text-[13.5px]"
+        {/* New Chat Button */}
+        <div className={cn("flex-shrink-0", isCollapsed ? "py-2 px-1" : "px-3 py-4")}>
+          <button
+            type="button"
+            onClick={handleNewChat}
+            className={cn(
+              "flex items-center justify-center transition-all duration-200 cursor-pointer font-medium border active:scale-[0.98] shadow-sm w-full",
+              isCollapsed
+                ? "w-9 h-9 mx-auto bg-[#0B3030] hover:bg-[#072424] text-white rounded-xl border-[#0B3030]"
+                : "gap-2.5 px-4 py-3 bg-[#0B3030] hover:bg-[#072424] text-white rounded-xl border-[#0B3030] text-[13.5px]"
+            )}
+            title={language === "en" ? "New Chat" : "Cuộc trò chuyện mới"}
+            aria-label={language === "en" ? "New Chat" : "Cuộc trò chuyện mới"}
+          >
+            <Plus className="w-4 h-4 text-[#D4AF37] flex-shrink-0" />
+            {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>Cuộc trò chuyện mới</span>}
+          </button>
+        </div>
+
+        {/* Search input for past chats */}
+        {!isCollapsed && (
+          <div className="px-3 pb-2 flex-shrink-0">
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted/80 pointer-events-none" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Tìm cuộc trò chuyện..."
+                className="w-full pl-9 pr-8 py-2 rounded-xl border border-hairline/60 bg-surface-soft/40 focus:bg-white focus:border-[#cc785c]/60 focus:shadow-[0_0_0_2px_rgba(204,120,92,0.06)] text-[12.5px] text-ink placeholder:text-muted/70 transition-all outline-none font-sans"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-[14px] bg-transparent border-0 cursor-pointer p-0.5"
+                >
+                  ×
+                </button>
               )}
-              title={language === "en" ? "New Chat" : "Cuộc trò chuyện mới"}
-              aria-label={language === "en" ? "New Chat" : "Cuộc trò chuyện mới"}
-            >
-              <Plus className="w-4 h-4 text-[#D4AF37] flex-shrink-0" />
-              {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>Cuộc trò chuyện mới</span>}
-            </button>
+            </div>
           </div>
+        )}
+
+        {/* Navigation */}
+        <nav className={cn("pt-1 pb-1 flex-shrink-0 space-y-1", isCollapsed ? "px-1" : "px-3")}>
           {navGroups.map((group) => (
             <div key={group.label} className="space-y-1 pt-2 first:pt-1">
               {!isCollapsed && (
@@ -698,22 +719,6 @@ export function Sidebar({
             </div>
           ))}
         </nav>
-
-        {/* Search input for past chats */}
-        {!isCollapsed && (
-          <div className="px-3 pt-2 pb-1 flex-shrink-0">
-            <div className="relative">
-              <IconSearch className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-muted pointer-events-none" />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Tìm cuộc trò chuyện..."
-                className="w-full pl-8 pr-2.5 py-1.5 rounded-lg border border-hairline bg-[rgba(20,20,18,.02)] dark:bg-white/5 text-[12px] text-ink placeholder-soft focus:bg-white dark:focus:bg-[#1f1e1b] focus:border-coral transition-colors outline-none"
-              />
-            </div>
-          </div>
-        )}
 
         {/* Divider */}
         <div className={cn("mt-3 border-t border-hairline", isCollapsed ? "mx-2" : "mx-3")} />
