@@ -4,7 +4,7 @@ import { useChatStore } from "@/stores/chatStore";
 import { useUIStore } from "@/stores/uiStore";
 import { useAuthStore } from "@/stores/authStore";
 import { cn } from "@/lib/utils/cn";
-import { Send, Paperclip, Search, Copy, ThumbsUp, ThumbsDown, RefreshCw, Share2, Square, Check, Key, Settings, ChevronDown, Sliders, ChevronRight, AlertCircle, Bot, Sparkles } from "lucide-react";
+import { Send, Paperclip, Search, Copy, ThumbsUp, ThumbsDown, RefreshCw, Share2, Square, Check, Key, Settings, ChevronDown, Sliders, ChevronRight, AlertCircle, Bot, Sparkles, BookOpen, Compass, Milestone } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Message, Citation } from "@/types";
@@ -404,21 +404,97 @@ function Tag({
    Empty State
    ======================================== */
 
-function EmptyState({ onSuggestion }: { onSuggestion: (text: string) => void }) {
+function WelcomeGreeting() {
   const user = useAuthStore((s) => s.user);
   return (
-    <div
-      className="flex flex-col items-center justify-center h-full px-8 py-12"
-      style={{ textAlign: "center" }}
-    >
-      <h2
-        className="mb-8 font-sans font-normal tracking-tight text-center leading-tight text-[#2d2a26] dark:text-stone-200 animate-fade-in"
-        style={{
-          fontSize: "clamp(24px, 5vw, 40px)",
-        }}
-      >
-        {user?.username ? `Đến lượt bạn rồi, ${user.username} thân mến!` : "Chào mừng đến với HistoriAI"}
-      </h2>
+    <div className="flex flex-col items-center justify-center w-full text-center space-y-6 animate-fade-in">
+      {/* Title */}
+      <div className="space-y-3">
+        <h2
+          className="font-serif tracking-tight text-stone-900 dark:text-stone-100"
+          style={{
+            fontFamily: "var(--font-display)",
+            fontSize: "clamp(2.5rem, 5vw, 3.5rem)",
+            fontWeight: 400,
+            lineHeight: 1.15,
+          }}
+        >
+          Chào <span className="text-[#cc785c] font-medium">{user?.username || "bạn nghiên cứu"}</span>,
+        </h2>
+        <p
+          className="font-sans font-light tracking-wide text-stone-600 dark:text-stone-400 max-w-[540px] mx-auto"
+          style={{
+            fontSize: "clamp(16px, 3.5vw, 18.5px)",
+            lineHeight: 1.6,
+          }}
+        >
+          Tôi là trợ lý ảo <span className="font-medium text-stone-800 dark:text-stone-200">HistoriAI</span>. Hôm nay bạn muốn tìm hiểu sự kiện lịch sử nào?
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function WelcomeSuggestions({ onSuggestion }: { onSuggestion: (text: string) => void }) {
+  const suggestions = [
+    {
+      text: "Diễn biến chính chiến dịch Điện Biên Phủ 1954",
+      tag: "Chiến dịch",
+      icon: Compass,
+    },
+    {
+      text: "Sự kiện Lý Công Uẩn dời đô về Thăng Long 1010",
+      tag: "Dời đô",
+      icon: Milestone,
+    },
+    {
+      text: "Nội dung cốt lõi của Hiệp định Giơ-né-vơ 1954",
+      tag: "Hiệp định",
+      icon: BookOpen,
+    }
+  ];
+
+  return (
+    <div className="w-full space-y-8 animate-fade-in mt-2">
+      {/* Suggestions Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full">
+        {suggestions.map((item, idx) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={idx}
+              onClick={() => onSuggestion(item.text)}
+              className="group relative flex flex-col justify-between p-6 text-left transition-all duration-300 bg-gradient-to-br from-white/90 to-[#fcfaf7]/90 dark:from-[#1c1a17]/90 dark:to-[#161513]/90 backdrop-blur-md border border-[#e8dfcb]/60 dark:border-stone-800/80 rounded-2xl hover:from-[#fdfcfb] hover:to-[#fcfaf7] dark:hover:from-[#201d1a] dark:hover:to-[#1a1917] hover:border-[#cc785c]/40 dark:hover:border-[#cc785c]/40 hover:shadow-[0_12px_30px_rgba(204,120,92,0.06)] hover:-translate-y-1 hover:scale-[1.01] h-40 cursor-pointer overflow-hidden shadow-sm"
+            >
+              {/* Subtle top light reflection glow effect */}
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#cc785c]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              
+              {/* Top Row - Badge & Index */}
+              <div className="flex items-center justify-between w-full">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100/60 dark:bg-stone-800/60 border border-stone-200/30 dark:border-stone-700/30">
+                  <Icon size={12} className="text-[#cc785c]" />
+                  <span className="text-[10px] font-mono tracking-wider text-stone-500 dark:text-stone-400 uppercase font-medium">
+                    {item.tag}
+                  </span>
+                </div>
+                <span className="text-[11px] font-mono text-[#cc785c]/50 group-hover:text-[#cc785c] transition-colors font-semibold">
+                  0{idx + 1}
+                </span>
+              </div>
+
+              {/* Bottom Row - Text & Accent Arrow */}
+              <div className="flex items-end justify-between w-full mt-4">
+                <span className="text-[14.5px] font-sans font-light leading-relaxed text-stone-700 dark:text-stone-300 group-hover:text-stone-900 dark:group-hover:text-stone-100 transition-colors pr-3">
+                  {item.text}
+                </span>
+                <span className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full bg-stone-100/80 dark:bg-stone-800/80 text-stone-500 border border-stone-200/40 dark:border-stone-700/40 group-hover:bg-[#cc785c] group-hover:text-white group-hover:border-[#cc785c] transition-all duration-300 shadow-sm">
+                  <ChevronRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -686,6 +762,7 @@ interface InputBarProps {
   activeProvider: string;
   activeModel: string;
   isKeyMissing?: boolean;
+  dropdownPosition?: "top" | "bottom";
 }
 
 const InputBar = memo(function InputBar({
@@ -699,13 +776,12 @@ const InputBar = memo(function InputBar({
   activeProvider,
   activeModel,
   isKeyMissing,
+  dropdownPosition = "top",
 }: InputBarProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const [showFilters, setShowFilters] = useState(false);
-  const [selectedPeriods, setSelectedPeriods] = useState<string[]>(["1945-1954", "1954-1975"]);
-  const [selectedSources, setSelectedSources] = useState<string[]>(["docs"]);
+  const modelToggleBtnRef = useRef<HTMLButtonElement>(null);
 
   // Model selection dropdown states
   const [showModelDropdown, setShowModelDropdown] = useState(false);
@@ -715,7 +791,12 @@ const InputBar = memo(function InputBar({
   // Close dropdown on click outside
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node) &&
+        modelToggleBtnRef.current &&
+        !modelToggleBtnRef.current.contains(e.target as Node)
+      ) {
         setShowModelDropdown(false);
       }
     };
@@ -807,84 +888,7 @@ const InputBar = memo(function InputBar({
 
   return (
     <form onSubmit={onSubmit} className="mx-auto w-full max-w-[760px] px-4 pb-6 relative">
-      {/* Advanced Search Filters Popover */}
-      {showFilters && (
-        <div className="w-full mb-3 animate-fade-in text-left">
-          <div
-            className="rounded-2xl border border-[#e7e1d8] bg-white/95 p-4 shadow-[0_10px_25px_rgba(0,0,0,0.06)] backdrop-blur-md"
-            style={{ border: "1px solid var(--hairline-soft)" }}
-          >
-            <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#f5f1ea]">
-              <span className="text-[12px] font-bold text-[#2d2a26] uppercase tracking-wider flex items-center gap-1.5">
-                <Search size={13} style={{ color: "var(--coral)" }} /> Bộ lọc RAG Nâng cao (Lịch sử 1945–1975)
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowFilters(false)}
-                className="text-[11px] font-medium hover:underline"
-                style={{ color: "var(--coral)" }}
-              >
-                Đóng bộ lọc
-              </button>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[12px]">
-              {/* Period filters */}
-              <div>
-                <p className="font-semibold text-[#6f675d] mb-2">Thời kỳ lịch sử</p>
-                <div className="flex flex-col gap-1.5">
-                  <label className="flex items-center gap-2 cursor-pointer text-[#2d2a26] hover:text-black">
-                    <input
-                      type="checkbox"
-                      checked={selectedPeriods.includes("1945-1954")}
-                      onChange={(e) => {
-                        if (e.target.checked) setSelectedPeriods([...selectedPeriods, "1945-1954"]);
-                        else setSelectedPeriods(selectedPeriods.filter(p => p !== "1945-1954"));
-                      }}
-                      className="cursor-pointer"
-                      style={{ accentColor: "var(--coral)" }}
-                    />
-                    Kháng chiến chống Pháp (1945–1954)
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer text-[#2d2a26] hover:text-black">
-                    <input
-                      type="checkbox"
-                      checked={selectedPeriods.includes("1954-1975")}
-                      onChange={(e) => {
-                        if (e.target.checked) setSelectedPeriods([...selectedPeriods, "1954-1975"]);
-                        else setSelectedPeriods(selectedPeriods.filter(p => p !== "1954-1975"));
-                      }}
-                      className="cursor-pointer"
-                      style={{ accentColor: "var(--coral)" }}
-                    />
-                    Kháng chiến chống Mỹ (1954–1975)
-                  </label>
-                </div>
-              </div>
-
-              {/* Source filters */}
-              <div>
-                <p className="font-semibold text-[#6f675d] mb-2">Kho tri thức liên kết</p>
-                <div className="flex flex-col gap-1.5">
-                  <label className="flex items-center gap-2 cursor-pointer text-[#2d2a26] hover:text-black">
-                    <input
-                      type="checkbox"
-                      checked={selectedSources.includes("docs")}
-                      onChange={(e) => {
-                        if (e.target.checked) setSelectedSources([...selectedSources, "docs"]);
-                        else setSelectedSources(selectedSources.filter(s => s !== "docs"));
-                      }}
-                      className="cursor-pointer"
-                      style={{ accentColor: "var(--coral)" }}
-                    />
-                    Tư liệu văn kiện thư viện (RAG Docs)
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Attached File Preview Tag */}
       {attachedFile && (
@@ -934,19 +938,6 @@ const InputBar = memo(function InputBar({
           <Paperclip size={17} />
         </button>
 
-        {/* Filter Toggle Button */}
-        <button
-          type="button"
-          onClick={() => setShowFilters(!showFilters)}
-          className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors mb-0.5 cursor-pointer",
-            showFilters ? "text-[var(--coral)] bg-[#cc785c]/10" : "text-[#6f675d] hover:bg-[#f5f1ea]"
-          )}
-          title="Bộ lọc RAG nâng cao"
-          aria-label="Bộ lọc RAG nâng cao"
-        >
-          <Sliders size={17} />
-        </button>
 
         {/* Textarea */}
         <textarea
@@ -965,6 +956,7 @@ const InputBar = memo(function InputBar({
         {/* Model Selector inside Input Bar */}
         <div className="relative mb-0.5 self-end">
           <button
+            ref={modelToggleBtnRef}
             type="button"
             onClick={() => setShowModelDropdown(!showModelDropdown)}
             className="flex h-9 items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-soft hover:bg-surface-strong text-muted hover:text-ink transition-colors border border-hairline/40 cursor-pointer text-[12px] font-medium"
@@ -987,15 +979,23 @@ const InputBar = memo(function InputBar({
           </button>
 
           {showModelDropdown && (
-            <div className="absolute bottom-full right-0 mb-3 z-50">
+            <div
+              className={cn(
+                "absolute right-0 z-50",
+                dropdownPosition === "bottom" ? "top-full mt-3" : "bottom-full mb-3"
+              )}
+            >
               <div
                 ref={dropdownRef}
-                className="w-[520px] bg-canvas border border-hairline rounded-[24px] shadow-2xl p-4.5 flex flex-col gap-4 animate-scale-up text-left font-sans"
+                className={cn(
+                  "w-[350px] bg-canvas border border-hairline rounded-[22px] shadow-2xl p-4 flex flex-col gap-3.5 text-left font-sans",
+                  dropdownPosition === "bottom" ? "origin-top-right animate-scale-up" : "origin-bottom-right animate-scale-up"
+                )}
               >
                 {/* Header */}
-                <div className="flex items-center justify-between border-b border-hairline pb-3">
-                  <span className="text-[12.5px] font-bold text-ink uppercase tracking-wider opacity-85">
-                    Cấu hình nhà cung cấp & mô hình
+                <div className="flex items-center justify-between border-b border-hairline/60 pb-2.5">
+                  <span className="text-[12px] font-bold text-ink uppercase tracking-wider opacity-85">
+                    Mô hình ngôn ngữ
                   </span>
                   <button
                     type="button"
@@ -1003,203 +1003,166 @@ const InputBar = memo(function InputBar({
                       setShowModelDropdown(false);
                       window.dispatchEvent(new CustomEvent("open_settings", { detail: { tab: "ai_api" } }));
                     }}
-                    className="text-[11.5px] text-[#cc785c] hover:underline flex items-center gap-1.5 border-0 bg-transparent cursor-pointer font-semibold transition-colors"
+                    className="text-[11px] text-[#cc785c] hover:underline flex items-center gap-1.5 border-0 bg-transparent cursor-pointer font-semibold transition-colors"
                   >
-                    <Settings size={13} /> Thiết lập API
+                    <Settings size={12} /> Thiết lập API
                   </button>
                 </div>
 
-                {/* Grid Layout: Left is providers, Right is models of selected provider */}
-                <div className="grid grid-cols-12 gap-4.5 min-h-[240px]">
-                  {/* Providers Column */}
-                  <div className="col-span-4 flex flex-col gap-1.5 border-r border-hairline pr-3.5">
-                    <span className="text-[9.5px] font-bold text-muted uppercase tracking-widest mb-1.5">
-                      Nhà cung cấp
-                    </span>
-                    {(() => {
-                      const activeProviders = PROVIDERS.filter((prov) => {
-                        if (prov.id === "ollama") return true;
-                        const keyName = prov.id === "9router" ? "router_key" : `${prov.id}_key`;
-                        const key = localStorage.getItem(keyName);
-                        return key && key.trim() !== "";
-                      });
+                {/* Provider selection tabs (Horizontal row) */}
+                {(() => {
+                  const activeProviders = PROVIDERS.filter((prov) => {
+                    if (prov.id === "ollama") return true;
+                    const keyName = prov.id === "9router" ? "router_key" : `${prov.id}_key`;
+                    const key = localStorage.getItem(keyName);
+                    return key && key.trim() !== "";
+                  });
 
-                      if (activeProviders.length === 0) {
-                        return (
-                          <div className="text-[11.5px] text-muted py-4 text-center leading-relaxed">
-                            Chưa cấu hình API Key nào.
-                          </div>
-                        );
+                  if (activeProviders.length === 0) {
+                    return (
+                      <div className="text-[11.5px] text-muted py-4 text-center leading-relaxed">
+                        Chưa cấu hình API Key nào.
+                      </div>
+                    );
+                  }
+
+                  const targetProviderId = hoveredProvider || (activeProviders.length > 0 ? activeProviders[0].id : null);
+                  const prov = PROVIDERS.find((p) => p.id === targetProviderId);
+                  
+                  // In case no active provider or invalid
+                  if (!targetProviderId || !prov) return null;
+
+                  let models = [...prov.defaultModels];
+                  if (prov.detectKey) {
+                    try {
+                      const stored = localStorage.getItem(prov.detectKey);
+                      if (stored) {
+                        const parsed = JSON.parse(stored) as string[];
+                        if (parsed.length > 0) {
+                          const uniq = Array.from(new Set([...parsed, ...prov.defaultModels]));
+                          models = uniq;
+                        }
                       }
+                    } catch (e) {
+                      console.error("Failed to parse detected models", e);
+                    }
+                  }
 
-                      return activeProviders.map((prov) => {
-                        const isSelected = activeProvider === prov.id;
-                        const isHovered = (hoveredProvider || activeProvider) === prov.id;
-                        const ProvIcon = prov.icon;
-                        return (
-                          <button
-                            key={prov.id}
-                            type="button"
-                            onMouseEnter={() => {
-                              setHoveredProvider(prov.id);
-                              setModelSearchQuery("");
-                            }}
-                            onClick={() => {
-                              localStorage.setItem("active_provider", prov.id);
-                              const fallbackModel = prov.defaultModels[0];
-                              const keyName = prov.id === "9router" ? "router_model" : `${prov.id}_model`;
-                              const currentModel = localStorage.getItem(keyName) || fallbackModel;
-                              localStorage.setItem(keyName, currentModel);
-                              setHoveredProvider(prov.id);
-                              window.dispatchEvent(new Event("llm_settings_changed"));
-                            }}
-                            className={cn(
-                              "w-full text-left px-3.5 py-3 rounded-xl text-[13.5px] font-medium flex items-center justify-between transition-all duration-200 border-0 cursor-pointer bg-transparent",
-                              isSelected
-                                ? "bg-[#cc785c]/10 text-[#cc785c] font-semibold"
-                                : isHovered
-                                ? "bg-surface-strong text-ink"
-                                : "text-muted hover:text-ink"
-                            )}
-                          >
-                            <div className="flex items-center gap-2.5 truncate">
-                              <ProvIcon size={15} className={isSelected ? "text-[#cc785c]" : "text-muted"} />
-                              <span className="truncate">{prov.name}</span>
-                            </div>
-                            <ChevronRight size={13} className="opacity-45" />
-                          </button>
-                        );
-                      });
-                    })()}
-                  </div>
+                  const filteredModels = models.filter((m) =>
+                    m.toLowerCase().includes(modelSearchQuery.toLowerCase())
+                  );
 
-                  {/* Models Column */}
-                  <div className="col-span-8 flex flex-col gap-2 pl-1.5">
-                    <span className="text-[9.5px] font-bold text-muted uppercase tracking-widest mb-1.5">
-                      Mô hình khả dụng
-                    </span>
-                    
-                    <div className="relative mb-1">
-                      <input
-                        type="text"
-                        value={modelSearchQuery}
-                        onChange={(e) => setModelSearchQuery(e.target.value)}
-                        placeholder="Tìm kiếm mô hình..."
-                        className="w-full bg-surface-soft border border-hairline rounded-xl px-3.5 py-2.5 text-[13px] placeholder:text-muted focus:outline-none focus:border-[#cc785c] pr-8 text-ink font-sans"
-                      />
-                      {modelSearchQuery && (
-                        <button
-                          type="button"
-                          onClick={() => setModelSearchQuery("")}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-[14px] bg-transparent border-0 cursor-pointer p-1"
-                        >
-                          ×
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="overflow-y-auto h-[220px] flex flex-col gap-0.5 pr-1">
-                      {(() => {
-                        const activeProviders = PROVIDERS.filter((prov) => {
-                          if (prov.id === "ollama") return true;
-                          const keyName = prov.id === "9router" ? "router_key" : `${prov.id}_key`;
-                          const key = localStorage.getItem(keyName);
-                          return key && key.trim() !== "";
-                        });
-
-                        const targetProviderId = hoveredProvider || (activeProviders.length > 0 ? activeProviders[0].id : null);
-                        if (!targetProviderId) {
-                          return (
-                            <div className="text-[11.5px] text-muted py-6 text-center leading-relaxed">
-                              Vui lòng cấu hình API Key.
-                            </div>
-                          );
-                        }
-
-                        const prov = PROVIDERS.find((p) => p.id === targetProviderId);
-                        if (!prov) return null;
-
-                        let models = [...prov.defaultModels];
-                        if (prov.detectKey) {
-                          try {
-                            const stored = localStorage.getItem(prov.detectKey);
-                            if (stored) {
-                              const parsed = JSON.parse(stored) as string[];
-                              if (parsed.length > 0) {
-                                const uniq = Array.from(new Set([...parsed, ...prov.defaultModels]));
-                                models = uniq;
-                              }
-                            }
-                          } catch (e) {
-                            console.error("Failed to parse detected models", e);
-                          }
-                        }
-
-                        const filtered = models.filter((m) =>
-                          m.toLowerCase().includes(modelSearchQuery.toLowerCase())
-                        );
-
-                        if (filtered.length === 0) {
-                          return (
-                            <div className="text-[11.5px] text-muted py-6 text-center">
-                              Không tìm thấy mô hình phù hợp.
-                            </div>
-                          );
-                        }
-
-                        return filtered.map((modelName) => {
-                          const isCurrentModel = activeProvider === targetProviderId && activeModel === modelName;
-                          
-                          let displayPrefix = "";
-                          let displayModel = modelName;
-                          if (modelName.includes("/")) {
-                            const parts = modelName.split("/");
-                            displayPrefix = parts.slice(0, -1).join("/");
-                            displayModel = parts[parts.length - 1];
-                          }
-
+                  return (
+                    <>
+                      {/* Provider Tabs */}
+                      <div className="flex gap-1 p-1 bg-surface-soft dark:bg-stone-800/40 rounded-xl border border-hairline/40">
+                        {activeProviders.map((p) => {
+                          const PIcon = p.icon;
+                          const isSelected = targetProviderId === p.id;
                           return (
                             <button
-                              key={modelName}
+                              key={p.id}
                               type="button"
                               onClick={() => {
-                                localStorage.setItem("active_provider", targetProviderId);
-                                const keyName = targetProviderId === "9router" ? "router_model" : `${targetProviderId}_model`;
-                                localStorage.setItem(keyName, modelName);
-                                window.dispatchEvent(new Event("llm_settings_changed"));
-                                setShowModelDropdown(false);
+                                setHoveredProvider(p.id);
+                                setModelSearchQuery("");
                               }}
                               className={cn(
-                                "w-full text-left px-3 py-2 rounded-xl text-[12.5px] transition-all duration-150 border-0 cursor-pointer bg-transparent leading-normal flex items-center justify-between gap-2",
-                                isCurrentModel
-                                  ? "bg-[#cc785c] text-white font-semibold shadow-sm"
-                                  : "text-ink hover:bg-surface-strong hover:text-ink/90"
+                                "flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[12px] font-medium transition-all duration-200 cursor-pointer border-0",
+                                isSelected
+                                  ? "bg-white dark:bg-stone-700 text-stone-900 dark:text-stone-100 shadow-[0_1px_3px_rgba(0,0,0,0.06)] font-semibold"
+                                  : "text-muted hover:text-ink bg-transparent"
                               )}
-                              title={modelName}
                             >
-                              <div className="flex flex-col items-start min-w-0 flex-1">
-                                {displayPrefix && (
-                                  <span className={cn(
-                                    "text-[9px] uppercase tracking-wider font-semibold opacity-70 block w-full truncate",
-                                    isCurrentModel ? "text-white/80" : "text-muted"
-                                  )}>
-                                    {displayPrefix}
-                                  </span>
-                                )}
-                                <span className="text-[12.5px] font-medium truncate w-full">
-                                  {displayModel}
-                                </span>
-                              </div>
-                              {isCurrentModel && (
-                                <Check size={12} className="flex-shrink-0 opacity-90" />
-                              )}
+                              <PIcon size={13} className={isSelected ? "text-[#cc785c]" : "text-muted"} />
+                              <span>{p.name}</span>
                             </button>
                           );
-                        });
-                      })()}
-                    </div>
-                  </div>
-                </div>
+                        })}
+                      </div>
+
+                      {/* Search Bar */}
+                      <div className="relative">
+                        <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted animate-pulse-slow" />
+                        <input
+                          type="text"
+                          value={modelSearchQuery}
+                          onChange={(e) => setModelSearchQuery(e.target.value)}
+                          placeholder={`Tìm kiếm mô hình ${prov.name}...`}
+                          className="w-full bg-surface-soft border border-hairline/80 rounded-xl pl-9 pr-8 py-2 text-[12.5px] placeholder:text-muted focus:outline-none focus:border-[#cc785c]/60 text-ink font-sans"
+                        />
+                        {modelSearchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setModelSearchQuery("")}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-[14px] bg-transparent border-0 cursor-pointer p-1"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Models List */}
+                      <div className="overflow-y-auto max-h-[220px] flex flex-col gap-1 pr-0.5">
+                        {filteredModels.length === 0 ? (
+                          <div className="text-[11.5px] text-muted py-6 text-center">
+                            Không tìm thấy mô hình phù hợp.
+                          </div>
+                        ) : (
+                          filteredModels.map((modelName) => {
+                            const isCurrentModel = activeProvider === targetProviderId && activeModel === modelName;
+                            
+                            let displayPrefix = "";
+                            let displayModel = modelName;
+                            if (modelName.includes("/")) {
+                              const parts = modelName.split("/");
+                              displayPrefix = parts.slice(0, -1).join("/");
+                              displayModel = parts[parts.length - 1];
+                            }
+
+                            return (
+                              <button
+                                key={modelName}
+                                type="button"
+                                onClick={() => {
+                                  localStorage.setItem("active_provider", targetProviderId);
+                                  const keyName = targetProviderId === "9router" ? "router_model" : `${targetProviderId}_model`;
+                                  localStorage.setItem(keyName, modelName);
+                                  window.dispatchEvent(new Event("llm_settings_changed"));
+                                  setShowModelDropdown(false);
+                                }}
+                                className={cn(
+                                  "w-full text-left px-3 py-2 rounded-xl text-[12.5px] transition-all duration-150 border border-transparent cursor-pointer bg-transparent leading-normal flex items-center justify-between gap-2",
+                                  isCurrentModel
+                                    ? "bg-[#cc785c]/10 dark:bg-[#cc785c]/15 text-[#cc785c] font-semibold border-[#cc785c]/25"
+                                    : "text-ink hover:bg-surface-strong hover:text-ink/90"
+                                )}
+                                title={modelName}
+                              >
+                                <div className="flex flex-col items-start min-w-0 flex-1">
+                                  {displayPrefix && (
+                                    <span className={cn(
+                                      "text-[8.5px] uppercase tracking-wider font-semibold opacity-70 block w-full truncate",
+                                      isCurrentModel ? "text-[#cc785c]/80" : "text-muted"
+                                    )}>
+                                      {displayPrefix}
+                                    </span>
+                                  )}
+                                  <span className="text-[12.5px] font-medium truncate w-full">
+                                    {displayModel}
+                                  </span>
+                                </div>
+                                {isCurrentModel && (
+                                  <Check size={13} className="flex-shrink-0 text-[#cc785c] opacity-90" />
+                                )}
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           )}
@@ -1399,149 +1362,181 @@ export function ChatPage() {
   // Check if we need to show typing dots (first token not received yet)
   const showTypingDots = isStreaming && currentMessages.length === 0;
 
+  const renderApiWarning = () => {
+    if (!error && !isKeyMissing) return null;
+    
+    const isApiError = isKeyMissing || (error && (
+      error.includes("API_KEY_MISSING") ||
+      error.toLowerCase().includes("api key") ||
+      error.toLowerCase().includes("connect") ||
+      error.toLowerCase().includes("unauthorized") ||
+      error.toLowerCase().includes("auth") ||
+      error.toLowerCase().includes("provider") ||
+      error.toLowerCase().includes("configured")
+    ));
+
+    if (isApiError) {
+      return (
+        <div
+          className="relative overflow-hidden rounded-2xl border p-4 shadow-sm backdrop-blur-sm animate-fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
+          style={{
+            backgroundColor: "var(--surface-soft)",
+            borderColor: "var(--hairline)",
+            borderLeft: "4px solid var(--amber)",
+          }}
+        >
+          <div className="flex items-start gap-3">
+            <div
+              className="p-2 rounded-xl mt-0.5 flex-shrink-0 animate-pulse"
+              style={{
+                backgroundColor: "rgba(232, 165, 90, 0.12)",
+                color: "var(--amber)",
+              }}
+            >
+              <Key className="w-5 h-5" />
+            </div>
+            <div className="space-y-0.5">
+              <h4 className="font-display text-[14px] font-semibold leading-tight" style={{ color: "var(--ink)" }}>
+                Cấu hình API chưa hoàn thiện
+              </h4>
+              <p className="text-[12px] leading-relaxed max-w-lg" style={{ color: "var(--body)" }}>
+                {isKeyMissing
+                  ? `Vui lòng nhập API Key cho nhà cung cấp ${activeProvider.toUpperCase()} để bắt đầu trò chuyện tìm kiếm lịch sử.`
+                  : error?.replace("API_KEY_MISSING:", "").trim()}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent("open_settings", { detail: { tab: "ai_api" } }));
+            }}
+            className="flex-shrink-0 flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-[12.5px] font-semibold shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 cursor-pointer"
+            style={{
+              backgroundColor: "var(--coral)",
+              color: "var(--on-primary)",
+              border: "none",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = "var(--coral-hover)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = "var(--coral)";
+            }}
+          >
+            <Settings className="w-3.5 h-3.5 animate-spin-slow" />
+            <span>Thiết lập API Key</span>
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <div className="rounded-xl border border-red-200/80 bg-red-50/80 dark:bg-red-950/20 dark:border-red-900/50 px-4 py-3 text-[13px] text-red-700 dark:text-red-300 flex items-center justify-between gap-3 shadow-sm animate-fade-in text-left">
+        <span>{error}</span>
+        <button
+          type="button"
+          onClick={clearError}
+          className="px-2 py-1 rounded-md text-[11px] font-semibold hover:bg-red-100 dark:hover:bg-red-950/50"
+        >
+          Đóng
+        </button>
+      </div>
+    );
+  };
+
+  const isEmpty = currentMessages.length === 0 && !isStreaming;
+
   return (
     <div
-      className="flex flex-col h-full bg-gradient-to-tr from-[#f9f8f6] via-[#f3f6f7] to-[#ecf3f5] dark:from-[#141412] dark:via-[#1a1917] dark:to-[#1e2022]"
+      className="flex flex-col h-full bg-gradient-to-tr from-[#faf9f5] via-[#f7f4ee] to-[#f0e9dd] dark:from-[#141413] dark:via-[#1a1815] dark:to-[#221f1a]"
     >
-      {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto">
-        {currentMessages.length === 0 && !isStreaming ? (
-          <EmptyState onSuggestion={handleSuggestion} />
-        ) : (
-          <div style={{ maxWidth: 820, margin: "0 auto", padding: "24px" }}>
-            <div className="space-y-8">
-              {currentMessages.map((message, index) => (
-                <MessageRow
-                  key={message.id}
-                  message={message}
-                  onRegenerate={
-                    index > 0 && currentMessages[index - 1].role === "user"
-                      ? () => handleRegenerate(message)
-                      : undefined
-                  }
-                  isStreaming={
-                    isStreaming &&
-                    index === currentMessages.length - 1 &&
-                    message.role === "assistant"
-                  }
-                  liveTrace={
-                    isStreaming &&
-                      index === currentMessages.length - 1 &&
-                      message.role === "assistant"
-                      ? liveTrace
-                      : null
-                  }
-                />
-              ))}
+      {isEmpty ? (
+        <div className="flex-1 overflow-y-auto flex flex-col pt-[10vh] pb-12 px-6">
+          <div className="w-full max-w-[820px] mx-auto flex flex-col space-y-8">
+            <WelcomeGreeting />
+            
+            {/* Centered Input Area */}
+            <div className="w-full space-y-4">
+              {renderApiWarning()}
+              <InputBar
+                value={query}
+                onChange={setQuery}
+                onSubmit={handleSubmit}
+                disabled={isStreaming}
+                onStop={abortStreaming}
+                stage={currentStage}
+                placeholder="Hỏi về lịch sử Việt Nam 1945–1975..."
+                activeProvider={activeProvider}
+                activeModel={activeModel}
+                isKeyMissing={isKeyMissing}
+                dropdownPosition="bottom"
+              />
             </div>
 
-            {/* Typing dots - show when waiting for first token */}
-            {showTypingDots && <StreamingIndicator />}
-
-            {/* Scroll anchor */}
-            <div ref={messagesEndRef} />
+            <WelcomeSuggestions onSuggestion={handleSuggestion} />
           </div>
-        )}
-      </div>
-
-      {/* Input Bar */}
-      {(error || isKeyMissing) && (
-        <div className="mx-auto mb-4 w-full max-w-[760px] px-4">
-          {(() => {
-            const isApiError = isKeyMissing || (error && (
-              error.includes("API_KEY_MISSING") ||
-              error.toLowerCase().includes("api key") ||
-              error.toLowerCase().includes("connect") ||
-              error.toLowerCase().includes("unauthorized") ||
-              error.toLowerCase().includes("auth") ||
-              error.toLowerCase().includes("provider") ||
-              error.toLowerCase().includes("configured")
-            ));
-
-            if (isApiError) {
-              return (
-                <div
-                  className="relative overflow-hidden rounded-2xl border p-4 shadow-sm backdrop-blur-sm animate-fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left"
-                  style={{
-                    backgroundColor: "var(--surface-soft)",
-                    borderColor: "var(--hairline)",
-                    borderLeft: "4px solid var(--amber)",
-                  }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div
-                      className="p-2 rounded-xl mt-0.5 flex-shrink-0 animate-pulse"
-                      style={{
-                        backgroundColor: "rgba(232, 165, 90, 0.12)",
-                        color: "var(--amber)",
-                      }}
-                    >
-                      <Key className="w-5 h-5" />
-                    </div>
-                    <div className="space-y-0.5">
-                      <h4 className="font-display text-[14px] font-semibold leading-tight" style={{ color: "var(--ink)" }}>
-                        Cấu hình API chưa hoàn thiện
-                      </h4>
-                      <p className="text-[12px] leading-relaxed max-w-lg" style={{ color: "var(--body)" }}>
-                        {isKeyMissing
-                          ? `Vui lòng nhập API Key cho nhà cung cấp ${activeProvider.toUpperCase()} để bắt đầu trò chuyện tìm kiếm lịch sử.`
-                          : error?.replace("API_KEY_MISSING:", "").trim()}
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent("open_settings", { detail: { tab: "ai_api" } }));
-                    }}
-                    className="flex-shrink-0 flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-[12.5px] font-semibold shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 cursor-pointer"
-                    style={{
-                      backgroundColor: "var(--coral)",
-                      color: "var(--on-primary)",
-                      border: "none",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = "var(--coral-hover)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = "var(--coral)";
-                    }}
-                  >
-                    <Settings className="w-3.5 h-3.5 animate-spin-slow" />
-                    <span>Thiết lập API Key</span>
-                  </button>
-                </div>
-              );
-            }
-
-            return (
-              <div className="rounded-xl border border-red-200/80 bg-red-50/80 dark:bg-red-950/20 dark:border-red-900/50 px-4 py-3 text-[13px] text-red-700 dark:text-red-300 flex items-center justify-between gap-3 shadow-sm animate-fade-in text-left">
-                <span>{error}</span>
-                <button
-                  type="button"
-                  onClick={clearError}
-                  className="px-2 py-1 rounded-md text-[11px] font-semibold hover:bg-red-100 dark:hover:bg-red-950/50"
-                >
-                  Đóng
-                </button>
-              </div>
-            );
-          })()}
         </div>
+      ) : (
+        <>
+          {/* Messages Container */}
+          <div className="flex-1 overflow-y-auto">
+            <div style={{ maxWidth: 820, margin: "0 auto", padding: "24px" }}>
+              <div className="space-y-8">
+                {currentMessages.map((message, index) => (
+                  <MessageRow
+                    key={message.id}
+                    message={message}
+                    onRegenerate={
+                      index > 0 && currentMessages[index - 1].role === "user"
+                        ? () => handleRegenerate(message)
+                        : undefined
+                    }
+                    isStreaming={
+                      isStreaming &&
+                      index === currentMessages.length - 1 &&
+                      message.role === "assistant"
+                    }
+                    liveTrace={
+                      isStreaming &&
+                        index === currentMessages.length - 1 &&
+                        message.role === "assistant"
+                        ? liveTrace
+                        : null
+                    }
+                  />
+                ))}
+              </div>
+
+              {/* Typing dots - show when waiting for first token */}
+              {showTypingDots && <StreamingIndicator />}
+
+              {/* Scroll anchor */}
+              <div ref={messagesEndRef} />
+            </div>
+          </div>
+
+          {/* Input Bar at the bottom */}
+          <div className="w-full">
+            <div className="mx-auto mb-4 w-full max-w-[760px] px-4">
+              {renderApiWarning()}
+            </div>
+            <InputBar
+              value={query}
+              onChange={setQuery}
+              onSubmit={handleSubmit}
+              disabled={isStreaming}
+              onStop={abortStreaming}
+              stage={currentStage}
+              placeholder="Hỏi về lịch sử Việt Nam 1945–1975..."
+              activeProvider={activeProvider}
+              activeModel={activeModel}
+              isKeyMissing={isKeyMissing}
+            />
+          </div>
+        </>
       )}
-      <InputBar
-        value={query}
-        onChange={setQuery}
-        onSubmit={handleSubmit}
-        disabled={isStreaming}
-        onStop={abortStreaming}
-        stage={currentStage}
-        placeholder="Hỏi về lịch sử Việt Nam 1945–1975..."
-        activeProvider={activeProvider}
-        activeModel={activeModel}
-        isKeyMissing={isKeyMissing}
-      />
     </div>
   );
 }
