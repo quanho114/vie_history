@@ -728,8 +728,8 @@ export function Sidebar({
           <div className="flex-1 min-h-0 overflow-y-auto px-3">
             {/* Section Label */}
             <div className="flex items-center justify-between pt-3 pb-1">
-              <span className="text-[10px] font-medium text-soft uppercase tracking-wider">
-                {t("recent_chats")}
+              <span className="text-[10px] font-semibold text-soft uppercase tracking-wider" style={{ fontFamily: "var(--font-body-custom)" }}>
+                {language === "en" ? "Recent Chats" : "Lịch sử chat"}
               </span>
               {sessions.length > 0 && (
                 <button
@@ -746,7 +746,7 @@ export function Sidebar({
             </div>
 
             {/* Session List - Interactive rows */}
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {sessionError && (
                 <p className="text-[11px] text-red-600 bg-red-50 border border-red-100 rounded-md px-2 py-1.5">
                   {sessionError}
@@ -761,7 +761,7 @@ export function Sidebar({
                   return (
                     <div
                       key={session.id}
-                      className="flex items-center gap-1 px-2 py-[5px] bg-surface-strong rounded-md"
+                      className="flex items-center gap-1.5 px-3 py-2 bg-surface-strong rounded-xl border border-hairline/60"
                     >
                       <input
                         type="text"
@@ -774,7 +774,7 @@ export function Sidebar({
                             setEditingSessionId(null);
                           }
                         }}
-                        className="flex-1 bg-white border border-[#e6dfd8] rounded px-1.5 py-0.5 text-[12px] text-ink outline-none"
+                        className="flex-1 bg-white border border-[#e6dfd8] rounded-lg px-2 py-1 text-[12px] text-ink outline-none font-sans"
                         autoFocus
                       />
                       <button
@@ -801,39 +801,51 @@ export function Sidebar({
                   <div
                     key={session.id}
                     className={cn(
-                      "group relative w-full flex items-center justify-between px-3 py-[7px] rounded-md text-[12.5px] text-body-text hover:bg-[rgba(20,20,18,.04)] dark:hover:bg-white/5 transition-all duration-150",
-                      isActive && "bg-surface-strong text-ink font-medium"
+                      "group relative w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] transition-all duration-150 border border-transparent",
+                      isActive
+                        ? "bg-[#EBE7E0]/85 text-[#0B3030] font-semibold border-white/20 shadow-sm"
+                        : "text-[#1C2120]/80 hover:bg-[#0B3030]/5 hover:text-[#0B3030]"
                     )}
                     onClick={() => handleSessionClick(session.id)}
                     style={{ cursor: "pointer" }}
                   >
-                    <span className="truncate pr-8 select-none">
-                      {session.title || (language === "en" ? "Untitled Chat" : "Cuộc trò chuyện")}
-                    </span>
+                    <div className="flex items-center min-w-0 flex-1">
+                      <MessageSquare className="w-3.5 h-3.5 mr-2.5 text-muted/80 group-hover:text-[#0B3030] transition-colors flex-shrink-0" />
+                      <span className="truncate pr-8 select-none font-sans">
+                        {session.title || (language === "en" ? "Untitled Chat" : "Cuộc trò chuyện")}
+                      </span>
+                    </div>
 
-                    {/* Action buttons (rename/delete) visible on hover */}
-                    <div className="absolute right-2 opacity-0 group-hover:opacity-100 flex items-center gap-1 bg-transparent transition-opacity duration-150">
+                    {/* Action buttons (only visible on hover) */}
+                    <div className={cn(
+                      "absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 flex items-center gap-1.5 pl-4 bg-gradient-to-l to-transparent transition-opacity duration-150",
+                      isActive
+                        ? "from-[#EBE7E0] via-[#EBE7E0]/90"
+                        : "from-[#f5f0ea] via-[#f5f0ea]/90"
+                    )}>
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           setEditingSessionId(session.id);
                           setEditTitle(session.title || "");
                         }}
-                        className="p-1 rounded text-muted hover:text-ink hover:bg-[rgba(20,20,18,.06)] dark:hover:bg-white/5 transition-colors"
-                        aria-label={`${language === "en" ? "Rename" : "Đổi tên"} ${session.title || "chat"}`}
+                        className="text-muted hover:text-[#0B3030] p-0.5 transition-colors"
                         title={language === "en" ? "Rename" : "Đổi tên"}
+                        aria-label={language === "en" ? "Rename chat" : "Đổi tên đoạn chat"}
                       >
-                        <Edit size={12} />
+                        <Edit3 size={12} />
                       </button>
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDeleteSession(session.id);
                         }}
                         disabled={isDeleting}
-                        className="p-1 rounded text-muted hover:text-[#c64545] hover:bg-[rgba(198,69,69,.08)] transition-colors"
-                        aria-label={`${language === "en" ? "Delete" : "Xóa"} ${session.title || "chat"}`}
+                        className="text-muted hover:text-[#c64545] p-0.5 transition-colors"
                         title={language === "en" ? "Delete" : "Xóa"}
+                        aria-label={language === "en" ? "Delete chat" : "Xóa đoạn chat"}
                       >
                         <Trash2 size={12} />
                       </button>
