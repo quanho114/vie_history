@@ -2,14 +2,17 @@ import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useChatStore } from "@/stores/chatStore";
 import { useAuthStore } from "@/stores/authStore";
-import { draftsApi, graphDraftsApi } from "@/lib/api/brain";
 import { cn } from "@/lib/utils/cn";
 import { t } from "@/lib/services/i18n";
+import { authApi } from "@/lib/services/api";
 import {
   PlusCircle,
+  Plus,
+  Search,
+  MessageSquare,
+  Edit3,
   Settings,
   LogOut,
-  Shield,
   Trash2,
   Edit,
   Check,
@@ -30,32 +33,12 @@ import {
   Loader2,
   ChevronRight,
   Lock,
+  Terminal,
 } from "lucide-react";
-import { PROVINCES_DATA } from "@/components/ui/VietnamMap";
 
 /* ========================================
    Tabler-style SVG Icons
    ======================================== */
-
-function IconHome({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-      <polyline points="9,22 9,12 15,12 15,22" />
-    </svg>
-  );
-}
 
 function IconSearch({ className = "" }: { className?: string }) {
   return (
@@ -119,67 +102,6 @@ function IconExpand({ className = "" }: { className?: string }) {
   );
 }
 
-function IconPencil({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-      <path d="m15 5 4 4" />
-    </svg>
-  );
-}
-
-function IconApps({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <rect width="7" height="7" x="3" y="3" rx="1" />
-      <rect width="7" height="7" x="14" y="3" rx="1" />
-      <rect width="7" height="7" x="14" y="14" rx="1" />
-      <rect width="7" height="7" x="3" y="14" rx="1" />
-    </svg>
-  );
-}
-
-function IconStar({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2" />
-    </svg>
-  );
-}
-
 function IconDots({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -234,152 +156,6 @@ function SpikeMarkLogo({ size = 18, className = "" }: { size?: number; className
   );
 }
 
-function IconBookOpen({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-    </svg>
-  );
-}
-
-function IconTimeline({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
-  );
-}
-
-function IconDocuments({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <polyline points="14 2 14 8 20 8" />
-      <line x1="16" y1="13" x2="8" y2="13" />
-      <line x1="16" y1="17" x2="8" y2="17" />
-    </svg>
-  );
-}
-
-function IconGitCommit({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <circle cx="12" cy="12" r="4" />
-      <line x1="12" y1="2" x2="12" y2="8" />
-      <line x1="12" y1="16" x2="12" y2="22" />
-    </svg>
-  );
-}
-
-function IconBrain({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M12 2a5 5 0 0 0-5 5v1a4 4 0 0 0 2 3.5 4 4 0 0 0 2 3.5v2a1 1 0 0 0 1 1h0a1 1 0 0 0 1-1v-2a4 4 0 0 0 2-3.5 4 4 0 0 0 2-3.5V7a5 5 0 0 0-5-5z" />
-      <path d="M18 11.5a4.5 4.5 0 0 1-3.5-1.5" />
-      <path d="M6 11.5a4.5 4.5 0 0 0 3.5-1.5" />
-    </svg>
-  );
-}
-
-/* ========================================
-   Custom Museum Archive Icons
-   ======================================== */
-
-function IconTrangChu({ className = "" }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-      <polyline points="9,22 9,12 15,12 15,22" />
-    </svg>
-  );
-}
-
-function IconTimelineCustom({ className = "" }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
-  );
-}
-
-function IconNhanVat({ className = "" }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-  );
-}
-
-function IconSuKien({ className = "" }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="m9 12 2 2 4-4" />
-      <circle cx="12" cy="12" r="10" />
-    </svg>
-  );
-}
-
 function IconTaiLieu({ className = "" }: { className?: string }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -391,44 +167,18 @@ function IconTaiLieu({ className = "" }: { className?: string }) {
   );
 }
 
-function IconAIAssistant({ className = "" }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M12 8V4H8" />
-      <rect width="16" height="12" x="4" y="8" rx="2" />
-      <path d="M9 13h.01" />
-      <path d="M15 13h.01" />
-      <path d="M10 16h4" />
-    </svg>
-  );
-}
-
 /* ========================================
    Nav Items Config
    ======================================== */
 
-const navItems = [
-  { to: "/timeline", icon: IconTimelineCustom, label: "Dòng thời gian" },
-  { to: "/wiki", icon: IconNhanVat, label: "Wiki Lịch sử" },
-  { to: "/graph", icon: IconSuKien, label: "Bản đồ tri thức" },
-  { to: "/documents", icon: IconTaiLieu, label: "Tư liệu lịch sử" },
-  { to: "/brain-builder", icon: IconBrain, label: "Biên dịch Tri thức" },
-];
-
-const GROQ_LEGACY_MODEL_MAP: Record<string, string> = {
-  "llama3-70b-8192": "llama-3.3-70b-versatile",
-  "llama3-8b-8192": "llama-3.1-8b-instant",
-  "mixtral-8x7b-32768": "llama-3.3-70b-versatile",
-};
-
-function getStoredGroqModel() {
-  const model = localStorage.getItem("groq_model") || "llama-3.3-70b-versatile";
-  const normalized = GROQ_LEGACY_MODEL_MAP[model] || model;
-  if (normalized !== model) {
-    localStorage.setItem("groq_model", normalized);
-  }
-  return normalized;
-}
+const navGroups = [
+  {
+    label: "DỮ LIỆU",
+    items: [
+      { to: "/documents", icon: IconTaiLieu, label: "Tư liệu nguồn" },
+    ],
+  },
+].filter((group) => group.items.length > 0);
 
 /* ========================================
    Sidebar Component
@@ -450,31 +200,6 @@ export function Sidebar({
   const { sessions, createSession, setActiveSession, activeSessionId, renameSession, deleteSession, deleteAllSessions, abortStreaming, isStreaming } = useChatStore();
   const { user, logout, updateUserProfile } = useAuthStore();
 
-  const [pendingGraphCount, setPendingGraphCount] = useState<number>(0);
-  const [pendingWikiCount, setPendingWikiCount] = useState<number>(0);
-
-  useEffect(() => {
-    const isAdminOrEditor = user?.role === "admin" || user?.role === "editor";
-    if (!isAdminOrEditor) return;
-
-    const fetchCounts = async () => {
-      try {
-        const [gRes, wRes] = await Promise.all([
-          graphDraftsApi.list({ status: "pending" }),
-          draftsApi.list({ status: "pending" }),
-        ]);
-        setPendingGraphCount(gRes?.length || 0);
-        setPendingWikiCount(wRes?.length || 0);
-      } catch (err) {
-        console.error("Lỗi khi tải số lượng bản thảo chưa duyệt", err);
-      }
-    };
-
-    fetchCounts();
-    const interval = setInterval(fetchCounts, 15000); // Poll every 15 seconds
-    return () => clearInterval(interval);
-  }, [user]);
-
   const [searchTerm, setSearchTerm] = useState("");
   const [isHeaderHovered, setIsHeaderHovered] = useState(false);
 
@@ -493,9 +218,13 @@ export function Sidebar({
   const [groqKey, setGroqKey] = useState("");
   const [groqModel, setGroqModel] = useState("llama-3.3-70b-versatile");
   const [openaiKey, setOpenAIKey] = useState("");
-  const [openaiModel, setOpenAIModel] = useState("gpt-4o");
+  const [openaiModel, setOpenAIModel] = useState("auto");
+  const [openaiBaseUrl, setOpenaiBaseUrl] = useState("");
   const [ollamaUrl, setOllamaUrl] = useState("http://localhost:11434");
   const [ollamaModel, setOllamaModel] = useState("llama3");
+  const [routerKey, setRouterKey] = useState("");
+  const [routerModel, setRouterModel] = useState("auto");
+  const [routerUrl, setRouterUrl] = useState("http://localhost:20128/v1");
 
   // RAG States
   const [ragMode, setRagMode] = useState("hybrid");
@@ -512,6 +241,95 @@ export function Sidebar({
   // Loading, saving, error & success toast states
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const [detectingModels, setDetectingModels] = useState(false);
+  const [detectedModelsOpenai, setDetectedModelsOpenai] = useState<string[]>(() => {
+    try {
+      const stored = localStorage.getItem("detected_models_openai");
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [detectedModelsRouter, setDetectedModelsRouter] = useState<string[]>(() => {
+    try {
+      const stored = localStorage.getItem("detected_models_9router");
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [detectedModelsOllama, setDetectedModelsOllama] = useState<string[]>(() => {
+    try {
+      const stored = localStorage.getItem("detected_models_ollama");
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [showModelSelector, setShowModelSelector] = useState(false);
+  const [modelSelectorProvider, setModelSelectorProvider] = useState("openai");
+  const [modelSelectorSearch, setModelSelectorSearch] = useState("");
+
+  const handleDetectModels = async (provider: string) => {
+    setDetectingModels(true);
+    try {
+      let key = "";
+      let url = "";
+      if (provider === "openai") {
+        key = openaiKey;
+        url = openaiBaseUrl;
+      } else if (provider === "9router") {
+        key = routerKey;
+        url = routerUrl;
+      } else if (provider === "ollama") {
+        url = ollamaUrl;
+      }
+
+      const res = await authApi.detectModels(provider, key, url);
+      if (res && res.models && res.models.length > 0) {
+        if (provider === "openai") {
+          setDetectedModelsOpenai(res.models);
+          localStorage.setItem("detected_models_openai", JSON.stringify(res.models));
+          setOpenAIModel(res.models[0]);
+          localStorage.setItem("openai_model", res.models[0]);
+          window.dispatchEvent(new Event("llm_settings_changed"));
+          setModelSelectorProvider("openai");
+          setModelSelectorSearch("");
+          setShowModelSelector(true);
+        } else if (provider === "9router") {
+          setDetectedModelsRouter(res.models);
+          localStorage.setItem("detected_models_9router", JSON.stringify(res.models));
+          setRouterModel(res.models[0]);
+          localStorage.setItem("router_model", res.models[0]);
+          window.dispatchEvent(new Event("llm_settings_changed"));
+          setModelSelectorProvider("9router");
+          setModelSelectorSearch("");
+          setShowModelSelector(true);
+        } else if (provider === "ollama") {
+          setDetectedModelsOllama(res.models);
+          localStorage.setItem("detected_models_ollama", JSON.stringify(res.models));
+          setOllamaModel(res.models[0]);
+          localStorage.setItem("ollama_model", res.models[0]);
+          window.dispatchEvent(new Event("llm_settings_changed"));
+          setModelSelectorProvider("ollama");
+          setModelSelectorSearch("");
+          setShowModelSelector(true);
+        }
+        setToast({ type: "success", message: `Phát hiện thành công ${res.models.length} mô hình!` });
+      } else {
+        setToast({ type: "error", message: "Không tìm thấy mô hình nào." });
+      }
+    } catch (err) {
+      setToast({
+        type: "error",
+        message: err instanceof Error ? err.message : "Không thể phát hiện mô hình. Vui lòng kiểm tra lại URL và API Key.",
+      });
+    } finally {
+      setDetectingModels(false);
+    }
+  };
 
   // Synchronize component state with store whenever modal opens or user profile changes
   useEffect(() => {
@@ -530,10 +348,15 @@ export function Sidebar({
       setGroqModel(s.groq_model || localStorage.getItem("groq_model") || "llama-3.3-70b-versatile");
 
       setOpenAIKey(s.openai_key !== undefined ? s.openai_key : (localStorage.getItem("openai_key") || ""));
-      setOpenAIModel(s.openai_model || localStorage.getItem("openai_model") || "gpt-4o");
+      setOpenAIModel(s.openai_model !== undefined ? s.openai_model : (localStorage.getItem("openai_model") || "auto"));
+      setOpenaiBaseUrl(s.openai_base_url !== undefined ? s.openai_base_url : (localStorage.getItem("openai_base_url") || ""));
 
       setOllamaUrl(s.ollama_url || localStorage.getItem("ollama_url") || "http://localhost:11434");
       setOllamaModel(s.ollama_model || localStorage.getItem("ollama_model") || "llama3");
+
+      setRouterKey(s.router_key !== undefined ? s.router_key : (localStorage.getItem("router_key") || ""));
+      setRouterModel(s.router_model !== undefined ? s.router_model : (localStorage.getItem("router_model") || "auto"));
+      setRouterUrl(s.router_url || localStorage.getItem("router_url") || "http://localhost:20128/v1");
 
       setRagMode(s.rag_mode || localStorage.getItem("rag_mode") || "hybrid");
       setChunkLimit(Number(s.chunk_limit !== undefined ? s.chunk_limit : (localStorage.getItem("chunk_limit") || 8)));
@@ -575,8 +398,12 @@ export function Sidebar({
       groq_model: groqModel,
       openai_key: openaiKey,
       openai_model: openaiModel,
+      openai_base_url: openaiBaseUrl,
       ollama_url: ollamaUrl,
       ollama_model: ollamaModel,
+      router_key: routerKey,
+      router_model: routerModel,
+      router_url: routerUrl,
       rag_mode: ragMode,
       chunk_limit: chunkLimit,
       llm_temperature: llmTemperature,
@@ -727,11 +554,7 @@ export function Sidebar({
   const translatedLabel = (to: string, fallback: string) => {
     switch (to) {
       case "/chat": return "Trang chủ";
-      case "/wiki": return "Wiki Lịch sử";
-      case "/timeline": return "Dòng thời gian";
-      case "/graph": return "Bản đồ tri thức";
-      case "/documents": return "Tư liệu lịch sử";
-      case "/brain-builder": return "Biên dịch Tri thức";
+      case "/documents": return "Tư liệu nguồn";
       default: return fallback;
     }
   };
@@ -813,48 +636,66 @@ export function Sidebar({
 
         {/* Navigation */}
         <nav className={cn("pt-2 pb-1 flex-shrink-0 space-y-1", isCollapsed ? "px-1" : "px-3")}>
+          {!isCollapsed && (
+            <div className="px-3 pb-1 text-[10px] font-semibold text-soft uppercase tracking-wider">
+              TRA CỨU
+            </div>
+          )}
           {/* New Chat Button */}
-          <button
-            type="button"
-            onClick={handleNewChat}
-            className={cn(
-              "flex items-center rounded-lg text-[13.5px] font-medium text-[#0B3030] hover:bg-[#0B3030]/10 hover:translate-x-1 transition-all duration-200 text-left w-full",
-              isCollapsed ? "justify-center w-8 h-8 mx-auto py-0 px-0 hover:translate-x-0" : "gap-2.5 px-3 py-2"
-            )}
-            title={t("new_chat")}
-            aria-label={t("new_chat")}
-          >
-            <PlusCircle className="w-[18px] h-[18px] text-[#D4AF37] flex-shrink-0" />
-            {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>{t("new_chat")}</span>}
-          </button>
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center rounded-lg text-[13.5px] font-medium transition-all duration-200 hover:translate-x-1",
-                  isCollapsed ? "justify-center w-8 h-8 mx-auto py-0 px-0 hover:translate-x-0" : "gap-2.5 px-3 py-2",
-                  isActive
-                    ? "bg-[#EBE7E0]/85 text-[#0B3030] shadow-sm font-semibold border border-white/20"
-                    : "text-[#1C2120]/80 hover:bg-white/40 hover:text-[#1C2120]"
-                )
-              }
-              onClick={onClose}
-              title={translatedLabel(item.to, item.label)}
-            >
-              {({ isActive }) => (
-                <>
-                  <item.icon
-                    className={cn(
-                      "w-[18px] h-[18px] flex-shrink-0",
-                      isActive ? "text-[#D4AF37]" : "text-[#737A77]"
-                    )}
-                  />
-                  {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>{translatedLabel(item.to, item.label)}</span>}
-                </>
+          <div className={cn("flex-shrink-0", isCollapsed ? "py-2 px-1" : "px-0 py-3")}>
+            <button
+              type="button"
+              onClick={handleNewChat}
+              className={cn(
+                "flex items-center justify-center transition-all duration-200 cursor-pointer font-medium border active:scale-[0.98] shadow-sm",
+                isCollapsed
+                  ? "w-9 h-9 mx-auto bg-[#0B3030] hover:bg-[#072424] text-white rounded-xl border-[#0B3030]"
+                  : "w-full gap-2.5 px-4 py-3 bg-[#0B3030] hover:bg-[#072424] text-white rounded-xl border-[#0B3030] text-[13.5px]"
               )}
-            </NavLink>
+              title={language === "en" ? "New Chat" : "Cuộc trò chuyện mới"}
+              aria-label={language === "en" ? "New Chat" : "Cuộc trò chuyện mới"}
+            >
+              <Plus className="w-4 h-4 text-[#D4AF37] flex-shrink-0" />
+              {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>Cuộc trò chuyện mới</span>}
+            </button>
+          </div>
+          {navGroups.map((group) => (
+            <div key={group.label} className="space-y-1 pt-2 first:pt-1">
+              {!isCollapsed && (
+                <div className="px-3 pt-1 text-[10px] font-semibold text-soft uppercase tracking-wider">
+                  {group.label}
+                </div>
+              )}
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    cn(
+                      "flex items-center rounded-lg text-[13.5px] font-medium transition-all duration-200 hover:translate-x-1",
+                      isCollapsed ? "justify-center w-8 h-8 mx-auto py-0 px-0 hover:translate-x-0" : "gap-2.5 px-3 py-2",
+                      isActive
+                        ? "bg-[#EBE7E0]/85 text-[#0B3030] shadow-sm font-semibold border border-white/20"
+                        : "text-[#1C2120]/80 hover:bg-white/40 hover:text-[#1C2120]"
+                    )
+                  }
+                  onClick={onClose}
+                  title={translatedLabel(item.to, item.label)}
+                >
+                  {({ isActive }) => (
+                    <>
+                      <item.icon
+                        className={cn(
+                          "w-[18px] h-[18px] flex-shrink-0",
+                          isActive ? "text-[#D4AF37]" : "text-[#737A77]"
+                        )}
+                      />
+                      {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>{translatedLabel(item.to, item.label)}</span>}
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
 
@@ -1021,146 +862,6 @@ export function Sidebar({
           </div>
         )}
 
-        {/* Divider */}
-        <div className={cn("border-t border-hairline", isCollapsed ? "mx-2" : "mx-3")} />
-
-        {/* Admin Links (Only for Admin role) */}
-        {user?.role === "admin" && (
-          <div className={cn("py-0.5 flex-shrink-0", isCollapsed ? "px-1" : "px-3")}>
-            <NavLink
-              to="/admin"
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center rounded-lg text-[13.5px] font-medium transition-all duration-200 hover:translate-x-1",
-                  isCollapsed ? "justify-center w-8 h-8 mx-auto py-0 px-0 hover:translate-x-0" : "gap-2.5 px-3 py-2",
-                  isActive
-                    ? "bg-[#EBE7E0]/85 text-[#0B3030] shadow-sm font-semibold border border-white/20"
-                    : "text-[#1C2120]/80 hover:bg-white/40 hover:text-[#1C2120]"
-                )
-              }
-              onClick={onClose}
-              title="Admin"
-            >
-              {({ isActive }) => (
-                <>
-                  <Shield className={cn("w-[18px] h-[18px] flex-shrink-0", isActive ? "text-[#D4AF37]" : "text-[#737A77]")} />
-                  {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>Admin</span>}
-                </>
-              )}
-            </NavLink>
-          </div>
-        )}
-
-        {/* Wiki Drafts Review Link (For Admins and Editors) */}
-        {(user?.role === "admin" || user?.role === "editor") && (
-          <div className={cn("py-0.5 flex-shrink-0", isCollapsed ? "px-1" : "px-3")}>
-            <NavLink
-              to="/wiki/drafts/review"
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center rounded-lg text-[13.5px] font-medium transition-all duration-200 hover:translate-x-1",
-                  isCollapsed ? "justify-center w-8 h-8 mx-auto py-0 px-0 hover:translate-x-0" : "gap-2.5 px-3 py-2",
-                  isActive
-                    ? "bg-[#EBE7E0]/85 text-[#0B3030] shadow-sm font-semibold border border-white/20"
-                    : "text-[#1C2120]/80 hover:bg-white/40 hover:text-[#1C2120]"
-                )
-              }
-              onClick={onClose}
-              title="Duyệt Wiki"
-            >
-              {({ isActive }) => (
-                <div className={cn("flex items-center w-full", isCollapsed ? "justify-center" : "justify-between")}>
-                  <div className={cn("flex items-center", isCollapsed ? "" : "gap-2.5")}>
-                    <div className="relative">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className={cn("w-[18px] h-[18px] flex-shrink-0", isActive ? "text-[#D4AF37]" : "text-[#737A77]")}
-                      >
-                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-                        <path d="M6 6h10" />
-                        <path d="M6 10h10" />
-                      </svg>
-                      {isCollapsed && pendingWikiCount > 0 && (
-                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#cc785c] rounded-full ring-2 ring-white dark:ring-stone-900" />
-                      )}
-                    </div>
-                    {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>Duyệt Wiki</span>}
-                  </div>
-                  {!isCollapsed && pendingWikiCount > 0 && (
-                    <span className="ml-auto bg-[#cc785c] text-white text-[10.5px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] h-[18px] flex items-center justify-center">
-                      {pendingWikiCount}
-                    </span>
-                  )}
-                </div>
-              )}
-            </NavLink>
-          </div>
-        )}
-
-        {/* Knowledge Evolution Link (For Admins and Editors) */}
-        {(user?.role === "admin" || user?.role === "editor") && (
-          <div className={cn("py-0.5 flex-shrink-0", isCollapsed ? "px-1" : "px-3")}>
-            <NavLink
-              to="/graph/drafts/review"
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center rounded-lg text-[13.5px] font-medium transition-all duration-200 hover:translate-x-1",
-                  isCollapsed ? "justify-center w-8 h-8 mx-auto py-0 px-0 hover:translate-x-0" : "gap-2.5 px-3 py-2",
-                  isActive
-                    ? "bg-[#EBE7E0]/85 text-[#0B3030] shadow-sm font-semibold border border-white/20"
-                    : "text-[#1C2120]/80 hover:bg-white/40 hover:text-[#1C2120]"
-                )
-              }
-              onClick={onClose}
-              title="Tiến hóa Tri thức"
-            >
-              {({ isActive }) => (
-                <div className={cn("flex items-center w-full", isCollapsed ? "justify-center" : "justify-between")}>
-                  <div className={cn("flex items-center", isCollapsed ? "" : "gap-2.5")}>
-                    <div className="relative">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className={cn("w-[18px] h-[18px] flex-shrink-0", isActive ? "text-[#D4AF37]" : "text-[#737A77]")}
-                      >
-                        <circle cx="12" cy="12" r="3" />
-                        <circle cx="6" cy="18" r="3" />
-                        <circle cx="18" cy="6" r="3" />
-                        <line x1="9" y1="15" x2="12" y2="12" />
-                        <line x1="12" y1="12" x2="15" y2="9" />
-                      </svg>
-                      {isCollapsed && pendingGraphCount > 0 && (
-                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#cc785c] rounded-full ring-2 ring-white dark:ring-stone-900" />
-                      )}
-                    </div>
-                    {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>Tiến hóa Tri thức</span>}
-                  </div>
-                  {!isCollapsed && pendingGraphCount > 0 && (
-                    <span className="ml-auto bg-[#cc785c] text-white text-[10.5px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] h-[18px] flex items-center justify-center">
-                      {pendingGraphCount}
-                    </span>
-                  )}
-                </div>
-              )}
-            </NavLink>
-          </div>
-        )}
-
         {/* User Row - Clickable to open settings */}
         <div className={cn("pb-3 pt-2 flex-shrink-0 flex justify-center", isCollapsed ? "px-1" : "px-3")}>
           <button
@@ -1254,6 +955,138 @@ export function Sidebar({
                 )}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Model Selector Modal */}
+      {showModelSelector && (
+        <div className="fixed inset-0 z-[1070] flex items-center justify-center bg-black/50 dark:bg-black/75 backdrop-blur-[2px] p-4 animate-fade-in">
+          <div className="bg-canvas dark:bg-surface-soft border border-hairline rounded-2xl w-full max-w-xl max-h-[85vh] p-5 shadow-2xl relative animate-scale-up flex flex-col gap-4">
+            
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-hairline pb-3">
+              <div className="flex items-center gap-2">
+                <Terminal size={18} className="text-[#cc785c]" />
+                <h3 className="font-display text-[16px] font-bold text-ink">
+                  Danh sách mô hình {modelSelectorProvider === "openai" ? "OpenAI" : modelSelectorProvider === "ollama" ? "Ollama" : "9Router"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowModelSelector(false)}
+                className="text-muted hover:text-ink transition-colors p-1 border-0 cursor-pointer bg-transparent"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Search */}
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+                <IconSearch className="w-4 h-4" />
+              </span>
+              <input
+                type="text"
+                placeholder="Tìm kiếm mô hình theo tên..."
+                value={modelSelectorSearch}
+                onChange={(e) => setModelSelectorSearch(e.target.value)}
+                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-9 pr-4 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+              />
+            </div>
+
+            {/* Models Table / List */}
+            <div className="flex-1 overflow-y-auto min-h-[300px] max-h-[50vh] border border-hairline rounded-xl bg-surface-soft/10 divide-y divide-hairline">
+              {(() => {
+                const models =
+                  modelSelectorProvider === "openai"
+                    ? detectedModelsOpenai
+                    : modelSelectorProvider === "ollama"
+                    ? detectedModelsOllama
+                    : detectedModelsRouter;
+
+                const filtered = models.filter((m) =>
+                  m.toLowerCase().includes(modelSelectorSearch.toLowerCase())
+                );
+
+                if (filtered.length === 0) {
+                  return (
+                    <div className="flex flex-col items-center justify-center py-12 text-center text-muted">
+                      <AlertCircle className="w-8 h-8 text-soft mb-2" />
+                      <p className="text-sm">Không tìm thấy mô hình nào.</p>
+                      <p className="text-xs mt-1">
+                        Hãy thử thay đổi từ khóa tìm kiếm hoặc bấm nút "Phát hiện" bên ngoài.
+                      </p>
+                    </div>
+                  );
+                }
+
+                return filtered.map((modelName) => (
+                  <button
+                    key={modelName}
+                    type="button"
+                    onClick={() => {
+                      if (modelSelectorProvider === "openai") {
+                        setOpenAIModel(modelName);
+                        localStorage.setItem("openai_model", modelName);
+                      } else if (modelSelectorProvider === "ollama") {
+                        setOllamaModel(modelName);
+                        localStorage.setItem("ollama_model", modelName);
+                      } else if (modelSelectorProvider === "9router") {
+                        setRouterModel(modelName);
+                        localStorage.setItem("router_model", modelName);
+                      }
+                      window.dispatchEvent(new Event("llm_settings_changed"));
+                      setShowModelSelector(false);
+                      setToast({
+                        type: "success",
+                        message: `Đã chọn mô hình: ${modelName}`,
+                      });
+                    }}
+                    className="w-full text-left px-4 py-2.5 hover:bg-surface-strong/60 transition-colors flex items-center justify-between text-[13px] text-ink border-0 cursor-pointer bg-transparent group"
+                  >
+                    <span className="font-mono text-[12.5px] truncate max-w-[85%]">{modelName}</span>
+                    <span className="text-[11px] text-[#cc785c] font-medium opacity-0 group-hover:opacity-100 transition-opacity hover:underline">
+                      Chọn
+                    </span>
+                  </button>
+                ));
+              })()}
+            </div>
+
+            {/* Footer */}
+            <div className="flex items-center justify-between pt-2 text-[11px] text-muted border-t border-hairline">
+              <span>
+                Hiển thị {
+                  (() => {
+                    const models =
+                      modelSelectorProvider === "openai"
+                        ? detectedModelsOpenai
+                        : modelSelectorProvider === "ollama"
+                        ? detectedModelsOllama
+                        : detectedModelsRouter;
+                    return models.filter((m) =>
+                      m.toLowerCase().includes(modelSelectorSearch.toLowerCase())
+                    ).length;
+                  })()
+                } trên tổng số {
+                  (modelSelectorProvider === "openai"
+                    ? detectedModelsOpenai
+                    : modelSelectorProvider === "ollama"
+                    ? detectedModelsOllama
+                    : detectedModelsRouter
+                  ).length
+                } mô hình.
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowModelSelector(false)}
+                className="px-3 py-1 bg-surface-strong hover:bg-surface-strong/80 text-ink rounded-lg text-xs transition-colors border-0 cursor-pointer"
+              >
+                Đóng
+              </button>
+            </div>
+
           </div>
         </div>
       )}
@@ -1409,12 +1242,13 @@ export function Sidebar({
                     <h4 className="font-display text-[15px] font-semibold text-ink border-b border-hairline pb-1.5">
                       {t("provider")}
                     </h4>
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid grid-cols-5 gap-1.5">
                       {[
                         { id: "gemini", name: "Gemini", icon: SpikeMarkLogo },
                         { id: "groq", name: "Groq", icon: Sliders },
                         { id: "openai", name: "OpenAI", icon: Database },
-                        { id: "ollama", name: "Ollama", icon: ChevronRight }
+                        { id: "ollama", name: "Ollama", icon: ChevronRight },
+                        { id: "9router", name: "9Router", icon: Terminal }
                       ].map((prov) => {
                         const Icon = prov.icon;
                         const isActive = activeProvider === prov.id;
@@ -1535,16 +1369,62 @@ export function Sidebar({
                             </div>
                           </div>
                           <div className="space-y-1">
-                            <label className="text-[12px] font-medium text-body-strong block">{t("active_model")}</label>
-                            <select
-                              value={openaiModel}
-                              onChange={(e) => setOpenAIModel(e.target.value)}
+                            <label className="text-[12px] font-medium text-body-strong block">{t("openai_base_url")}</label>
+                            <input
+                              type="text"
+                              placeholder="https://api.openai.com/v1 (hoặc custom proxy)"
+                              value={openaiBaseUrl}
+                              onChange={(e) => setOpenaiBaseUrl(e.target.value)}
                               className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
-                            >
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[12px] font-medium text-body-strong block">{t("active_model")}</label>
+                            <div className="relative">
+                              <input
+                                type="text"
+                                list="openai-models"
+                                placeholder="auto (tự động phát hiện), gpt-4o, ..."
+                                value={openaiModel}
+                                onChange={(e) => setOpenAIModel(e.target.value)}
+                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-[100px] py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                              />
+                              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setModelSelectorProvider("openai");
+                                    setModelSelectorSearch("");
+                                    setShowModelSelector(true);
+                                  }}
+                                  title="Xem bảng danh sách mô hình"
+                                  className="h-7 w-7 flex items-center justify-center bg-surface-strong hover:bg-surface-strong/80 text-muted hover:text-ink rounded-lg transition-colors border-0 cursor-pointer"
+                                >
+                                  <Sliders size={12} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDetectModels("openai")}
+                                  disabled={detectingModels}
+                                  className="h-7 px-2 flex items-center gap-1 bg-[#cc785c]/10 text-[#cc785c] hover:bg-[#cc785c]/20 font-medium rounded-lg text-[11px] transition-colors disabled:opacity-50 border-0 cursor-pointer"
+                                >
+                                  {detectingModels ? (
+                                    <Loader2 className="animate-spin" size={12} />
+                                  ) : (
+                                    "Phát hiện"
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                            <datalist id="openai-models">
+                              <option value="auto">Tự động phát hiện (Auto Detect)</option>
+                              {detectedModelsOpenai.map((model) => (
+                                <option key={model} value={model}>{model}</option>
+                              ))}
                               <option value="gpt-4o">GPT-4o (OpenAI)</option>
                               <option value="gpt-4-turbo">GPT-4 Turbo (OpenAI)</option>
                               <option value="gpt-3.5-turbo">GPT-3.5 Turbo (OpenAI)</option>
-                            </select>
+                            </datalist>
                           </div>
                         </div>
                       )}
@@ -1563,13 +1443,133 @@ export function Sidebar({
                           </div>
                           <div className="space-y-1">
                             <label className="text-[12px] font-medium text-body-strong block">{t("ollama_model")}</label>
+                            <div className="relative">
+                              <input
+                                type="text"
+                                list="ollama-models"
+                                placeholder="llama3"
+                                value={ollamaModel}
+                                onChange={(e) => setOllamaModel(e.target.value)}
+                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-[100px] py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                              />
+                              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setModelSelectorProvider("ollama");
+                                    setModelSelectorSearch("");
+                                    setShowModelSelector(true);
+                                  }}
+                                  title="Xem bảng danh sách mô hình"
+                                  className="h-7 w-7 flex items-center justify-center bg-surface-strong hover:bg-surface-strong/80 text-muted hover:text-ink rounded-lg transition-colors border-0 cursor-pointer"
+                                >
+                                  <Sliders size={12} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDetectModels("ollama")}
+                                  disabled={detectingModels}
+                                  className="h-7 px-2 flex items-center gap-1 bg-[#cc785c]/10 text-[#cc785c] hover:bg-[#cc785c]/20 font-medium rounded-lg text-[11px] transition-colors disabled:opacity-50 border-0 cursor-pointer"
+                                >
+                                  {detectingModels ? (
+                                    <Loader2 className="animate-spin" size={12} />
+                                  ) : (
+                                    "Phát hiện"
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                            <datalist id="ollama-models">
+                              {detectedModelsOllama.map((model) => (
+                                <option key={model} value={model}>{model}</option>
+                              ))}
+                              <option value="llama3">llama3</option>
+                              <option value="mistral">mistral</option>
+                              <option value="phi3">phi3</option>
+                            </datalist>
+                          </div>
+                        </div>
+                      )}
+
+                      {activeProvider === "9router" && (
+                        <div className="space-y-3.5 animate-fade-in">
+                          <div className="space-y-1">
+                            <label className="text-[12px] font-medium text-body-strong block">{t("api_key")}</label>
+                            <div className="relative">
+                              <input
+                                type={showApiKey ? "text" : "password"}
+                                placeholder="sk-..."
+                                value={routerKey}
+                                onChange={(e) => setRouterKey(e.target.value)}
+                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-10 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowApiKey(!showApiKey)}
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+                                aria-label={showApiKey ? "Ẩn khóa API" : "Hiện khóa API"}
+                              >
+                                {showApiKey ? <EyeOff size={16} /> : <Eye size={16} />}
+                              </button>
+                            </div>
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[12px] font-medium text-body-strong block">{t("router_url")}</label>
                             <input
                               type="text"
-                              placeholder="llama3"
-                              value={ollamaModel}
-                              onChange={(e) => setOllamaModel(e.target.value)}
+                              placeholder="http://localhost:20128/v1"
+                              value={routerUrl}
+                              onChange={(e) => setRouterUrl(e.target.value)}
                               className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
                             />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[12px] font-medium text-body-strong block">{t("router_model")}</label>
+                            <div className="relative">
+                              <input
+                                type="text"
+                                list="router-models"
+                                placeholder="auto (tự động phát hiện), gpt-4o, ..."
+                                value={routerModel}
+                                onChange={(e) => setRouterModel(e.target.value)}
+                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-[100px] py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                              />
+                              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setModelSelectorProvider("9router");
+                                    setModelSelectorSearch("");
+                                    setShowModelSelector(true);
+                                  }}
+                                  title="Xem bảng danh sách mô hình"
+                                  className="h-7 w-7 flex items-center justify-center bg-surface-strong hover:bg-surface-strong/80 text-muted hover:text-ink rounded-lg transition-colors border-0 cursor-pointer"
+                                >
+                                  <Sliders size={12} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDetectModels("9router")}
+                                  disabled={detectingModels}
+                                  className="h-7 px-2 flex items-center gap-1 bg-[#cc785c]/10 text-[#cc785c] hover:bg-[#cc785c]/20 font-medium rounded-lg text-[11px] transition-colors disabled:opacity-50 border-0 cursor-pointer"
+                                >
+                                  {detectingModels ? (
+                                    <Loader2 className="animate-spin" size={12} />
+                                  ) : (
+                                    "Phát hiện"
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                            <datalist id="router-models">
+                              <option value="auto">Tự động phát hiện (Auto Detect)</option>
+                              {detectedModelsRouter.map((model) => (
+                                <option key={model} value={model}>{model}</option>
+                              ))}
+                              <option value="gpt-4o">GPT-4o (9Router)</option>
+                              <option value="gemini-2.0-flash">Gemini 2.0 Flash (9Router)</option>
+                              <option value="claude-3-5-sonnet">Claude 3.5 Sonnet (9Router)</option>
+                            </datalist>
                           </div>
                         </div>
                       )}
