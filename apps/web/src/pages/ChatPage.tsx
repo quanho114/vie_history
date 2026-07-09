@@ -455,7 +455,7 @@ function WelcomeSuggestions({ onSuggestion }: { onSuggestion: (text: string) => 
   ];
 
   return (
-    <div className="w-full space-y-8 animate-fade-in mt-10">
+    <div className="w-full space-y-8 animate-fade-in pt-12">
       {/* Suggestions Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full">
         {suggestions.map((item, idx) => {
