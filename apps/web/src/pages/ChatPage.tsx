@@ -785,7 +785,7 @@ const InputBar = memo(function InputBar({
 
   // Model selection dropdown states
   const [showModelDropdown, setShowModelDropdown] = useState(false);
-  const [hoveredProvider, setHoveredProvider] = useState<string | null>(null);
+  const [selectedProviderTab, setSelectedProviderTab] = useState<string | null>(null);
   const [modelSearchQuery, setModelSearchQuery] = useState("");
 
   // Close dropdown on click outside
@@ -805,27 +805,6 @@ const InputBar = memo(function InputBar({
     }
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, [showModelDropdown]);
-
-  // Reset hovered provider and search query when opening dropdown
-  useEffect(() => {
-    if (showModelDropdown) {
-      setModelSearchQuery("");
-      const activeProviders = PROVIDERS.filter((prov) => {
-        if (prov.id === "ollama") return true;
-        const keyName = prov.id === "9router" ? "router_key" : `${prov.id}_key`;
-        const key = localStorage.getItem(keyName);
-        return key && key.trim() !== "";
-      });
-      const hasActiveKey = activeProviders.some(p => p.id === activeProvider);
-      if (hasActiveKey) {
-        setHoveredProvider(activeProvider);
-      } else if (activeProviders.length > 0) {
-        setHoveredProvider(activeProviders[0].id);
-      } else {
-        setHoveredProvider(null);
-      }
-    }
-  }, [showModelDropdown, activeProvider]);
 
 
   // Attachment states
@@ -958,7 +937,15 @@ const InputBar = memo(function InputBar({
           <button
             ref={modelToggleBtnRef}
             type="button"
-            onClick={() => setShowModelDropdown(!showModelDropdown)}
+            onClick={() => {
+              if (showModelDropdown) {
+                setShowModelDropdown(false);
+              } else {
+                setSelectedProviderTab(null);
+                setModelSearchQuery("");
+                setShowModelDropdown(true);
+              }
+            }}
             className="flex h-9 items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-soft hover:bg-surface-strong text-muted hover:text-ink transition-colors border border-hairline/40 cursor-pointer text-[12px] font-medium"
           >
             {isKeyMissing ? (
@@ -988,7 +975,7 @@ const InputBar = memo(function InputBar({
               <div
                 ref={dropdownRef}
                 className={cn(
-                  "w-[350px] bg-canvas border border-hairline rounded-[22px] shadow-2xl p-4 flex flex-col gap-3.5 text-left font-sans",
+                  "w-[320px] bg-canvas border border-hairline rounded-[22px] shadow-2xl p-4 flex flex-col gap-3.5 text-left font-sans",
                   dropdownPosition === "bottom" ? "origin-top-right animate-scale-up" : "origin-bottom-right animate-scale-up"
                 )}
               >
@@ -1026,7 +1013,10 @@ const InputBar = memo(function InputBar({
                     );
                   }
 
-                  const targetProviderId = hoveredProvider || (activeProviders.length > 0 ? activeProviders[0].id : null);
+                  const defaultProviderId = activeProviders.some(p => p.id === activeProvider)
+                    ? activeProvider
+                    : (activeProviders.length > 0 ? activeProviders[0].id : null);
+                  const targetProviderId = selectedProviderTab || defaultProviderId;
                   const prov = PROVIDERS.find((p) => p.id === targetProviderId);
                   
                   // In case no active provider or invalid
@@ -1064,7 +1054,7 @@ const InputBar = memo(function InputBar({
                               key={p.id}
                               type="button"
                               onClick={() => {
-                                setHoveredProvider(p.id);
+                                setSelectedProviderTab(p.id);
                                 setModelSearchQuery("");
                               }}
                               className={cn(
@@ -1103,9 +1093,9 @@ const InputBar = memo(function InputBar({
                       </div>
 
                       {/* Models List */}
-                      <div className="overflow-y-auto max-h-[220px] flex flex-col gap-1 pr-0.5">
+                      <div className="overflow-y-auto h-[200px] flex flex-col gap-1 pr-0.5">
                         {filteredModels.length === 0 ? (
-                          <div className="text-[11.5px] text-muted py-6 text-center">
+                          <div className="flex-1 flex items-center justify-center text-[11.5px] text-muted py-6 text-center">
                             Không tìm thấy mô hình phù hợp.
                           </div>
                         ) : (
