@@ -635,20 +635,20 @@ export function Sidebar({
         )}
 
         {/* New Chat Button */}
-        <div className={cn("flex-shrink-0", isCollapsed ? "py-2 px-1" : "px-3 py-4")}>
+        <div className={cn("flex-shrink-0", isCollapsed ? "py-1 px-1" : "px-3 py-2.5")}>
           <button
             type="button"
             onClick={handleNewChat}
             className={cn(
               "flex items-center justify-center transition-all duration-200 cursor-pointer font-medium border active:scale-[0.98] shadow-sm w-full",
               isCollapsed
-                ? "w-9 h-9 mx-auto bg-[#0B3030] hover:bg-[#072424] text-white rounded-xl border-[#0B3030]"
-                : "gap-2.5 px-4 py-3 bg-[#0B3030] hover:bg-[#072424] text-white rounded-xl border-[#0B3030] text-[13.5px]"
+                ? "w-8 h-8 mx-auto bg-white hover:bg-neutral-50 text-[#1C2120] rounded-lg border border-[#1C2120]/10"
+                : "gap-2 px-3 py-1.5 bg-white hover:bg-neutral-50 text-[#1C2120] rounded-lg border border-[#1C2120]/10 text-[13px]"
             )}
             title={language === "en" ? "New Chat" : "Cuộc trò chuyện mới"}
             aria-label={language === "en" ? "New Chat" : "Cuộc trò chuyện mới"}
           >
-            <Plus className="w-4 h-4 text-[#D4AF37] flex-shrink-0" />
+            <Plus className="w-3.5 h-3.5 text-[#D4AF37] flex-shrink-0" />
             {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>Cuộc trò chuyện mới</span>}
           </button>
         </div>
