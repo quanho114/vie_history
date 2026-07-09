@@ -999,6 +999,10 @@ const InputBar = memo(function InputBar({
                 {/* Provider selection tabs (Horizontal row) */}
                 {(() => {
                   const activeProviders = PROVIDERS.filter((prov) => {
+                    const enabledKey = `provider_enabled_${prov.id}`;
+                    const isEnabled = localStorage.getItem(enabledKey) !== "false";
+                    if (!isEnabled) return false;
+
                     if (prov.id === "ollama") return true;
                     const keyName = prov.id === "9router" ? "router_key" : `${prov.id}_key`;
                     const key = localStorage.getItem(keyName);
@@ -1008,7 +1012,7 @@ const InputBar = memo(function InputBar({
                   if (activeProviders.length === 0) {
                     return (
                       <div className="text-[11.5px] text-muted py-4 text-center leading-relaxed">
-                        Chưa cấu hình API Key nào.
+                        Chưa cấu hình hoặc kích hoạt API Key nào.
                       </div>
                     );
                   }
@@ -1035,6 +1039,20 @@ const InputBar = memo(function InputBar({
                       }
                     } catch (e) {
                       console.error("Failed to parse detected models", e);
+                    }
+                  }
+
+                  // Filter by user selected models if defined
+                  const selectedKey = `selected_models_${prov.id === "9router" ? "9router" : prov.id}`;
+                  const selectedStored = localStorage.getItem(selectedKey);
+                  if (selectedStored) {
+                    try {
+                      const selectedParsed = JSON.parse(selectedStored) as string[];
+                      if (selectedParsed.length > 0) {
+                        models = models.filter((m) => selectedParsed.includes(m));
+                      }
+                    } catch (e) {
+                      console.error("Failed to parse selected models", e);
                     }
                   }
 

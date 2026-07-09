@@ -268,6 +268,18 @@ export function Sidebar({
     }
   });
 
+  // Provider enabled switches states
+  const [geminiEnabled, setGeminiEnabled] = useState(true);
+  const [groqEnabled, setGroqEnabled] = useState(true);
+  const [openaiEnabled, setOpenaiEnabled] = useState(true);
+  const [ollamaEnabled, setOllamaEnabled] = useState(true);
+  const [routerEnabled, setRouterEnabled] = useState(true);
+
+  // Selected models subsets states
+  const [selectedModelsOpenai, setSelectedModelsOpenai] = useState<string[]>([]);
+  const [selectedModelsOllama, setSelectedModelsOllama] = useState<string[]>([]);
+  const [selectedModelsRouter, setSelectedModelsRouter] = useState<string[]>([]);
+
   const [showModelSelector, setShowModelSelector] = useState(false);
   const [modelSelectorProvider, setModelSelectorProvider] = useState("openai");
   const [modelSelectorSearch, setModelSelectorSearch] = useState("");
@@ -365,6 +377,33 @@ export function Sidebar({
       setTheme(s.theme || localStorage.getItem("theme") || "light");
       setLanguage(s.language || localStorage.getItem("language") || "vi");
 
+      // Load activation switch states
+      setGeminiEnabled(s.provider_enabled_gemini !== undefined ? !!s.provider_enabled_gemini : (localStorage.getItem("provider_enabled_gemini") !== "false"));
+      setGroqEnabled(s.provider_enabled_groq !== undefined ? !!s.provider_enabled_groq : (localStorage.getItem("provider_enabled_groq") !== "false"));
+      setOpenaiEnabled(s.provider_enabled_openai !== undefined ? !!s.provider_enabled_openai : (localStorage.getItem("provider_enabled_openai") !== "false"));
+      setOllamaEnabled(s.provider_enabled_ollama !== undefined ? !!s.provider_enabled_ollama : (localStorage.getItem("provider_enabled_ollama") !== "false"));
+      setRouterEnabled(s.provider_enabled_9router !== undefined ? !!s.provider_enabled_9router : (localStorage.getItem("provider_enabled_9router") !== "false"));
+
+      // Load selected models subsets
+      try {
+        const storedOpenai = s.selected_models_openai || localStorage.getItem("selected_models_openai");
+        setSelectedModelsOpenai(storedOpenai ? (typeof storedOpenai === 'string' ? JSON.parse(storedOpenai) : storedOpenai) : []);
+      } catch {
+        setSelectedModelsOpenai([]);
+      }
+      try {
+        const storedOllama = s.selected_models_ollama || localStorage.getItem("selected_models_ollama");
+        setSelectedModelsOllama(storedOllama ? (typeof storedOllama === 'string' ? JSON.parse(storedOllama) : storedOllama) : []);
+      } catch {
+        setSelectedModelsOllama([]);
+      }
+      try {
+        const storedRouter = s.selected_models_9router || localStorage.getItem("selected_models_9router");
+        setSelectedModelsRouter(storedRouter ? (typeof storedRouter === 'string' ? JSON.parse(storedRouter) : storedRouter) : []);
+      } catch {
+        setSelectedModelsRouter([]);
+      }
+
       setShowApiKey(false);
       setToast(null);
     }
@@ -409,6 +448,14 @@ export function Sidebar({
       llm_temperature: llmTemperature,
       theme: theme,
       language: language,
+      provider_enabled_gemini: geminiEnabled,
+      provider_enabled_groq: groqEnabled,
+      provider_enabled_openai: openaiEnabled,
+      provider_enabled_ollama: ollamaEnabled,
+      provider_enabled_9router: routerEnabled,
+      selected_models_openai: selectedModelsOpenai,
+      selected_models_ollama: selectedModelsOllama,
+      selected_models_9router: selectedModelsRouter,
     };
 
     const updatePayload: {
@@ -432,6 +479,19 @@ export function Sidebar({
 
     try {
       await updateUserProfile(updatePayload);
+
+      // Save locally to localStorage so that the Chat page and other parts can fetch immediately
+      localStorage.setItem("provider_enabled_gemini", String(geminiEnabled));
+      localStorage.setItem("provider_enabled_groq", String(groqEnabled));
+      localStorage.setItem("provider_enabled_openai", String(openaiEnabled));
+      localStorage.setItem("provider_enabled_ollama", String(ollamaEnabled));
+      localStorage.setItem("provider_enabled_9router", String(routerEnabled));
+
+      localStorage.setItem("selected_models_openai", JSON.stringify(selectedModelsOpenai));
+      localStorage.setItem("selected_models_ollama", JSON.stringify(selectedModelsOllama));
+      localStorage.setItem("selected_models_9router", JSON.stringify(selectedModelsRouter));
+
+      window.dispatchEvent(new Event("llm_settings_changed"));
 
       // Apply the theme immediately
       if (theme === "dark") {
@@ -1022,6 +1082,29 @@ export function Sidebar({
                     ? detectedModelsOllama
                     : detectedModelsRouter;
 
+                const selectedList = 
+                  modelSelectorProvider === "openai"
+                    ? selectedModelsOpenai
+                    : modelSelectorProvider === "ollama"
+                    ? selectedModelsOllama
+                    : selectedModelsRouter;
+
+                const setSelectedList = 
+                  modelSelectorProvider === "openai"
+                    ? setSelectedModelsOpenai
+                    : modelSelectorProvider === "ollama"
+                    ? setSelectedModelsOllama
+                    : setSelectedModelsRouter;
+
+                const toggleModelSelected = (modelName: string) => {
+                  const currentSelected = selectedList.length === 0 ? models : selectedList;
+                  if (currentSelected.includes(modelName)) {
+                    setSelectedList(currentSelected.filter(m => m !== modelName));
+                  } else {
+                    setSelectedList([...currentSelected, modelName]);
+                  }
+                };
+
                 const filtered = models.filter((m) =>
                   m.toLowerCase().includes(modelSelectorSearch.toLowerCase())
                 );
@@ -1038,36 +1121,66 @@ export function Sidebar({
                   );
                 }
 
-                return filtered.map((modelName) => (
-                  <button
-                    key={modelName}
-                    type="button"
-                    onClick={() => {
-                      if (modelSelectorProvider === "openai") {
-                        setOpenAIModel(modelName);
-                        localStorage.setItem("openai_model", modelName);
-                      } else if (modelSelectorProvider === "ollama") {
-                        setOllamaModel(modelName);
-                        localStorage.setItem("ollama_model", modelName);
-                      } else if (modelSelectorProvider === "9router") {
-                        setRouterModel(modelName);
-                        localStorage.setItem("router_model", modelName);
-                      }
-                      window.dispatchEvent(new Event("llm_settings_changed"));
-                      setShowModelSelector(false);
-                      setToast({
-                        type: "success",
-                        message: `Đã chọn mô hình: ${modelName}`,
-                      });
-                    }}
-                    className="w-full text-left px-4 py-2.5 hover:bg-surface-strong/60 transition-colors flex items-center justify-between text-[13px] text-ink border-0 cursor-pointer bg-transparent group"
-                  >
-                    <span className="font-mono text-[12.5px] truncate max-w-[85%]">{modelName}</span>
-                    <span className="text-[11px] text-[#cc785c] font-medium opacity-0 group-hover:opacity-100 transition-opacity hover:underline">
-                      Chọn
-                    </span>
-                  </button>
-                ));
+                return filtered.map((modelName) => {
+                  const isChecked = selectedList.length === 0 || selectedList.includes(modelName);
+                  const isCurrentActive = 
+                    modelSelectorProvider === "openai"
+                      ? openaiModel === modelName
+                      : modelSelectorProvider === "ollama"
+                      ? ollamaModel === modelName
+                      : routerModel === modelName;
+
+                  return (
+                    <div
+                      key={modelName}
+                      className="px-4 py-2.5 hover:bg-surface-strong/30 transition-colors flex items-center justify-between text-[13px] text-ink gap-3"
+                    >
+                      {/* Left: Checkbox & Name */}
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => toggleModelSelected(modelName)}
+                          className="w-4 h-4 text-[#cc785c] border-hairline rounded focus:ring-[#cc785c] cursor-pointer"
+                        />
+                        <span className="font-mono text-[12.5px] truncate">{modelName}</span>
+                      </div>
+
+                      {/* Right: Active Status / Click to Set Active */}
+                      <div>
+                        {isCurrentActive ? (
+                          <span className="text-[11px] bg-[#cc785c]/10 text-[#cc785c] px-2 py-0.5 rounded-md font-semibold">
+                            Đang chạy
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (modelSelectorProvider === "openai") {
+                                setOpenAIModel(modelName);
+                                localStorage.setItem("openai_model", modelName);
+                              } else if (modelSelectorProvider === "ollama") {
+                                setOllamaModel(modelName);
+                                localStorage.setItem("ollama_model", modelName);
+                              } else if (modelSelectorProvider === "9router") {
+                                setRouterModel(modelName);
+                                localStorage.setItem("router_model", modelName);
+                              }
+                              window.dispatchEvent(new Event("llm_settings_changed"));
+                              setToast({
+                                type: "success",
+                                message: `Đã chọn mô hình chạy: ${modelName}`,
+                              });
+                            }}
+                            className="text-[11px] text-muted hover:text-[#cc785c] bg-surface-soft hover:bg-[#cc785c]/10 px-2 py-0.5 rounded-md font-medium transition-colors border-0 cursor-pointer"
+                          >
+                            Chọn
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                });
               })()}
             </div>
 
@@ -1098,9 +1211,9 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={() => setShowModelSelector(false)}
-                className="px-3 py-1 bg-surface-strong hover:bg-surface-strong/80 text-ink rounded-lg text-xs transition-colors border-0 cursor-pointer"
+                className="px-3 py-1 bg-[#cc785c] hover:bg-[#b05e43] text-white rounded-lg text-xs font-semibold transition-colors border-0 cursor-pointer shadow-sm"
               >
-                Đóng
+                Hoàn tất
               </button>
             </div>
 
@@ -1291,6 +1404,27 @@ export function Sidebar({
                     <div className="pt-2 border-t border-hairline space-y-3.5">
                       {activeProvider === "gemini" && (
                         <div className="space-y-3.5 animate-fade-in">
+                          {/* Toggle Switch */}
+                          <div className="flex items-center justify-between pb-2 border-b border-hairline/40">
+                            <span className="text-[12.5px] font-semibold text-body-strong">
+                              Kích hoạt Nền tảng Gemini
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setGeminiEnabled(!geminiEnabled)}
+                              className={cn(
+                                "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+                                geminiEnabled ? "bg-[#cc785c]" : "bg-surface-strong"
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                                  geminiEnabled ? "translate-x-4" : "translate-x-0"
+                                )}
+                              />
+                            </button>
+                          </div>
                           <div className="space-y-1">
                             <label className="text-[12px] font-medium text-body-strong block">{t("api_key")}</label>
                             <div className="relative">
@@ -1328,6 +1462,27 @@ export function Sidebar({
 
                       {activeProvider === "groq" && (
                         <div className="space-y-3.5 animate-fade-in">
+                          {/* Toggle Switch */}
+                          <div className="flex items-center justify-between pb-2 border-b border-hairline/40">
+                            <span className="text-[12.5px] font-semibold text-body-strong">
+                              Kích hoạt Nền tảng Groq
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setGroqEnabled(!groqEnabled)}
+                              className={cn(
+                                "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+                                groqEnabled ? "bg-[#cc785c]" : "bg-surface-strong"
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                                  groqEnabled ? "translate-x-4" : "translate-x-0"
+                                )}
+                              />
+                            </button>
+                          </div>
                           <div className="space-y-1">
                             <label className="text-[12px] font-medium text-body-strong block">{t("api_key")}</label>
                             <div className="relative">
@@ -1365,6 +1520,27 @@ export function Sidebar({
 
                       {activeProvider === "openai" && (
                         <div className="space-y-3.5 animate-fade-in">
+                          {/* Toggle Switch */}
+                          <div className="flex items-center justify-between pb-2 border-b border-hairline/40">
+                            <span className="text-[12.5px] font-semibold text-body-strong">
+                              Kích hoạt Nền tảng OpenAI
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setOpenaiEnabled(!openaiEnabled)}
+                              className={cn(
+                                "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+                                openaiEnabled ? "bg-[#cc785c]" : "bg-surface-strong"
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                                  openaiEnabled ? "translate-x-4" : "translate-x-0"
+                                )}
+                              />
+                            </button>
+                          </div>
                           <div className="space-y-1">
                             <label className="text-[12px] font-medium text-body-strong block">{t("api_key")}</label>
                             <div className="relative">
@@ -1448,6 +1624,27 @@ export function Sidebar({
 
                       {activeProvider === "ollama" && (
                         <div className="space-y-3.5 animate-fade-in">
+                          {/* Toggle Switch */}
+                          <div className="flex items-center justify-between pb-2 border-b border-hairline/40">
+                            <span className="text-[12.5px] font-semibold text-body-strong">
+                              Kích hoạt Nền tảng Ollama
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setOllamaEnabled(!ollamaEnabled)}
+                              className={cn(
+                                "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+                                ollamaEnabled ? "bg-[#cc785c]" : "bg-surface-strong"
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                                  ollamaEnabled ? "translate-x-4" : "translate-x-0"
+                                )}
+                              />
+                            </button>
+                          </div>
                           <div className="space-y-1">
                             <label className="text-[12px] font-medium text-body-strong block">{t("ollama_url")}</label>
                             <input
@@ -1510,6 +1707,27 @@ export function Sidebar({
 
                       {activeProvider === "9router" && (
                         <div className="space-y-3.5 animate-fade-in">
+                          {/* Toggle Switch */}
+                          <div className="flex items-center justify-between pb-2 border-b border-hairline/40">
+                            <span className="text-[12.5px] font-semibold text-body-strong">
+                              Kích hoạt Nền tảng 9Router
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setRouterEnabled(!routerEnabled)}
+                              className={cn(
+                                "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+                                routerEnabled ? "bg-[#cc785c]" : "bg-surface-strong"
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                                  routerEnabled ? "translate-x-4" : "translate-x-0"
+                                )}
+                              />
+                            </button>
+                          </div>
                           <div className="space-y-1">
                             <label className="text-[12px] font-medium text-body-strong block">{t("api_key")}</label>
                             <div className="relative">
