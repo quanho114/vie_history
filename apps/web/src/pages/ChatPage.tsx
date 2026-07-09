@@ -1,14 +1,16 @@
-import { useState, useRef, useEffect, type FormEvent } from "react";
+import { useState, useRef, useEffect, memo, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useChatStore } from "@/stores/chatStore";
 import { useUIStore } from "@/stores/uiStore";
+import { useAuthStore } from "@/stores/authStore";
 import { cn } from "@/lib/utils/cn";
-import { wikiApi } from "@/lib/api/brain";
-import { Send, Paperclip, Search, Copy, ThumbsUp, ThumbsDown, RefreshCw, Share2, Square, Check, Key, Settings, BookOpen, X } from "lucide-react";
+import { Send, Paperclip, Search, Copy, ThumbsUp, ThumbsDown, RefreshCw, Share2, Square, Check, Key, Settings, ChevronDown, Sliders, ChevronRight, AlertCircle, Bot, Sparkles } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import type { Message, Citation } from "@/types";
 import { LiveThinkingPanel } from "@/components/Chat/LiveThinkingPanel";
 import { PROVINCES_DATA } from "@/components/ui/VietnamMap";
+import { normalizeMarkdownTables } from "@/lib/utils/markdown";
 
 /* ========================================
    Spike-mark SVG Logo
@@ -402,77 +404,21 @@ function Tag({
    Empty State
    ======================================== */
 
-const SUGGESTED_PROMPTS = [
-  "Ai là những nhân vật chính trong Cách mạng tháng Tám 1945?",
-  "So sánh Hiệp định Genève 1954 và Hiệp định Paris 1973",
-  "Diễn biến chiến dịch Điện Biên Phủ 1954",
-  "Tóm tắt sự kiện Tết Mậu Thân 1968",
-];
-
 function EmptyState({ onSuggestion }: { onSuggestion: (text: string) => void }) {
+  const user = useAuthStore((s) => s.user);
   return (
     <div
-      className="flex flex-col items-center justify-center h-full px-8 py-16"
+      className="flex flex-col items-center justify-center h-full px-8 py-12"
       style={{ textAlign: "center" }}
     >
-      {/* Spike-mark lớn */}
-      <div className="mb-8">
-        <SpikeMarkLogo size={48} />
-      </div>
-
-      {/* Tiêu đề */}
       <h2
-        className="mb-3"
+        className="mb-8 font-sans font-normal tracking-tight text-center leading-tight text-[#2d2a26] dark:text-stone-200 animate-fade-in"
         style={{
-          fontFamily: "var(--font-display)",
-          fontSize: 22,
-          fontWeight: 400,
-          color: "var(--ink)",
-          letterSpacing: "-0.4px",
+          fontSize: "clamp(24px, 5vw, 40px)",
         }}
       >
-        Chào mừng đến với HistoriAI
+        {user?.username ? `Đến lượt bạn rồi, ${user.username} thân mến!` : "Chào mừng đến với HistoriAI"}
       </h2>
-
-      {/* Mô tả */}
-      <p
-        className="mb-10 leading-relaxed"
-        style={{ fontSize: 14, color: "var(--muted)", maxWidth: 420 }}
-      >
-        Tôi có thể giúp bạn tra cứu thông tin về lịch sử Việt Nam từ 1945
-        đến 1975. Hãy đặt câu hỏi về các sự kiện, nhân vật, hoặc so sánh
-        các giai đoạn lịch sử.
-      </p>
-
-      {/* Quick-start pills */}
-      <div
-        className="flex flex-wrap justify-center gap-2"
-        style={{ maxWidth: 640 }}
-      >
-        {SUGGESTED_PROMPTS.map((prompt, i) => (
-          <button
-            key={i}
-            onClick={() => onSuggestion(prompt)}
-            className="px-4 py-2.5 rounded-full text-[13px] transition-all duration-150"
-            style={{
-              backgroundColor: "transparent",
-              border: "1px solid var(--hairline)",
-              color: "var(--body)",
-              cursor: "pointer",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "var(--coral)";
-              e.currentTarget.style.backgroundColor = "var(--surface-card)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "var(--hairline)";
-              e.currentTarget.style.backgroundColor = "transparent";
-            }}
-          >
-            {prompt}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
@@ -514,20 +460,25 @@ function StageIndicator({ stage }: { stage: string | null }) {
 
 function formatCitationsInText(content: string, citations: Citation[] | undefined) {
   if (!content) return "";
-  if (!citations || citations.length === 0) return content;
 
-  let formatted = content;
-  citations.forEach((citation, index) => {
-    const num = index + 1;
-    const url = citation.source_url || "#";
+  // Remove standalone citation lines like a line that is just "[2]" or "[S2]" with nothing else
+  // These are LLM artifacts where citations appear on their own line
+  let cleaned = content.replace(/^\s*\[S?\d+\]\s*$/gm, "");
+  // Collapse multiple blank lines into one
+  cleaned = cleaned.replace(/\n{3,}/g, "\n\n");
 
-    const sMarker = `[S${num}]`;
-    const numMarker = `[${num}]`;
+  if (!citations || citations.length === 0) return cleaned;
 
-    formatted = formatted.replaceAll(sMarker, `[${num}](${url})`);
-    formatted = formatted.replaceAll(numMarker, `[${num}](${url})`);
+  // Replace [S1] or [1] with superscript anchor links to citation cards at bottom
+  return cleaned.replace(/\[S?(\d+)\]/g, (match, numStr) => {
+    const num = parseInt(numStr, 10);
+    const index = num - 1;
+    if (index >= 0 && index < citations.length) {
+      // Use internal anchor - avoid showing full encoded URLs in the text
+      return `[${num}](#cite-${num})`;
+    }
+    return match;
   });
-  return formatted;
 }
 
 function MessageRow({
@@ -583,6 +534,7 @@ function MessageRow({
           {!isUser && (
             <div className="prose prose-sm max-w-none w-full markdown-content">
               <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
                 components={{
                   code({ className, children, ...props }) {
                     const match = /language-(\w+)/.exec(className || "");
@@ -604,26 +556,33 @@ function MessageRow({
                   },
                   a({ href, children }) {
                     const childText = Array.isArray(children) ? children[0] : children;
-                    const isCitation = typeof childText === "string" && /^\d+$/.test(childText);
+                    const isCitation = typeof childText === "string" && /^\d+$/.test(childText) && href?.startsWith("#cite-");
+                    if (isCitation) {
+                      return (
+                        <sup
+                          style={{
+                            color: "var(--coral)",
+                            fontWeight: "700",
+                            fontSize: "10px",
+                            marginLeft: "1px",
+                            marginRight: "1px",
+                            cursor: "default",
+                            letterSpacing: "-0.02em",
+                          }}
+                          title={`Nguồn [${childText}]`}
+                        >
+                          [{childText}]
+                        </sup>
+                      );
+                    }
                     return (
                       <a
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={isCitation ? "citation-link font-bold text-xs hover:opacity-80 transition-opacity" : ""}
-                        style={isCitation ? {
-                          color: "var(--coral)",
-                          fontWeight: "bold",
-                          fontSize: "11px",
-                          verticalAlign: "baseline",
-                          position: "relative",
-                          top: "-0.25em",
-                          marginLeft: "2px",
-                          marginRight: "2px",
-                          textDecoration: "none",
-                        } : { color: "var(--coral)" }}
+                        style={{ color: "var(--coral)" }}
                       >
-                        {isCitation ? `[${childText}]` : children}
+                        {children}
                       </a>
                     );
                   },
@@ -639,7 +598,7 @@ function MessageRow({
                   td: ({ children }) => <td className="py-2 px-3 border-b border-stone-100">{children}</td>,
                 }}
               >
-                {formatCitationsInText(message.content || "", message.citations)}
+                {normalizeMarkdownTables(formatCitationsInText(message.content || "", message.citations))}
               </ReactMarkdown>
               {/* Streaming cursor */}
               {isStreaming && (
@@ -708,6 +667,14 @@ function MessageRow({
    Input Bar
    ======================================== */
 
+const PROVIDERS = [
+  { id: "gemini", name: "Gemini", icon: Sparkles, defaultModels: ["gemini-1.5-pro", "gemini-1.5-flash", "gemini-2.0-flash-exp", "gemini-2.0-flash"] },
+  { id: "groq", name: "Groq", icon: Bot, defaultModels: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "gemma2-9b-it", "mixtral-8x7b-32768"] },
+  { id: "openai", name: "OpenAI", icon: Bot, defaultModels: ["auto", "gpt-4o", "gpt-4-turbo", "gpt-3.5-turbo"], detectKey: "detected_models_openai" },
+  { id: "ollama", name: "Ollama", icon: Settings, defaultModels: ["llama3", "mistral", "phi3"], detectKey: "detected_models_ollama" },
+  { id: "9router", name: "9Router", icon: Sliders, defaultModels: ["auto", "gpt-4o", "gemini-2.0-flash", "claude-3-5-sonnet"], detectKey: "detected_models_9router" },
+];
+
 interface InputBarProps {
   value: string;
   onChange: (value: string) => void;
@@ -721,7 +688,7 @@ interface InputBarProps {
   isKeyMissing?: boolean;
 }
 
-function InputBar({
+const InputBar = memo(function InputBar({
   value,
   onChange,
   onSubmit,
@@ -735,9 +702,50 @@ function InputBar({
 }: InputBarProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [selectedPeriods, setSelectedPeriods] = useState<string[]>(["1945-1954", "1954-1975"]);
-  const [selectedSources, setSelectedSources] = useState<string[]>(["wiki", "timeline", "docs"]);
+  const [selectedSources, setSelectedSources] = useState<string[]>(["docs"]);
+
+  // Model selection dropdown states
+  const [showModelDropdown, setShowModelDropdown] = useState(false);
+  const [hoveredProvider, setHoveredProvider] = useState<string | null>(null);
+  const [modelSearchQuery, setModelSearchQuery] = useState("");
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setShowModelDropdown(false);
+      }
+    };
+    if (showModelDropdown) {
+      document.addEventListener("mousedown", handleOutsideClick);
+    }
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [showModelDropdown]);
+
+  // Reset hovered provider and search query when opening dropdown
+  useEffect(() => {
+    if (showModelDropdown) {
+      setModelSearchQuery("");
+      const activeProviders = PROVIDERS.filter((prov) => {
+        if (prov.id === "ollama") return true;
+        const keyName = prov.id === "9router" ? "router_key" : `${prov.id}_key`;
+        const key = localStorage.getItem(keyName);
+        return key && key.trim() !== "";
+      });
+      const hasActiveKey = activeProviders.some(p => p.id === activeProvider);
+      if (hasActiveKey) {
+        setHoveredProvider(activeProvider);
+      } else if (activeProviders.length > 0) {
+        setHoveredProvider(activeProviders[0].id);
+      } else {
+        setHoveredProvider(null);
+      }
+    }
+  }, [showModelDropdown, activeProvider]);
+
 
   // Attachment states
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
@@ -861,32 +869,6 @@ function InputBar({
                   <label className="flex items-center gap-2 cursor-pointer text-[#2d2a26] hover:text-black">
                     <input
                       type="checkbox"
-                      checked={selectedSources.includes("wiki")}
-                      onChange={(e) => {
-                        if (e.target.checked) setSelectedSources([...selectedSources, "wiki"]);
-                        else setSelectedSources(selectedSources.filter(s => s !== "wiki"));
-                      }}
-                      className="cursor-pointer"
-                      style={{ accentColor: "var(--coral)" }}
-                    />
-                    Wiki Lịch sử & Nhân vật
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer text-[#2d2a26] hover:text-black">
-                    <input
-                      type="checkbox"
-                      checked={selectedSources.includes("timeline")}
-                      onChange={(e) => {
-                        if (e.target.checked) setSelectedSources([...selectedSources, "timeline"]);
-                        else setSelectedSources(selectedSources.filter(s => s !== "timeline"));
-                      }}
-                      className="cursor-pointer"
-                      style={{ accentColor: "var(--coral)" }}
-                    />
-                    Niên biểu mốc thời gian
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer text-[#2d2a26] hover:text-black">
-                    <input
-                      type="checkbox"
                       checked={selectedSources.includes("docs")}
                       onChange={(e) => {
                         if (e.target.checked) setSelectedSources([...selectedSources, "docs"]);
@@ -931,20 +913,253 @@ function InputBar({
         </div>
       )}
 
-      {/* Active Model Indicator */}
-      <div className="flex items-center justify-center gap-1.5 mb-2.5 text-[11px]" style={{ color: "var(--muted)" }}>
-        {isKeyMissing ? (
-          <>
-            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "var(--muted)" }} />
-            <span className="font-semibold uppercase tracking-wider">Chưa cấu hình API</span>
-          </>
-        ) : (
-          <>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#5db872] animate-pulse" />
-            <span className="font-semibold uppercase tracking-wider">{activeProvider}</span>
-            <span className="text-[#c4b8a8]">•</span>
-            <span className="font-normal opacity-90">{activeModel}</span>
-          </>
+      {/* Active Model Indicator Dropdown */}
+      <div className="flex items-center justify-center mb-2.5 relative">
+        <button
+          type="button"
+          onClick={() => setShowModelDropdown(!showModelDropdown)}
+          className="flex items-center justify-center gap-1.5 text-[11px] px-3 py-1 rounded-full bg-surface-soft/40 hover:bg-surface-strong/60 text-muted hover:text-ink transition-colors border border-hairline/50 cursor-pointer"
+        >
+          {isKeyMissing ? (
+            <>
+              <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+              <span className="font-semibold uppercase tracking-wider">Chưa cấu hình API</span>
+              <ChevronDown size={10} className="opacity-60 ml-0.5" />
+            </>
+          ) : (
+            <>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#5db872] animate-pulse" />
+              <span className="font-semibold uppercase tracking-wider">{activeProvider}</span>
+              <span className="text-[#c4b8a8]">•</span>
+              <span className="font-normal opacity-90">{activeModel}</span>
+              <ChevronDown size={10} className="opacity-60 ml-0.5" />
+            </>
+          )}
+        </button>
+
+        {showModelDropdown && (
+          <div className="absolute bottom-full mb-3.5 left-1/2 -translate-x-1/2 z-50">
+            <div
+              ref={dropdownRef}
+              className="w-[520px] bg-canvas border border-hairline rounded-[24px] shadow-2xl p-4.5 flex flex-col gap-4 animate-scale-up text-left font-sans"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-hairline pb-3">
+                <span className="text-[12.5px] font-bold text-ink uppercase tracking-wider opacity-85">
+                  Cấu hình nhà cung cấp & mô hình
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowModelDropdown(false);
+                    window.dispatchEvent(new CustomEvent("open_settings", { detail: { tab: "ai_api" } }));
+                  }}
+                  className="text-[11.5px] text-[#cc785c] hover:underline flex items-center gap-1.5 border-0 bg-transparent cursor-pointer font-semibold transition-colors"
+                >
+                  <Settings size={13} /> Thiết lập API
+                </button>
+              </div>
+
+              {/* Grid Layout: Left is providers, Right is models of selected provider */}
+              <div className="grid grid-cols-12 gap-4.5 min-h-[240px]">
+                {/* Providers Column - col-span-4 for shorter text */}
+                <div className="col-span-4 flex flex-col gap-1.5 border-r border-hairline pr-3.5">
+                  <span className="text-[9.5px] font-bold text-muted uppercase tracking-widest mb-1.5">
+                    Nhà cung cấp
+                  </span>
+                  {(() => {
+                    const activeProviders = PROVIDERS.filter((prov) => {
+                      if (prov.id === "ollama") return true;
+                      const keyName = prov.id === "9router" ? "router_key" : `${prov.id}_key`;
+                      const key = localStorage.getItem(keyName);
+                      return key && key.trim() !== "";
+                    });
+
+                    if (activeProviders.length === 0) {
+                      return (
+                        <div className="text-[11.5px] text-muted py-4 text-center leading-relaxed">
+                          Chưa cấu hình API Key nào.
+                        </div>
+                      );
+                    }
+
+                    return activeProviders.map((prov) => {
+                      const isSelected = activeProvider === prov.id;
+                      const isHovered = (hoveredProvider || activeProvider) === prov.id;
+                      const ProvIcon = prov.icon;
+                      return (
+                        <button
+                          key={prov.id}
+                          type="button"
+                          onMouseEnter={() => {
+                            setHoveredProvider(prov.id);
+                            setModelSearchQuery(""); // Clear search query when changing provider
+                          }}
+                          onClick={() => {
+                            // Directly switch provider
+                            localStorage.setItem("active_provider", prov.id);
+                            const fallbackModel = prov.defaultModels[0];
+                            const keyName = prov.id === "9router" ? "router_model" : `${prov.id}_model`;
+                            const currentModel = localStorage.getItem(keyName) || fallbackModel;
+                            localStorage.setItem(keyName, currentModel);
+                            setHoveredProvider(prov.id);
+                            window.dispatchEvent(new Event("llm_settings_changed"));
+                          }}
+                          className={cn(
+                            "w-full text-left px-3.5 py-3 rounded-xl text-[13.5px] font-medium flex items-center justify-between transition-all duration-200 border-0 cursor-pointer bg-transparent",
+                            isSelected
+                              ? "bg-[#cc785c]/10 text-[#cc785c] font-semibold"
+                              : isHovered
+                              ? "bg-surface-strong text-ink"
+                              : "text-muted hover:text-ink"
+                          )}
+                        >
+                          <div className="flex items-center gap-2.5 truncate">
+                            <ProvIcon size={15} className={isSelected ? "text-[#cc785c]" : "text-muted"} />
+                            <span className="truncate">{prov.name}</span>
+                          </div>
+                          <ChevronRight size={13} className="opacity-45" />
+                        </button>
+                      );
+                    });
+                  })()}
+                </div>
+
+                {/* Models Column - col-span-8 for longer names */}
+                <div className="col-span-8 flex flex-col gap-2 pl-1.5">
+                  <span className="text-[9.5px] font-bold text-muted uppercase tracking-widest mb-1.5">
+                    Mô hình khả dụng
+                  </span>
+                  
+                  {/* Search Input Box */}
+                  <div className="relative mb-1">
+                    <input
+                      type="text"
+                      value={modelSearchQuery}
+                      onChange={(e) => setModelSearchQuery(e.target.value)}
+                      placeholder="Tìm kiếm mô hình..."
+                      className="w-full bg-surface-soft border border-hairline rounded-xl px-3.5 py-2.5 text-[13px] placeholder:text-muted focus:outline-none focus:border-[#cc785c] pr-8 text-ink font-sans"
+                    />
+                    {modelSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setModelSearchQuery("")}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-[14px] bg-transparent border-0 cursor-pointer p-1"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="overflow-y-auto h-[220px] flex flex-col gap-0.5 pr-1">
+                    {(() => {
+                      const activeProviders = PROVIDERS.filter((prov) => {
+                        if (prov.id === "ollama") return true;
+                        const keyName = prov.id === "9router" ? "router_key" : `${prov.id}_key`;
+                        const key = localStorage.getItem(keyName);
+                        return key && key.trim() !== "";
+                      });
+
+                      const targetProviderId = hoveredProvider || (activeProviders.length > 0 ? activeProviders[0].id : null);
+                      if (!targetProviderId) {
+                        return (
+                          <div className="text-[11.5px] text-muted py-6 text-center leading-relaxed">
+                            Vui lòng cấu hình API Key.
+                          </div>
+                        );
+                      }
+
+                      const prov = PROVIDERS.find((p) => p.id === targetProviderId);
+                      if (!prov) return null;
+
+                      // Load detected models if any
+                      let models = [...prov.defaultModels];
+                      if (prov.detectKey) {
+                        try {
+                          const stored = localStorage.getItem(prov.detectKey);
+                          if (stored) {
+                            const parsed = JSON.parse(stored) as string[];
+                            if (parsed.length > 0) {
+                              const uniq = Array.from(new Set([...parsed, ...prov.defaultModels]));
+                              models = uniq;
+                            }
+                          }
+                        } catch (e) {
+                          console.error("Failed to parse detected models", e);
+                        }
+                      }
+
+                      // Filter models by search query
+                      const filtered = models.filter((m) =>
+                        m.toLowerCase().includes(modelSearchQuery.toLowerCase())
+                      );
+
+                      if (filtered.length === 0) {
+                        return (
+                          <div className="text-[11.5px] text-muted py-6 text-center">
+                            Không tìm thấy mô hình phù hợp.
+                          </div>
+                        );
+                      }
+
+                      return filtered.map((modelName) => {
+                        const isCurrentModel = activeProvider === targetProviderId && activeModel === modelName;
+                        
+                        // Parse prefix and model name if it contains slashes
+                        let displayPrefix = "";
+                        let displayModel = modelName;
+                        if (modelName.includes("/")) {
+                          const parts = modelName.split("/");
+                          displayPrefix = parts.slice(0, -1).join("/");
+                          displayModel = parts[parts.length - 1];
+                        }
+
+                        return (
+                          <button
+                            key={modelName}
+                            type="button"
+                            onClick={() => {
+                              // Update localStorage
+                              localStorage.setItem("active_provider", targetProviderId);
+                              const keyName = targetProviderId === "9router" ? "router_model" : `${targetProviderId}_model`;
+                              localStorage.setItem(keyName, modelName);
+                              // Trigger update
+                              window.dispatchEvent(new Event("llm_settings_changed"));
+                              setShowModelDropdown(false);
+                            }}
+                            className={cn(
+                              "w-full text-left px-3 py-2 rounded-xl text-[12.5px] transition-all duration-150 border-0 cursor-pointer bg-transparent leading-normal flex items-center justify-between gap-2",
+                              isCurrentModel
+                                ? "bg-[#cc785c] text-white font-semibold shadow-sm"
+                                : "text-ink hover:bg-surface-strong hover:text-ink/90"
+                            )}
+                            title={modelName}
+                          >
+                            <div className="flex flex-col items-start min-w-0 flex-1">
+                              {displayPrefix && (
+                                <span className={cn(
+                                  "text-[9px] uppercase tracking-wider font-semibold opacity-70 block w-full truncate",
+                                  isCurrentModel ? "text-white/80" : "text-muted"
+                                )}>
+                                  {displayPrefix}
+                                </span>
+                              )}
+                              <span className="text-[12.5px] font-medium truncate w-full">
+                                {displayModel}
+                              </span>
+                            </div>
+                            {isCurrentModel && (
+                              <Check size={12} className="flex-shrink-0 opacity-90" />
+                            )}
+                          </button>
+                        );
+                      });
+                    })()}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
@@ -1003,7 +1218,7 @@ function InputBar({
       </div>
     </form>
   );
-}
+});
 
 /* ========================================
    Chat Page
@@ -1022,8 +1237,11 @@ function getStoredModel(provider: string) {
       ? "llama-3.3-70b-versatile"
       : provider === "openai"
         ? "gpt-4o"
-        : "llama3";
-  const model = localStorage.getItem(`${provider}_model`) || fallback;
+        : provider === "9router"
+          ? "gpt-4o"
+          : "llama3";
+  const keyName = provider === "9router" ? "router_model" : `${provider}_model`;
+  const model = localStorage.getItem(keyName) || fallback;
   if (provider !== "groq") return model;
   const normalized = GROQ_LEGACY_MODEL_MAP[model] || model;
   if (normalized !== model) {
@@ -1035,12 +1253,6 @@ function getStoredModel(provider: string) {
 export function ChatPage() {
   const [query, setQuery] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeContext, setActiveContext] = useState<{
-    type: "wiki";
-    id: string;
-    title: string;
-    summary: string;
-  } | null>(null);
 
   const {
     messages,
@@ -1058,43 +1270,22 @@ export function ChatPage() {
 
   useEffect(() => {
     const q = searchParams.get("q") || searchParams.get("query");
-    const contextType = searchParams.get("context_type");
-    const contextId = searchParams.get("context_id");
 
-    if (q || (contextType === "wiki" && contextId)) {
-      const paramKey = `${q || ''}_${contextId || ''}`;
+    if (q) {
+      const paramKey = q;
       if (processedParamsRef.current === paramKey) return;
       processedParamsRef.current = paramKey;
 
       const handleIncomingParams = async () => {
-        let finalQuery = q || "";
-        let finalFilters: Record<string, unknown> | undefined = undefined;
-
-        if (contextType === "wiki" && contextId) {
-          try {
-            const res = await wikiApi.getContext(contextId);
-            setActiveContext({
-              type: "wiki",
-              id: contextId,
-              title: res.context.title,
-              summary: res.context.summary,
-            });
-            if (!finalQuery) {
-              finalQuery = `Hãy cho tôi biết thêm về ${res.context.title}`;
-            }
-            finalFilters = { context_type: "wiki", context_id: contextId };
-          } catch (err) {
-            console.error("Failed to fetch wiki context:", err);
-          }
-        }
+        const finalQuery = q || "";
 
         if (finalQuery.trim()) {
           const provider = localStorage.getItem("active_provider") || "gemini";
-          const hasKey = provider === "ollama" || !!(localStorage.getItem(`${provider}_key`)?.trim());
+          const keyName = provider === "9router" ? "router_key" : `${provider}_key`;
+          const hasKey = provider === "ollama" || !!(localStorage.getItem(keyName)?.trim());
           
           if (hasKey) {
-            sendMessage(finalQuery, finalFilters);
-            setActiveContext(null);
+            sendMessage(finalQuery);
           } else {
             setQuery(finalQuery);
           }
@@ -1106,8 +1297,6 @@ export function ChatPage() {
       const newParams = new URLSearchParams(searchParams);
       newParams.delete("q");
       newParams.delete("query");
-      newParams.delete("context_type");
-      newParams.delete("context_id");
       setSearchParams(newParams, { replace: true });
     }
   }, [searchParams, setSearchParams, sendMessage]);
@@ -1120,7 +1309,8 @@ export function ChatPage() {
   const [isKeyMissing, setIsKeyMissing] = useState(() => {
     const provider = localStorage.getItem("active_provider") || "gemini";
     if (provider === "ollama") return false;
-    const key = localStorage.getItem(`${provider}_key`);
+    const keyName = provider === "9router" ? "router_key" : `${provider}_key`;
+    const key = localStorage.getItem(keyName);
     return !key || key.trim() === "";
   });
 
@@ -1133,7 +1323,8 @@ export function ChatPage() {
       if (provider === "ollama") {
         setIsKeyMissing(false);
       } else {
-        const key = localStorage.getItem(`${provider}_key`);
+        const keyName = provider === "9router" ? "router_key" : `${provider}_key`;
+        const key = localStorage.getItem(keyName);
         setIsKeyMissing(!key || key.trim() === "");
       }
     };
@@ -1182,12 +1373,7 @@ export function ChatPage() {
     }
     clearError();
 
-    const filters = activeContext
-      ? { context_type: activeContext.type, context_id: activeContext.id }
-      : undefined;
-
-    setActiveContext(null);
-    await sendMessage(trimmedQuery, filters);
+    await sendMessage(trimmedQuery);
   };
 
   const handleRegenerate = async (msg: Message) => {
@@ -1210,8 +1396,7 @@ export function ChatPage() {
 
   return (
     <div
-      className="flex flex-col h-full"
-      style={{ backgroundColor: "var(--canvas)" }}
+      className="flex flex-col h-full bg-gradient-to-tr from-[#f9f8f6] via-[#f3f6f7] to-[#ecf3f5] dark:from-[#141412] dark:via-[#1a1917] dark:to-[#1e2022]"
     >
       {/* Messages Container */}
       <div className="flex-1 overflow-y-auto">
@@ -1338,58 +1523,6 @@ export function ChatPage() {
               </div>
             );
           })()}
-        </div>
-      )}
-      {activeContext && (
-        <div className="mx-auto w-full max-w-[760px] px-4 mb-3 animate-fade-in text-left">
-          <div 
-            className="flex items-center justify-between gap-3 rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.02)] backdrop-blur-sm transition-all duration-200"
-            style={{
-              backgroundColor: "var(--surface-soft)",
-              border: "1px solid var(--hairline)",
-              borderLeft: "4px solid var(--coral)"
-            }}
-          >
-            <div className="flex items-center gap-3 overflow-hidden">
-              <div 
-                className="flex h-9 w-9 items-center justify-center rounded-xl shrink-0 transition-transform duration-200"
-                style={{
-                  backgroundColor: "rgba(204, 120, 92, 0.08)",
-                  color: "var(--coral)"
-                }}
-              >
-                <BookOpen size={18} />
-              </div>
-              <div className="overflow-hidden">
-                <div className="text-[11px] font-bold uppercase tracking-wider mb-0.5" style={{ color: "var(--muted)" }}>
-                  Hội thoại trong bối cảnh
-                </div>
-                <div className="text-[13.5px] font-semibold truncate" style={{ color: "var(--ink)" }}>
-                  {activeContext.title}
-                </div>
-              </div>
-            </div>
-            <button
-              onClick={() => setActiveContext(null)}
-              className="p-1.5 rounded-xl transition-all duration-150 hover:scale-[1.05] active:scale-[0.95] shrink-0 flex items-center justify-center border-none cursor-pointer"
-              style={{
-                backgroundColor: "transparent",
-                color: "var(--muted)"
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "var(--hairline-soft)";
-                e.currentTarget.style.color = "var(--ink)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "transparent";
-                e.currentTarget.style.color = "var(--muted)";
-              }}
-              title="Xóa bối cảnh"
-              aria-label="Xóa bối cảnh"
-            >
-              <X size={15} />
-            </button>
-          </div>
         </div>
       )}
       <InputBar
