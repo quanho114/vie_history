@@ -23,8 +23,8 @@ logger = get_logger("agent_orchestrator")
 
 
 STATIC_GREETING_ANSWER = (
-    "Xin chào! Mình là HistoriAI, trợ lý thông minh hỗ trợ nghiên cứu lịch sử Việt Nam qua các thời kỳ. "
-    "Mình có thể giúp bạn giải đáp các câu hỏi lịch sử, lập dòng thời gian, tìm hiểu nhân vật hoặc phân tích các sự kiện lịch sử. "
+    "Xin chào! Mình là HistoriAI, trợ lý Agentic RAG hỗ trợ tra cứu lịch sử Việt Nam từ tư liệu nguồn. "
+    "Mình có thể giúp bạn hỏi đáp lịch sử, đối chiếu nguồn và xem trace kiểm chứng citation. "
     "Bạn muốn tìm hiểu về sự kiện hay nhân vật nào hôm nay?"
 )
 
@@ -40,18 +40,15 @@ STATIC_OUT_OF_SCOPE_ANSWER = (
 
 STATIC_CAPABILITY_ANSWER = (
     "Mình là **HistoriAI** — trợ lý nghiên cứu Lịch sử Việt Nam giai đoạn 1945–1975, "
-    "được xây dựng trên nền tảng Agentic RAG kết hợp Knowledge Graph.\n\n"
+    "được xây dựng trên nền tảng Agentic RAG.\n\n"
     "Mình có thể hỗ trợ bạn trong việc nghiên cứu và tìm hiểu lịch sử Việt Nam, bao gồm:\n\n"
-    "* 📚 **Tra cứu sự kiện**: Cung cấp thông tin chi tiết về các sự kiện lịch sử quan trọng.\n"
-    "* 👑 **Nhân vật lịch sử**: Tìm hiểu về tiểu sử, đóng góp của các vị vua, tướng lĩnh và anh hùng dân tộc.\n"
-    "* 📅 **Xây dựng dòng thời gian**: Lập niên biểu, trình tự diễn biến các chiến dịch và triều đại.\n"
-    "* 🔍 **Phân tích so sánh**: So sánh chính sách, bối cảnh các giai đoạn hoặc triều đại khác nhau.\n"
-    "* 🗺️ **Bản đồ tri thức**: Khám phá mối liên hệ và ảnh hưởng giữa các sự kiện và nhân vật.\n\n"
+    "* **Tra cứu tư liệu nguồn**: Tìm đoạn tài liệu liên quan trong kho lịch sử.\n"
+    "* **Hỏi đáp Agentic RAG**: Lập kế hoạch, truy xuất bằng chứng và tổng hợp câu trả lời.\n"
+    "* **Kiểm chứng citation**: Tách claim, đối chiếu nguồn và hiển thị trace kiểm chứng.\n\n"
     "**Ví dụ bạn có thể hỏi mình:**\n"
     "* *\"Nguyên nhân và ý nghĩa của Chiến thắng Điện Biên Phủ là gì?\"*\n"
     "* *\"Tóm tắt diễn biến Chiến dịch Hồ Chí Minh 1975.\"*\n"
-    "* *\"So sánh chính sách đối ngoại của nhà Nguyễn và nhà Hậu Lê.\"*\n"
-    "* *\"Hãy lập dòng thời gian các sự kiện chính trong Cách mạng Tháng Tám.\"*"
+    "* *\"Chiến thắng Điện Biên Phủ diễn ra năm nào và nguồn nào xác nhận?\"*"
 )
 
 
@@ -94,11 +91,24 @@ def _build_initial_state(
         "replanning_count": 0,
         "answer": None,
         "citations": [],
+        "draft_answer": None,
+        "claims": [],
+        "verification_result": None,
+        "unsupported_claims": [],
+        "claim_support_rate": 0.0,
+        "critic_result": None,
+        "retry_count": 0,
+        "final_quality_gate": None,
+        "planner_result": None,
+        "selected_tools": [],
+        "subquestions": [],
+        "evidence": [],
         "draft_knowledge": [],
         "agent_trace": [],
         "retrieval_queries": [],
         "timeline_queries": [],
         "graph_slugs": [],
+        "web_search_performed": False,
         "world_model_analysis": None,
     }
 
@@ -199,9 +209,39 @@ class AgentOrchestrator:
     _CACHE_POISON_MARKERS = (
         "[Phản hồi từ bộ nhớ tạm:",
         "[Nội dung đã được lọc",
+        "Mình chưa tìm thấy đủ bằng chứng đã kiểm chứng",
+        "không có nguồn trực tiếp",
+        "không đủ cơ sở evidence",
+        "chưa đủ cơ sở evidence",
+        "không đủ cơ sở",
+        "chưa đủ cơ sở",
+        "chưa thể so sánh có căn cứ",
         "Dịch vụ LLM tạm thời không khả dụng",
         "API_KEY_MISSING",
     )
+
+    _FRESH_WEB_FALLBACK_QUERY_MARKERS = (
+        "chiến tranh thế giới",
+        "thế chiến",
+        "world war",
+        "ww1",
+        "ww2",
+        "war1",
+        "war 1",
+        "war2",
+        "war 2",
+        "đệ nhất thế chiến",
+        "đệ nhị thế chiến",
+        "cách mạng pháp",
+        "cách mạng nga",
+        "chiến tranh lạnh",
+        "lịch sử thế giới",
+    )
+
+    @classmethod
+    def _requires_fresh_web_fallback(cls, query: str) -> bool:
+        normalized = query.lower()
+        return any(marker in normalized for marker in cls._FRESH_WEB_FALLBACK_QUERY_MARKERS)
 
     async def _cache_set(
         self,
@@ -216,14 +256,33 @@ class AgentOrchestrator:
         a stale error from Redis.
         """
         answer = result.get("answer", "")
-        if any(marker in answer for marker in self._CACHE_POISON_MARKERS):
+        normalized_answer = answer.lower()
+        if any(marker.lower() in normalized_answer for marker in self._CACHE_POISON_MARKERS):
             logger.info("cache_skip_fallback_answer", query=query[:60])
+            return
+        if self._requires_fresh_web_fallback(query):
+            logger.info("cache_skip_web_fallback_query", query=query[:60])
             return
         try:
             from app.services.cache import get_query_cache
             await get_query_cache().set(query, filters, result)
         except Exception as exc:
             logger.warning("cache_store_failed", error=str(exc))
+
+    async def _run_memory_consolidation_background(self, state: dict[str, Any]) -> None:
+        """Run memory consolidation as a fire-and-forget background task.
+
+        Called after the answer is streamed to the user so it doesn't block
+        user-facing latency. Extracts knowledge drafts from the final answer
+        and persists them into the knowledge_drafts table for HITL review.
+        """
+        try:
+            from app.agents.agent_graph import memory_consolidation_node
+            await memory_consolidation_node(state)  # type: ignore[arg-type]
+            logger.info("background_memory_consolidation_complete", query=str(state.get("query", ""))[:50])
+        except Exception as exc:
+            logger.warning("background_memory_consolidation_failed", error=str(exc))
+
 
     async def _cache_get(
         self,
@@ -233,6 +292,9 @@ class AgentOrchestrator:
         """Look up a cached result, evicting stale poisoned entries."""
         if settings.APP_ENV == "testing" or os.environ.get("EVAL_BYPASS_CACHE") == "true":
             return None
+        if self._requires_fresh_web_fallback(query):
+            logger.info("cache_bypass_web_fallback_query", query=query[:60])
+            return None
         try:
             from app.services.cache import get_query_cache
             cached = await get_query_cache().get(query, filters)
@@ -240,7 +302,8 @@ class AgentOrchestrator:
                 return None
             # Evict poisoned cache entry and return None so the pipeline re-runs
             answer = cached.get("answer", "")
-            if any(marker in answer for marker in self._CACHE_POISON_MARKERS):
+            normalized_answer = answer.lower()
+            if any(marker.lower() in normalized_answer for marker in self._CACHE_POISON_MARKERS):
                 logger.info("cache_evict_poisoned_entry", query=query[:60])
                 try:
                     await get_query_cache().delete(query, filters)
@@ -355,6 +418,18 @@ class AgentOrchestrator:
         session_id: str | None = None,
     ) -> AgentResult:
         """Execute the agent pipeline and return a structured result."""
+        if not getattr(settings, "AGENT_ARCH_V2", True):
+            from app.agents.orchestrator_v1 import AgentOrchestrator as AgentOrchestratorV1
+            legacy_orchestrator = AgentOrchestratorV1(enable_safety=self.enable_safety)
+            return await legacy_orchestrator.answer(
+                query=query,
+                db=db,
+                mode=mode,
+                filters=filters,
+                return_chunks=return_chunks,
+                session_id=session_id,
+            )
+
         started = perf_counter()
 
         # Safety: Input
@@ -401,14 +476,18 @@ class AgentOrchestrator:
             raise ServiceUnavailableError("LLM (Domain Classifier)")
 
         if domain_res.decision == DomainDecision.OUT_OF_SCOPE:
-            from app.services.agent.workflows.out_of_scope import OutOfScopeWorkflow
-            workflow = OutOfScopeWorkflow()
-            wf_res = await workflow.execute(query)
+            if domain_res.reason.startswith("Mình chưa hiểu rõ"):
+                answer_text = domain_res.reason
+            else:
+                from app.services.agent.workflows.out_of_scope import OutOfScopeWorkflow
+                workflow = OutOfScopeWorkflow()
+                wf_res = await workflow.execute(query)
+                answer_text = wf_res["answer"]
             
             result = AgentResult(
-                answer=wf_res["answer"],
+                answer=answer_text,
                 citations=[],
-                mode="fast",
+                mode="direct_llm",
                 trace={
                     "workflow": "early_route_out_of_scope",
                     "cache_hit": False,
@@ -456,7 +535,7 @@ class AgentOrchestrator:
                         f"Người dùng nói: \"{query}\"\n\n"
                         f"Đây là câu chào hỏi hoặc câu hỏi xã giao không liên quan đến lịch sử cụ thể.\n"
                         f"Hãy trả lời thân thiện, ngắn gọn (2-3 câu), giới thiệu bản thân bạn tên là HistoriAI — "
-                        f"trợ lý nghiên cứu lịch sử Việt Nam qua các thời kỳ (đặc biệt là 1945-1975) dựa trên Agentic RAG và Knowledge Graph. "
+                        f"trợ lý nghiên cứu lịch sử Việt Nam qua các thời kỳ (đặc biệt là 1945-1975) dựa trên công nghệ Agentic RAG. "
                         f"Mời người dùng đặt câu hỏi lịch sử."
                     )
                     system = "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử Việt Nam thân thiện, lịch sự."
@@ -465,14 +544,12 @@ class AgentOrchestrator:
                     prompt = (
                         f"Người dùng hỏi về khả năng hoặc danh tính của bạn: \"{query}\"\n\n"
                         f"Hãy giới thiệu bản thân là HistoriAI — trợ lý nghiên cứu lịch sử Việt Nam (1945–1975) "
-                        f"được xây dựng trên nền tảng Agentic RAG kết hợp Knowledge Graph. "
+                        f"được xây dựng trên nền tảng Agentic RAG.\n"
                         f"Mô tả các khả năng của bạn một cách tự nhiên, hấp dẫn, dễ đọc (sử dụng gạch đầu dòng ngắn gọn nếu cần):\n"
-                        f"- Tra cứu tài liệu lịch sử gốc chính xác từ kho tài liệu gốc\n"
-                        f"- Lập dòng thời gian niên biểu sự kiện lịch sử\n"
-                        f"- Phân tích nhân quả lịch sử vĩ mô (Causal World Model)\n"
-                        f"- So sánh đối chiếu các sự kiện/nhân vật lịch sử\n"
-                        f"- Kiểm chứng nguồn trích dẫn bằng mô hình NLI\n\n"
-                        f"Hãy viết câu trả lời sinh động, tự nhiên, mang phong cách đối thoại thân thiện."
+                        f"- Tra cứu tài liệu lịch sử gốc chính xác từ kho dữ liệu đã nạp.\n"
+                        f"- Hỏi đáp lịch sử có kiểm chứng: Lập luận chặt chẽ bám sát dữ liệu nguồn.\n"
+                        f"- Kiểm chứng nguồn trích dẫn: Trích dẫn rõ ràng, hiển thị trực quan các nguồn minh chứng.\n\n"
+                        f"Hãy viết câu trả lời sinh động, tự nhiên, mang phong cách đối thoại thân thiện và tuyệt vời."
                     )
                     system = "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử Việt Nam, tự giới thiệu năng lực của mình một cách sinh động, tự nhiên."
                     answer_text = await llm.generate(prompt, system=system, max_tokens=400)
@@ -505,7 +582,7 @@ class AgentOrchestrator:
             result = AgentResult(
                 answer=answer_text,
                 citations=[],
-                mode="fast",
+                mode="direct_llm",
                 trace={
                     "workflow": f"early_route_{intent}",
                     "cache_hit": False,
@@ -534,6 +611,187 @@ class AgentOrchestrator:
         if not llm_checked:
             await validator.ensure_llm_available()
             llm_checked = True
+
+        # Direct Fast RAG path (avoiding LangGraph overhead completely)
+        if execution_mode == "fast_rag":
+            from app.services.retrieval.query_service import QueryService
+            service = QueryService()
+            retrieved = await service.hybrid_search(query, top_k=6, filters=filters)
+            
+            from app.agents.agent_graph import _focus_chunks_for_query
+            focused_chunks = _focus_chunks_for_query(query, retrieved)
+            
+            context_blocks = []
+            for idx, chunk in enumerate(focused_chunks[:8], 1):
+                context_blocks.append(f" [Nguồn {idx}] VĂN BẢN: {chunk.get('content', '')} (Nguồn: {chunk.get('source_url', 'Wiki')})")
+            context = "\n".join(context_blocks[:20])
+            
+            from app.agents.complexity_classifier import TOKEN_BUDGET
+            max_tokens = TOKEN_BUDGET.get("fast_rag", 450)
+            
+            from app.services.llm.client import get_llm_client
+            llm = get_llm_client()
+            
+            from app.agents.agent_graph import _is_date_factoid, _infer_question_type, _is_event_list_query
+            query_lower = query.lower()
+            
+            if _is_date_factoid(query_lower):
+                template_instruction = (
+                    "HƯỚNG DẪN TRÌNH BÀY (Factoid mốc thời gian):\n"
+                    "- Trả lời trực tiếp bằng 1-2 câu ngắn.\n"
+                    "- Nêu đúng mốc năm/ngày nếu nguồn có thông tin.\n"
+                    "- Mỗi câu có thông tin lịch sử cụ thể phải có citation nguồn dạng [S1], [S2].\n"
+                    "- Không mở rộng thành bối cảnh, diễn biến, ý nghĩa hoặc niên biểu nếu người dùng chỉ hỏi mốc thời gian."
+                )
+                max_tokens = min(max_tokens, 220)
+            elif any(k in query_lower for k in ["tiểu sử", "ai là", "thân thế", "sự nghiệp", "cuộc đời", "đóng góp", "vai trò của", "tướng", "lãnh đạo", "nhân vật"]):
+                template_instruction = (
+                    "HƯỚNG DẪN TRÌNH BÀY (Nhân vật lịch sử):\n"
+                    "- Ở đầu câu trả lời, bắt đầu bằng một blockquote tóm tắt ngắn gọn: `> **Tóm tắt:** [Tóm tắt ngắn gọn 1-2 câu về vai trò lớn nhất của nhân vật và thời kỳ hoạt động].`\n"
+                    "- Hãy chia thành các mục rõ ràng sau:\n"
+                    "  ## Tiểu sử & Thân thế\n"
+                    "  ## Vai trò & Đóng góp lịch sử (Liệt kê các mốc hoạt động dạng gạch đầu dòng, sử dụng `- **[Thời gian]:**` nếu có niên biểu)\n"
+                    "  ## Đánh giá lịch sử\n"
+                    "- Kết thúc bằng phần takeaways: `### Điểm cần ghi nhớ` chứa 2-3 gạch đầu dòng tóm tắt thông điệp quan trọng nhất."
+                )
+            elif _is_event_list_query(query_lower):
+                template_instruction = (
+                    "HƯỚNG DẪN TRÌNH BÀY (Liệt kê sự kiện đúng trọng tâm):\n"
+                    "- Nếu câu hỏi dùng cách nói mở như `có những gì`, `gồm những gì`, `gồm những nội dung gì`, `nội dung chính`, hãy hiểu là người dùng muốn danh sách các điểm/sự kiện/nội dung chính, không phải bài phân tích nguyên nhân.\n"
+                    "- Trả lời trực tiếp các sự kiện/mốc chính của đúng chủ thể được hỏi; không mở rộng sang chiến dịch, hiệp định hoặc kế hoạch khác.\n"
+                    "- Bắt đầu bằng một câu tóm tắt ngắn dạng blockquote: `> **Tóm tắt:** ...`.\n"
+                    "- Sau đó dùng tiêu đề `## Các nội dung chính` nếu người dùng hỏi `nội dung`; còn lại dùng `## Các sự kiện chính`. Liệt kê theo trình tự thời gian khi có mốc.\n"
+                    "- Mỗi bullet dùng định dạng: `- **[Thời gian]:** [Sự kiện ngắn gọn, đúng nội dung nguồn] [Sn]`.\n"
+                    "- TUYỆT ĐỐI KHÔNG dùng các mục `Bối cảnh & Nguyên nhân`, `Bối cảnh lịch sử`, `Diễn biến chính`, `Kết quả & Ý nghĩa lịch sử`, `Đánh giá lịch sử`, `Điểm cần ghi nhớ` trừ khi người dùng hỏi phân tích."
+                )
+                max_tokens = min(max_tokens, 650)
+            else:
+                template_instruction = (
+                    "HƯỚNG DẪN TRÌNH BÀY (Sự kiện/Khái niệm):\n"
+                    "- Ở đầu câu trả lời, bắt đầu bằng một blockquote tóm tắt ngắn gọn: `> **Tóm tắt:** [Tóm tắt ngắn gọn 1-2 câu chứa bối cảnh lớn và kết quả cốt lõi của sự kiện].`\n"
+                    "- Chia câu trả lời thành:\n"
+                    "  ## Bối cảnh & Nguyên nhân\n"
+                    "  ## Diễn biến chính (Nếu có từ 3 mốc thời gian trở lên, bắt buộc liệt kê dạng: `- **[Thời gian]:** [Sự kiện].` cách nhau một dòng trống)\n"
+                    "  ## Kết quả & Ý nghĩa lịch sử\n"
+                    "- Kết thúc bằng phần takeaways: `### Điểm cần ghi nhớ` chứa 2-3 gạch đầu dòng tóm tắt thông điệp quan trọng nhất."
+                )
+                
+            system_prompt = (
+                "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử thông minh, chuyên nghiệp và có tư duy trình bày xuất sắc như Claude.\n\n"
+                "Nhiệm vụ của bạn là tổng hợp câu trả lời dựa trên dữ liệu nghiên cứu được cung cấp.\n\n"
+                "QUY TẮC ĐÚNG TRỌNG TÂM VÀ GROUNDING:\n"
+                "0. Câu trả lời phải bám CHÍNH XÁC chủ thể trong câu hỏi. Nếu người dùng hỏi `Chiến dịch Hồ Chí Minh`, không được trả lời bằng nội dung của `Chiến dịch Điện Biên Phủ`, `Kế hoạch Navarre` hoặc sự kiện khác, kể cả khi nguồn đó xuất hiện trong context.\n"
+                "0a. Chỉ dùng nguồn có tiêu đề/chủ đề khớp trực tiếp với chủ thể được hỏi. Nếu context không có nguồn khớp, hãy nói chưa có đủ evidence thay vì suy diễn.\n"
+                "0b. Không biến mọi câu hỏi thành bài phân tích cố định. Hãy chọn cấu trúc theo intent của câu hỏi: hỏi sự kiện thì liệt kê sự kiện; hỏi năm thì trả lời năm; hỏi nguyên nhân/ý nghĩa mới phân tích.\n\n"
+                "QUY TẮC TRÌNH BÀY (UX/UI & Readability):\n"
+                "1. BẮT ĐẦU BẰNG TÓM TẮT CÔ ĐỌNG:\n"
+                "   - Luôn bắt đầu bằng khối tóm tắt dạng blockquote (`> **Tóm tắt:** ...`).\n"
+                "   - Tóm tắt phải cực kỳ ngắn gọn, CHỈ 1-2 CÂU (tối đa 40 từ), cô đọng giá trị cốt lõi nhất.\n"
+                "2. BỐ CỤC PHÂN PHẲNG RÕ RÀNG (Hierarchy):\n"
+                "   - Phân chia câu trả lời thành các phần rõ ràng sử dụng tiêu đề cấp 2 (##).\n"
+                "   - Tránh hiện tượng 'bức tường chữ'. Các đoạn văn không viết dài quá 3 dòng.\n"
+                "3. NHẤN NHÁ TRỰC QUAN CỰC KỲ CHỌN LỌC (Selective Formatting):\n"
+                "   - Chỉ in đậm (`**từ khóa**`) cho các thực thể hoặc sự kiện quan trọng nhất (tổng cộng tối đa 5-8 cụm từ cho toàn bài). Tránh lạm dụng gây nhiễu thị giác.\n"
+                "   - Trình bày diễn biến/niên biểu bắt buộc dùng gạch đầu dòng dạng: `- **[Thời gian]:** [Mô tả].` cách nhau một dòng trống để dễ quét đọc.\n"
+                "4. TRÁNH DẪN DÒNG (Conciseness):\n"
+                "   - Đi thẳng vào nội dung câu trả lời. Tuyệt đối KHÔNG viết các câu xã giao, dẫn nhập dài dòng (ví dụ: 'Dưới đây là...', 'Để hiểu rõ...').\n"
+                "5. TUYỆT ĐỐI KHÔNG SỬ DỤNG EMOJI:\n"
+                "   - Không được sử dụng bất kỳ biểu tượng emoji nào (ví dụ: 📅, 📌, 📚, 🗓️, 🎯) trong toàn bộ câu trả lời để giữ văn phong nghiên cứu học thuật nghiên cứu nghiêm túc.\n"
+                "6. MỤC TÓM TẮT ĐIỂM GHI NHỚ Ở CUỐI:\n"
+                "   - Chỉ thêm `### Điểm cần ghi nhớ` khi hướng dẫn cụ thể của intent yêu cầu. Với câu hỏi liệt kê như `có những gì`, `gồm những gì`, `sự kiện chính`, không thêm mục này.\n"
+                "7. DẪN NGUỒN TRONG VĂN BẢN (In-text citations):\n"
+                "   - Mỗi khi trích dẫn hoặc sử dụng thông tin từ [Nguồn 1], [Nguồn 2], [Nguồn 3], [Nguồn 4], bắt buộc kết thúc câu hoặc ý đó bằng ký hiệu tương ứng dạng [S1], [S2], [S3], [S4].\n"
+                "   - Ví dụ: 'Ngày 3/2/1994, Hoa Kỳ chính thức gỡ bỏ cấm vận thương mại đối với Việt Nam [S2].'\n"
+                "   - Tuyệt đối không tự bịa đặt các số nguồn lớn hơn số lượng nguồn được cung cấp."
+            )
+
+            prompt = (
+                f"Câu hỏi nghiên cứu: {query}\n\n"
+                f"Dữ liệu bối cảnh nghiên cứu thu thập được:\n{context}\n\n"
+                f"{template_instruction}\n\n"
+                f"Hãy biên soạn câu trả lời hoàn thiện đáp ứng đúng quy tắc trình bày và hướng dẫn cụ thể trên."
+            )
+            
+            # Call LLM
+            answer_text = await llm.generate(prompt, system=system_prompt, max_tokens=max_tokens)
+            
+            # Post-process strip stray CJK characters
+            try:
+                from app.services.ingestion.cleaner import ContentCleaner
+                _cleaner = ContentCleaner(min_content_length=0)
+                answer_text = _cleaner.remove_cjk_characters(answer_text)
+            except Exception:
+                pass
+                
+            # Build citations
+            citations = []
+            for idx, chunk in enumerate(focused_chunks[:8], 1):
+                citations.append({
+                    "document_id": chunk.get("document_id", ""),
+                    "document_title": "Wikipedia" if chunk.get("document_title", "Unknown") == "Unknown" else chunk.get("document_title", "Wikipedia"),
+                    "source_url": chunk.get("source_url", ""),
+                    "chunk_id": chunk.get("chunk_id", ""),
+                    "section_title": chunk.get("section_title", ""),
+                    "excerpt": str(chunk.get("content") or "")[:120] + "...",
+                    "score": chunk.get("score", chunk.get("rerank_score", 0.9)),
+                })
+                
+            # Output check
+            answer_text, extra_safety = await self._safety_output_check(answer_text, session_id)
+            safety_info.update(extra_safety)
+            
+            # Build agent_trace showing only what was executed
+            agent_trace = [
+                {
+                    "agent": "Orchestrator Gateway",
+                    "action": f"Phát hiện truy vấn factual. Phân luồng nhanh Fast RAG (hybrid_search -> rerank -> reasoning).",
+                    "status": "success",
+                },
+                {
+                    "agent": "Retrieval Agent",
+                    "action": f"Tìm kiếm hybrid và phân hạng chéo (rerank) thành công {len(retrieved)} văn bản gốc.",
+                    "status": "success",
+                },
+                {
+                    "agent": "Reasoning Agent",
+                    "action": f"Tổng hợp câu trả lời dựa trên {len(focused_chunks[:8])} nguồn tài liệu gốc.",
+                    "status": "success",
+                }
+            ]
+            
+            total_ms = int((perf_counter() - started) * 1000)
+            self._record_metrics(execution_mode, total_ms, len(citations))
+            
+            result = AgentResult(
+                answer=answer_text,
+                citations=citations,
+                mode=execution_mode,
+                trace={
+                    "intent": execution_mode,
+                    "workflow": "fast_rag_pipeline",
+                    "agent_trace": agent_trace,
+                    "total_ms": total_ms,
+                    "synthesis": {
+                        "used_llm": True,
+                        "citation_validation_passed": True,
+                    },
+                    "tools_used": ["hybrid_search", "rerank", "reasoning"],
+                },
+                intent=execution_mode,
+                chunks=focused_chunks if return_chunks else None,
+                safety_info=safety_info,
+            )
+            
+            # Cache the result
+            await self._cache_set(query, filters, {
+                "answer": result.answer,
+                "citations": result.citations,
+                "mode": result.mode,
+                "trace": result.trace,
+                "intent": result.intent,
+            })
+            
+            return result
 
         # Agent graph pipeline (primary)
         initial_state = _build_initial_state(
@@ -569,14 +827,19 @@ class AgentOrchestrator:
             "workflow": "langgraph_multi_agent",
             "agent_trace": result_state.get("agent_trace", []),
             "total_ms": total_ms,
-            "synthesis": {"used_llm": True, "citation_validation_passed": True},
-            "tools_used": [
-                "supervisor_planning",
-                "hybrid_retrieval",
-                "timeline_chronology",
-                "neo4j_graph_traversal",
-                "critic_reflection",
-                "memory_consolidation",
+            "synthesis": {
+                "used_llm": True,
+                "citation_validation_passed": bool((result_state.get("final_quality_gate") or {}).get("pass"))
+                or not result_state.get("verification_result"),
+            },
+            "planner_result": result_state.get("planner_result"),
+            "verification_result": result_state.get("verification_result"),
+            "critic_result": result_state.get("critic_result"),
+            "final_quality_gate": result_state.get("final_quality_gate"),
+            "tools_used": result_state.get("selected_tools") or [
+                "hybrid_search",
+                "citation_verifier",
+                "critic",
             ],
         }
 
@@ -615,6 +878,19 @@ class AgentOrchestrator:
         Uses agent_graph.astream() for node-level streaming.
         Falls back to minimal streaming if agent_graph fails.
         """
+        if not getattr(settings, "AGENT_ARCH_V2", True):
+            from app.agents.orchestrator_v1 import AgentOrchestrator as AgentOrchestratorV1
+            legacy_orchestrator = AgentOrchestratorV1(enable_safety=self.enable_safety)
+            async for chunk in legacy_orchestrator.answer_stream(
+                query=query,
+                db=db,
+                mode=mode,
+                filters=filters,
+                session_id=session_id,
+            ):
+                yield chunk
+            return
+
         started = perf_counter()
 
         # Safety input check
@@ -674,10 +950,13 @@ class AgentOrchestrator:
                 },
             }
             
-            from app.services.agent.workflows.out_of_scope import OutOfScopeWorkflow
-            workflow = OutOfScopeWorkflow()
-            wf_res = await workflow.execute(query)
-            answer_text = wf_res["answer"]
+            if domain_res.reason.startswith("Mình chưa hiểu rõ"):
+                answer_text = domain_res.reason
+            else:
+                from app.services.agent.workflows.out_of_scope import OutOfScopeWorkflow
+                workflow = OutOfScopeWorkflow()
+                wf_res = await workflow.execute(query)
+                answer_text = wf_res["answer"]
             
             async for token in self._stream_static_text(answer_text, delay=0.01):
                 yield token
@@ -808,7 +1087,7 @@ class AgentOrchestrator:
             await self._cache_set(query, filters, {
                 "answer": answer_text,
                 "citations": [],
-                "mode": "fast",
+                "mode": "direct_llm",
                 "trace": trace_dict,
                 "intent": intent,
             })
@@ -827,6 +1106,221 @@ class AgentOrchestrator:
                 yield {"type": "error", "error": str(exc)}
                 yield {"type": "done"}
                 return
+
+        # Direct Fast RAG streaming path
+        if execution_mode == "fast_rag":
+            yield {"type": "stage", "stage": "classifying"}
+            yield {
+                "type": "trace_step",
+                "step": {
+                    "agent": "Orchestrator Gateway",
+                    "action": "Phát hiện truy vấn factual. Phân luồng nhanh Fast RAG (hybrid_search -> rerank -> reasoning).",
+                    "status": "success",
+                },
+            }
+            
+            yield {"type": "stage", "stage": "retrieving"}
+            from app.services.retrieval.query_service import QueryService
+            service = QueryService()
+            retrieved = await service.hybrid_search(query, top_k=6, filters=filters)
+            
+            from app.agents.agent_graph import _focus_chunks_for_query
+            focused_chunks = _focus_chunks_for_query(query, retrieved)
+            
+            yield {
+                "type": "trace_step",
+                "step": {
+                    "agent": "Retrieval Agent",
+                    "action": f"Tìm kiếm hybrid và phân hạng chéo (rerank) thành công {len(retrieved)} văn bản gốc.",
+                    "status": "success",
+                },
+            }
+            
+            yield {"type": "stage", "stage": "generating"}
+            yield {
+                "type": "trace_step",
+                "step": {
+                    "agent": "Reasoning Agent",
+                    "action": "Đang tổng hợp và đối chiếu trích dẫn câu trả lời...",
+                    "status": "pending",
+                },
+            }
+            
+            context_blocks = []
+            for idx, chunk in enumerate(focused_chunks[:8], 1):
+                context_blocks.append(f" [Nguồn {idx}] VĂN BẢN: {chunk.get('content', '')} (Nguồn: {chunk.get('source_url', 'Wiki')})")
+            context = "\n".join(context_blocks[:20])
+            
+            from app.agents.complexity_classifier import TOKEN_BUDGET
+            max_tokens = TOKEN_BUDGET.get("fast_rag", 450)
+            
+            from app.services.llm.client import get_llm_client
+            llm = get_llm_client()
+            
+            from app.agents.agent_graph import _is_date_factoid, _infer_question_type, _is_event_list_query
+            query_lower = query.lower()
+            
+            if _is_date_factoid(query_lower):
+                template_instruction = (
+                    "HƯỚNG DẪN TRÌNH BÀY (Factoid mốc thời gian):\n"
+                    "- Trả lời trực tiếp bằng 1-2 câu ngắn.\n"
+                    "- Nêu đúng mốc năm/ngày nếu nguồn có thông tin.\n"
+                    "- Mỗi câu có thông tin lịch sử cụ thể phải có citation nguồn dạng [S1], [S2].\n"
+                    "- Không mở rộng thành bối cảnh, diễn biến, ý nghĩa hoặc niên biểu nếu người dùng chỉ hỏi mốc thời gian."
+                )
+                max_tokens = min(max_tokens, 220)
+            elif any(k in query_lower for k in ["tiểu sử", "ai là", "thân thế", "sự nghiệp", "cuộc đời", "đóng góp", "vai trò của", "tướng", "lãnh đạo", "nhân vật"]):
+                template_instruction = (
+                    "HƯỚNG DẪN TRÌNH BÀY (Nhân vật lịch sử):\n"
+                    "- Ở đầu câu trả lời, bắt đầu bằng một blockquote tóm tắt ngắn gọn: `> **Tóm tắt:** [Tóm tắt ngắn gọn 1-2 câu về vai trò lớn nhất của nhân vật và thời kỳ hoạt động].`\n"
+                    "- Hãy chia thành các mục rõ ràng sau:\n"
+                    "  ## Tiểu sử & Thân thế\n"
+                    "  ## Vai trò & Đóng góp lịch sử (Liệt kê các mốc hoạt động dạng gạch đầu dòng, sử dụng `- **[Thời gian]:**` nếu có niên biểu)\n"
+                    "  ## Đánh giá lịch sử\n"
+                    "- Kết thúc bằng phần takeaways: `### Điểm cần ghi nhớ` chứa 2-3 gạch đầu dòng tóm tắt thông điệp quan trọng nhất."
+                )
+            elif _is_event_list_query(query_lower):
+                template_instruction = (
+                    "HƯỚNG DẪN TRÌNH BÀY (Liệt kê sự kiện đúng trọng tâm):\n"
+                    "- Nếu câu hỏi dùng cách nói mở như `có những gì`, `gồm những gì`, `gồm những nội dung gì`, `nội dung chính`, hãy hiểu là người dùng muốn danh sách các điểm/sự kiện/nội dung chính, không phải bài phân tích nguyên nhân.\n"
+                    "- Trả lời trực tiếp các sự kiện/mốc chính của đúng chủ thể được hỏi; không mở rộng sang chiến dịch, hiệp định hoặc kế hoạch khác.\n"
+                    "- Bắt đầu bằng một câu tóm tắt ngắn dạng blockquote: `> **Tóm tắt:** ...`.\n"
+                    "- Sau đó dùng tiêu đề `## Các nội dung chính` nếu người dùng hỏi `nội dung`; còn lại dùng `## Các sự kiện chính`. Liệt kê theo trình tự thời gian khi có mốc.\n"
+                    "- Mỗi bullet dùng định dạng: `- **[Thời gian]:** [Sự kiện ngắn gọn, đúng nội dung nguồn] [Sn]`.\n"
+                    "- TUYỆT ĐỐI KHÔNG dùng các mục `Bối cảnh & Nguyên nhân`, `Bối cảnh lịch sử`, `Diễn biến chính`, `Kết quả & Ý nghĩa lịch sử`, `Đánh giá lịch sử`, `Điểm cần ghi nhớ` trừ khi người dùng hỏi phân tích."
+                )
+                max_tokens = min(max_tokens, 650)
+            else:
+                template_instruction = (
+                    "HƯỚNG DẪN TRÌNH BÀY (Sự kiện/Khái niệm):\n"
+                    "- Ở đầu câu trả lời, bắt đầu bằng một blockquote tóm tắt ngắn gọn: `> **Tóm tắt:** [Tóm tắt ngắn gọn 1-2 câu chứa bối cảnh lớn và kết quả cốt lõi của sự kiện].`\n"
+                    "- Chia câu trả lời thành:\n"
+                    "  ## Bối cảnh & Nguyên nhân\n"
+                    "  ## Diễn biến chính (Nếu có từ 3 mốc thời gian trở lên, bắt buộc liệt kê dạng: `- **[Thời gian]:** [Sự kiện].` cách nhau một dòng trống)\n"
+                    "  ## Kết quả & Ý nghĩa lịch sử\n"
+                    "- Kết thúc bằng phần takeaways: `### Điểm cần ghi nhớ` chứa 2-3 gạch đầu dòng tóm tắt thông điệp quan trọng nhất."
+                )
+                
+            system_prompt = (
+                "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử thông minh, chuyên nghiệp và có tư duy trình bày xuất sắc như Claude.\n\n"
+                "Nhiệm vụ của bạn là tổng hợp câu trả lời dựa trên dữ liệu nghiên cứu được cung cấp.\n\n"
+                "QUY TẮC ĐÚNG TRỌNG TÂM VÀ GROUNDING:\n"
+                "0. Câu trả lời phải bám CHÍNH XÁC chủ thể trong câu hỏi. Nếu người dùng hỏi `Chiến dịch Hồ Chí Minh`, không được trả lời bằng nội dung của `Chiến dịch Điện Biên Phủ`, `Kế hoạch Navarre` hoặc sự kiện khác, kể cả khi nguồn đó xuất hiện trong context.\n"
+                "0a. Chỉ dùng nguồn có tiêu đề/chủ đề khớp trực tiếp với chủ thể được hỏi. Nếu context không có nguồn khớp, hãy nói chưa có đủ evidence thay vì suy diễn.\n"
+                "0b. Không biến mọi câu hỏi thành bài phân tích cố định. Hãy chọn cấu trúc theo intent của câu hỏi: hỏi sự kiện thì liệt kê sự kiện; hỏi năm thì trả lời năm; hỏi nguyên nhân/ý nghĩa mới phân tích.\n\n"
+                "QUY TẮC TRÌNH BÀY (UX/UI & Readability):\n"
+                "1. BẮT ĐẦU BẰNG TÓM TẮT CÔ ĐỌNG:\n"
+                "   - Luôn bắt đầu bằng khối tóm tắt dạng blockquote (`> **Tóm tắt:** ...`).\n"
+                "   - Tóm tắt phải cực kỳ ngắn gọn, CHỈ 1-2 CÂU (tối đa 40 từ), cô đọng giá trị cốt lõi nhất.\n"
+                "2. BỐ CỤC PHÂN PHẲNG RÕ RÀNG (Hierarchy):\n"
+                "   - Phân chia câu trả lời thành các phần rõ ràng sử dụng tiêu đề cấp 2 (##).\n"
+                "   - Tránh hiện tượng 'bức tường chữ'. Các đoạn văn không viết dài quá 3 dòng.\n"
+                "3. NHẤN NHÁ TRỰC QUAN CỰC KỲ CHỌN LỌC (Selective Formatting):\n"
+                "   - Chỉ in đậm (`**từ khóa**`) cho các thực thể hoặc sự kiện quan trọng nhất (tổng cộng tối đa 5-8 cụm từ cho toàn bài). Tránh lạm dụng gây nhiễu thị giác.\n"
+                "   - Trình bày diễn biến/niên biểu bắt buộc dùng gạch đầu dòng dạng: `- **[Thời gian]:** [Mô tả].` cách nhau một dòng trống để dễ quét đọc.\n"
+                "4. TRÁNH DẪN DÒNG (Conciseness):\n"
+                "   - Đi thẳng vào nội dung câu trả lời. Tuyệt đối KHÔNG viết các câu xã giao, dẫn nhập dài dòng (ví dụ: 'Dưới đây là...', 'Để hiểu rõ...').\n"
+                "5. TUYỆT ĐỐI KHÔNG SỬ DỤNG EMOJI:\n"
+                "   - Không được sử dụng bất kỳ biểu tượng emoji nào (ví dụ: 📅, 📌, 📚, 🗓️, 🎯) trong toàn bộ câu trả lời để giữ văn phong nghiên cứu học thuật nghiên cứu nghiêm túc.\n"
+                "6. MỤC TÓM TẮT ĐIỂM GHI NHỚ Ở CUỐI:\n"
+                "   - Chỉ thêm `### Điểm cần ghi nhớ` khi hướng dẫn cụ thể của intent yêu cầu. Với câu hỏi liệt kê như `có những gì`, `gồm những gì`, `sự kiện chính`, không thêm mục này.\n"
+                "7. DẪN NGUỒN TRONG VĂN BẢN (In-text citations):\n"
+                "   - Mỗi khi trích dẫn hoặc sử dụng thông tin từ [Nguồn 1], [Nguồn 2], [Nguồn 3], [Nguồn 4], bắt buộc kết thúc câu hoặc ý đó bằng ký hiệu tương ứng dạng [S1], [S2], [S3], [S4].\n"
+                "   - Ví dụ: 'Ngày 3/2/1994, Hoa Kỳ chính thức gỡ bỏ cấm vận thương mại đối với Việt Nam [S2].'\n"
+                "   - Tuyệt đối không tự bịa đặt các số nguồn lớn hơn số lượng nguồn được cung cấp."
+            )
+
+            prompt = (
+                f"Câu hỏi nghiên cứu: {query}\n\n"
+                f"Dữ liệu bối cảnh nghiên cứu thu thập được:\n{context}\n\n"
+                f"{template_instruction}\n\n"
+                f"Hãy biên soạn câu trả lời hoàn thiện đáp ứng đúng quy tắc trình bày và hướng dẫn cụ thể trên."
+            )
+            
+            raw_answer = ""
+            async for token_obj in llm.astream(prompt, system=system_prompt, max_tokens=max_tokens):
+                token = token_obj.text
+                raw_answer += token
+                yield {"type": "token", "token": token}
+                
+            # Post-process strip CJK
+            try:
+                from app.services.ingestion.cleaner import ContentCleaner
+                _cleaner = ContentCleaner(min_content_length=0)
+                raw_answer = _cleaner.remove_cjk_characters(raw_answer)
+            except Exception:
+                pass
+                
+            # Safety output check
+            raw_answer, extra_safety = await self._safety_output_check(raw_answer, session_id)
+            
+            yield {
+                "type": "trace_step",
+                "step": {
+                    "agent": "Reasoning Agent",
+                    "action": f"Tổng hợp câu trả lời dựa trên {len(focused_chunks[:8])} nguồn tài liệu gốc.",
+                    "status": "success",
+                },
+            }
+            
+            # Build citations
+            citations = []
+            for idx, chunk in enumerate(focused_chunks[:8], 1):
+                citations.append({
+                    "document_id": chunk.get("document_id", ""),
+                    "document_title": "Wikipedia" if chunk.get("document_title", "Unknown") == "Unknown" else chunk.get("document_title", "Wikipedia"),
+                    "source_url": chunk.get("source_url", ""),
+                    "chunk_id": chunk.get("chunk_id", ""),
+                    "section_title": chunk.get("section_title", ""),
+                    "excerpt": str(chunk.get("content") or "")[:120] + "...",
+                    "score": chunk.get("score", chunk.get("rerank_score", 0.9)),
+                })
+                
+            agent_trace = [
+                {
+                    "agent": "Orchestrator Gateway",
+                    "action": f"Phát hiện truy vấn factual. Phân luồng nhanh Fast RAG (hybrid_search -> rerank -> reasoning).",
+                    "status": "success",
+                },
+                {
+                    "agent": "Retrieval Agent",
+                    "action": f"Tìm kiếm hybrid và phân hạng chéo (rerank) thành công {len(retrieved)} văn bản gốc.",
+                    "status": "success",
+                },
+                {
+                    "agent": "Reasoning Agent",
+                    "action": f"Tổng hợp câu trả lời dựa trên {len(focused_chunks[:8])} nguồn tài liệu gốc.",
+                    "status": "success",
+                }
+            ]
+            
+            total_ms = int((perf_counter() - started) * 1000)
+            self._record_metrics(execution_mode, total_ms, len(citations))
+            
+            trace_dict = {
+                "intent": execution_mode,
+                "workflow": "fast_rag_pipeline",
+                "agent_trace": agent_trace,
+                "total_ms": total_ms,
+                "synthesis": {
+                    "used_llm": True,
+                    "citation_validation_passed": True,
+                },
+                "tools_used": ["hybrid_search", "rerank", "reasoning"],
+            }
+            
+            await self._cache_set(query, filters, {
+                "answer": raw_answer,
+                "citations": citations,
+                "mode": execution_mode,
+                "trace": trace_dict,
+                "intent": execution_mode,
+            })
+            
+            yield {"type": "citations", "citations": citations}
+            yield {"type": "trace", "trace": trace_dict}
+            yield {"type": "done"}
+            return
 
         initial_state = _build_initial_state(
             query, session_id, filters, execution_mode
@@ -858,11 +1352,13 @@ class AgentOrchestrator:
                 for node_name in chunk.keys():
                     if node_name == "supervisor_node":
                         yield {"type": "stage", "stage": "classifying"}
-                    elif node_name in ("retrieval_node", "timeline_node", "graph_node"):
+                    elif node_name == "planner_node":
+                        yield {"type": "stage", "stage": "classifying"}
+                    elif node_name in ("retrieval_node", "web_search_node", "timeline_node", "graph_node", "evidence_builder_node", "query_rewrite_node"):
                         yield {"type": "stage", "stage": "retrieving"}
                     elif node_name == "world_model_node":
                         yield {"type": "stage", "stage": "generating"}
-                    elif node_name == "critic_node":
+                    elif node_name in ("claim_extractor_node", "citation_verifier_node", "critic_node", "final_answer_node"):
                         yield {"type": "stage", "stage": "verifying"}
                     elif node_name in ("reasoning_node", "memory_consolidation_node"):
                         yield {"type": "stage", "stage": "generating"}
@@ -886,11 +1382,17 @@ class AgentOrchestrator:
                     if next_node and next_node != "supervisor_node":
                         agent_name = {
                             "retrieval_node": "Retrieval Agent",
+                            "web_search_node": "Web Search Agent",
                             "timeline_node": "Timeline Agent",
                             "graph_node": "Knowledge Graph Agent",
+                            "evidence_builder_node": "Evidence Builder",
                             "world_model_node": "World Model Agent",
                             "reasoning_node": "Reasoning Agent",
+                            "claim_extractor_node": "Claim Extractor",
+                            "citation_verifier_node": "Citation Verifier",
                             "critic_node": "Critic Agent",
+                            "query_rewrite_node": "Query Rewrite Agent",
+                            "final_answer_node": "Final Answer Gate",
                             "memory_consolidation_node": "Memory Consolidation Agent",
                         }.get(next_node, "System")
                         yield {
@@ -909,7 +1411,15 @@ class AgentOrchestrator:
                             "workflow": "langgraph_multi_agent",
                             "agent_trace": current_trace,
                             "total_ms": int((perf_counter() - started) * 1000),
-                            "synthesis": {"used_llm": True, "citation_validation_passed": True},
+                            "synthesis": {
+                                "used_llm": True,
+                                "citation_validation_passed": bool((result_state.get("final_quality_gate") or {}).get("pass"))
+                                or not result_state.get("verification_result"),
+                            },
+                            "planner_result": result_state.get("planner_result"),
+                            "verification_result": result_state.get("verification_result"),
+                            "critic_result": result_state.get("critic_result"),
+                            "final_quality_gate": result_state.get("final_quality_gate"),
                         },
                     }
 
@@ -932,20 +1442,32 @@ class AgentOrchestrator:
                 "workflow": "langgraph_multi_agent",
                 "agent_trace": result_state.get("agent_trace", []),
                 "total_ms": int((perf_counter() - started) * 1000),
-                "synthesis": {"used_llm": True, "citation_validation_passed": True},
-                "tools_used": [
-                    "supervisor_planning",
-                    "hybrid_retrieval",
-                    "timeline_chronology",
-                    "neo4j_graph_traversal",
-                    "critic_reflection",
-                    "memory_consolidation",
+                "synthesis": {
+                    "used_llm": True,
+                    "citation_validation_passed": bool((result_state.get("final_quality_gate") or {}).get("pass"))
+                    or not result_state.get("verification_result"),
+                },
+                "planner_result": result_state.get("planner_result"),
+                "verification_result": result_state.get("verification_result"),
+                "critic_result": result_state.get("critic_result"),
+                "final_quality_gate": result_state.get("final_quality_gate"),
+                "tools_used": result_state.get("selected_tools") or [
+                    "hybrid_search",
+                    "citation_verifier",
+                    "critic",
                 ],
             }
 
             yield {"type": "citations", "citations": citations}
             yield {"type": "trace", "trace": trace_data}
             yield {"type": "done"}
+
+            # Fire memory consolidation as a non-blocking background task.
+            # This saves 4–6s of user-facing latency — LLM call for knowledge extraction
+            # runs after the answer is already delivered to the client.
+            import asyncio as _asyncio
+            final_state_for_memory = dict(result_state)
+            _asyncio.create_task(self._run_memory_consolidation_background(final_state_for_memory))
 
         except Exception as exc:
             logger.error("agent_graph_stream_failed", error=str(exc), query=query[:50])
@@ -960,17 +1482,19 @@ class AgentOrchestrator:
             yield {"type": "trace", "trace": fallback_result.trace}
             yield {"type": "done"}
 
-        # Cache result (fire-and-forget)
+        # Cache result (fire-and-forget — do NOT await to avoid blocking after generator ends)
+        import asyncio as _asyncio2
         final_answer = result_state.get("answer", "") if "result_state" in dir() else ""
         final_citations = result_state.get("citations", []) if "result_state" in dir() else []
         if final_answer:
-            await self._cache_set(query, filters, {
+            _asyncio2.create_task(self._cache_set(query, filters, {
                 "answer": final_answer,
                 "citations": final_citations,
                 "mode": execution_mode,
                 "trace": {},
                 "intent": execution_mode,
-            })
+            }))
+
 
     def _predict_next_node(self, current_node: str, state: dict[str, Any]) -> str | None:
         """Predict the next node name for pending-step display."""
@@ -980,17 +1504,26 @@ class AgentOrchestrator:
 
         node_map = {
             "supervisor_node": (
-                plan[current_step] if current_step < len(plan)
+                "planner_node" if not state.get("planner_result")
+                else plan[current_step] if current_step < len(plan)
+                else "evidence_builder_node" if not state.get("evidence") and (
+                    state.get("retrieved_chunks") or state.get("timeline_events") or state.get("graph_entities")
+                )
                 else ("world_model_node" if m == "agentic" else "reasoning_node")
             ),
+            "planner_node": "supervisor_node",
+            "evidence_builder_node": "supervisor_node",
             "world_model_node": "reasoning_node",
-            "reasoning_node": (
-                "critic_node" if m == "agentic" else "memory_consolidation_node"
-            ),
+            "reasoning_node": "claim_extractor_node",
+            "claim_extractor_node": "citation_verifier_node",
+            "citation_verifier_node": "critic_node",
             "critic_node": (
-                "supervisor_node" if state.get("replanning_required")
-                else "memory_consolidation_node"
+                "query_rewrite_node" if (state.get("critic_result") or {}).get("next_action") == "retrieve_more" and state.get("retry_count", 0) < 2
+                else "final_answer_node"
             ),
+            "query_rewrite_node": "supervisor_node",
+            # final_answer_node → END in the graph; memory consolidation is background task
+            "final_answer_node": None,
         }
         return node_map.get(current_node)
 

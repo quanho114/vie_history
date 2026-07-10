@@ -62,6 +62,7 @@ class Settings(BaseSettings):
     OLLAMA_MODEL: str = "llama3.2"
 
     # === EMBEDDING ===
+    EMBEDDING_BACKEND: Literal["hashing", "sentence_transformers"] = "hashing"
     EMBEDDING_MODEL: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     EMBEDDING_DIMENSION: int = 384
     EMBEDDING_BATCH_SIZE: int = 32
@@ -83,6 +84,9 @@ class Settings(BaseSettings):
     MIN_BOILERPLATE_RATIO: float = 0.3
     CHUNK_SIZE_TOKENS: int = 512
     CHUNK_OVERLAP_TOKENS: int = 50
+    CHUNK_MIN_TOKENS: int = 80
+    CHUNK_MAX_TOKENS: int = 900
+    ENABLE_WIKI_LLM_NORMALIZATION: bool = False
 
     SSRF_BLOCKED_RANGES: list[str] = [
         "10.0.0.0/8",
@@ -110,6 +114,16 @@ class Settings(BaseSettings):
     ENABLE_RERANKER: bool = True
     ENABLE_GRAPH: bool = True
     ENABLE_VERIFICATION: bool = True
+    ENABLE_NLI_VERIFICATION: bool = False
+    CITATION_VERIFICATION_TIMEOUT_SECONDS: float = Field(default=8.0, ge=1.0, le=60.0)
+    AGENT_ARCH_V2: bool = True
+
+    # === WEB SEARCH FALLBACK ===
+    ENABLE_WEB_SEARCH_FALLBACK: bool = False
+    SEARXNG_BASE_URL: str = ""
+    WEB_SEARCH_MAX_RESULTS: int = Field(default=4, ge=1, le=10)
+    WEB_SEARCH_TIMEOUT_SECONDS: float = Field(default=8.0, ge=1.0, le=30.0)
+    WEB_SEARCH_MIN_INTERNAL_SCORE: float = Field(default=0.25, ge=0.0, le=1.0)
 
     # === MEILISEARCH (BM25) ===
     MEILISEARCH_URL: str = "http://localhost:12707"
@@ -159,7 +173,7 @@ class Settings(BaseSettings):
             raise ValueError("Default Neo4j password must be changed in production")
         return v
 
-    @field_validator("DATABASE_URL", "REDIS_URL", "QDRANT_URL", "MEILISEARCH_URL")
+    @field_validator("DATABASE_URL", "REDIS_URL", "QDRANT_URL", "MEILISEARCH_URL", "SEARXNG_BASE_URL")
     @classmethod
     def validate_urls(cls, v: str) -> str:
         if v and not v.startswith(("http://", "https://", "postgresql://", "postgresql+asyncpg://", "redis://", "bolt://")):
