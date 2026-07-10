@@ -22,7 +22,7 @@ from app.worker.worker import (
 class WorkerSettings:
     """Arq worker configuration."""
 
-    redis_settings = redis_settings
+    redis_settings = redis_settings()
     max_jobs = 10
     keep_result = 3600
 

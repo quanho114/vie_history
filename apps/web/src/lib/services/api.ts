@@ -1,6 +1,6 @@
 import type { TokenResponse, User, Session, Message, Document, IngestJob, QueryResponse } from "@/types"
+import { API_BASE, apiUrl } from "@/lib/api/base"
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api/v1"
 const DEFAULT_TIMEOUT_MS = 30000
 
 const GROQ_LEGACY_MODEL_MAP: Record<string, string> = {
@@ -36,6 +36,31 @@ async function fetchWithTimeout(
   }
 }
 
+function formatApiError(error: unknown, fallback: string): string {
+  if (typeof error === "string") return error
+  if (!error || typeof error !== "object") return fallback
+
+  const detail = (error as { detail?: unknown }).detail
+  if (typeof detail === "string") return detail
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .map((item) => {
+        if (typeof item === "string") return item
+        if (item && typeof item === "object") {
+          const message = (item as { msg?: unknown; message?: unknown }).msg ?? (item as { message?: unknown }).message
+          return typeof message === "string" ? message : null
+        }
+        return null
+      })
+      .filter(Boolean)
+
+    if (messages.length > 0) return messages.join("; ")
+  }
+
+  const message = (error as { message?: unknown; error?: unknown }).message ?? (error as { error?: unknown }).error
+  return typeof message === "string" ? message : fallback
+}
+
 async function request<T>(
   endpoint: string,
   options: RequestInit = {}
@@ -52,7 +77,7 @@ async function request<T>(
   }
 
   try {
-    const response = await fetchWithTimeout(`${API_BASE}${endpoint}`, { ...options, headers })
+    const response = await fetchWithTimeout(apiUrl(endpoint), { ...options, headers })
 
     if (response.status === 401) {
       if (endpoint === "/auth/login") {
@@ -65,7 +90,7 @@ async function request<T>(
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ detail: "Request failed" }))
-      throw new Error(error.detail || `HTTP ${response.status}`)
+      throw new Error(formatApiError(error, `HTTP ${response.status}`))
     }
 
     if (response.status === 204) {
@@ -105,6 +130,13 @@ export const authApi = {
     return request("/auth/profile", {
       method: "PUT",
       body: JSON.stringify(data),
+    })
+  },
+
+  async detectModels(provider: string, apiKey: string, baseUrl?: string): Promise<{ models: string[] }> {
+    return request("/auth/detect-models", {
+      method: "POST",
+      body: JSON.stringify({ provider, api_key: apiKey, base_url: baseUrl }),
     })
   },
 }
@@ -169,8 +201,12 @@ export const queryApi = {
         "X-Groq-Model": getGroqModel(),
         "X-OpenAI-Key": sanitizeKey(localStorage.getItem("openai_key")),
         "X-OpenAI-Model": localStorage.getItem("openai_model") || "gpt-4o",
+        "X-OpenAI-Base-Url": localStorage.getItem("openai_base_url") || "",
         "X-Ollama-Url": localStorage.getItem("ollama_url") || "http://localhost:11434",
         "X-Ollama-Model": localStorage.getItem("ollama_model") || "llama3",
+        "X-Router-Key": sanitizeKey(localStorage.getItem("router_key")),
+        "X-Router-Model": localStorage.getItem("router_model") || "gpt-4o",
+        "X-Router-Url": localStorage.getItem("router_url") || "http://localhost:20128/v1",
         "X-RAG-Mode": localStorage.getItem("rag_mode") || "hybrid",
         "X-Chunk-Limit": localStorage.getItem("chunk_limit") || "8",
         "X-LLM-Temperature": localStorage.getItem("llm_temperature") || "0.1",
@@ -198,8 +234,12 @@ export const queryApi = {
         "X-Groq-Model": getGroqModel(),
         "X-OpenAI-Key": sanitizeKey(localStorage.getItem("openai_key")),
         "X-OpenAI-Model": localStorage.getItem("openai_model") || "gpt-4o",
+        "X-OpenAI-Base-Url": localStorage.getItem("openai_base_url") || "",
         "X-Ollama-Url": localStorage.getItem("ollama_url") || "http://localhost:11434",
         "X-Ollama-Model": localStorage.getItem("ollama_model") || "llama3",
+        "X-Router-Key": sanitizeKey(localStorage.getItem("router_key")),
+        "X-Router-Model": localStorage.getItem("router_model") || "gpt-4o",
+        "X-Router-Url": localStorage.getItem("router_url") || "http://localhost:20128/v1",
         "X-RAG-Mode": localStorage.getItem("rag_mode") || "hybrid",
         "X-Chunk-Limit": localStorage.getItem("chunk_limit") || "8",
         "X-LLM-Temperature": localStorage.getItem("llm_temperature") || "0.1",
@@ -210,7 +250,7 @@ export const queryApi = {
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ detail: "Request failed" }))
-      throw new Error(error.detail || `HTTP ${response.status}`)
+      throw new Error(formatApiError(error, `HTTP ${response.status}`))
     }
 
     const reader = response.body?.getReader()
@@ -326,7 +366,7 @@ export const ingestApi = {
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ detail: "Upload failed" }))
-      throw new Error(error.detail || `HTTP ${response.status}`)
+      throw new Error(formatApiError(error, `HTTP ${response.status}`))
     }
 
     return response.json()

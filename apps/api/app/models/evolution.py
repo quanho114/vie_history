@@ -1,4 +1,8 @@
-"""Knowledge evolution models — Draft Changes for Human-In-The-Loop (HITL) approval."""
+"""Legacy knowledge evolution models.
+
+Kept for existing migrations/data. The Graph Draft Review API is not part of
+the Agentic RAG MVP surface.
+"""
 
 from __future__ import annotations
 
@@ -13,11 +17,7 @@ from app.core.database import Base
 
 
 class KnowledgeDraft(Base):
-    """A draft change proposed by the MemoryConsolidationNode.
-
-    Change proposals undergo HITL verification through the admin panel
-    before writing permanently into the Neo4j Graph Database and Wiki index.
-    """
+    """Deprecated draft change table kept for migration compatibility."""
 
     __tablename__ = "knowledge_drafts"
 

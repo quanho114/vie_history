@@ -10,7 +10,7 @@ import re
 import mimetypes
 
 PORT = 12702
-API_TARGET = "http://localhost:12701"
+API_TARGET = "http://localhost:8001"
 DIST_DIR = os.path.join(os.path.dirname(__file__), "dist")
 
 # Try to set custom directory for serving

@@ -1,0 +1,10 @@
+use_default_settings: true
+
+server:
+  secret_key: "historiai-local-dev-change-me"
+  image_proxy: true
+
+search:
+  formats:
+    - html
+    - json

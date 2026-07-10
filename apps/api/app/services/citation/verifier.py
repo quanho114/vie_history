@@ -15,12 +15,19 @@ logger = get_logger("citation_verifier")
 class CitationVerifier:
     """Verify generated claims against source document chunks using calibrated scoring."""
 
-    def __init__(self, embedder: Optional[Embedder] = None, threshold: float = 0.85, partial_threshold: float = 0.70) -> None:
+    def __init__(
+        self,
+        embedder: Optional[Embedder] = None,
+        threshold: float = 0.85,
+        partial_threshold: float = 0.70,
+        use_nli: Optional[bool] = None,
+    ) -> None:
         self.embedder = embedder or Embedder()
         self.threshold = threshold
         self.partial_threshold = partial_threshold
         self.claim_extractor = ClaimExtractor()
-        self.nli_model = NLIModel(device="cpu")
+        self.use_nli = settings.ENABLE_NLI_VERIFICATION if use_nli is None else use_nli
+        self.nli_model = NLIModel(device="cpu") if self.use_nli else None
         self.fallback_verifier = NLIVerifier(use_model=False)
 
     def _split_into_sentences(self, text: str) -> List[str]:
@@ -288,7 +295,7 @@ class CitationVerifier:
             premises.append(source_txt)
             hypotheses.append(claim_text_clean)
 
-        nli_probabilities = self.nli_model.verify_batch(premises, hypotheses)
+        nli_probabilities = self.nli_model.verify_batch(premises, hypotheses) if self.nli_model else [0.0] * len(hypotheses)
 
         # Phase 3: Calibrated scoring & Classification
         for i, claim in enumerate(atomic_claims):
@@ -323,14 +330,17 @@ class CitationVerifier:
                 nli_score = nli_probabilities[i] if i < len(nli_probabilities) else 0.0
                 
                 # NLI Fallback to heuristic if model not loaded or returned zero
-                if not self.nli_model._model_loaded and nli_score == 0.0:
+                if (not self.nli_model or not self.nli_model._model_loaded) and nli_score == 0.0:
                     nli_score = 1.0 if self.fallback_verifier._verify_heuristic(claim_text_clean, source_txt) else 0.0
 
                 # Calibrated formula
                 score = 0.15 * entity_score + 0.15 * numeric_score + 0.10 * temporal_score + 0.60 * nli_score
 
                 # Classify based on score
-                if score >= self.threshold:
+                if entity_score < 1.0 or numeric_score < 1.0 or temporal_score < 1.0:
+                    status = "unsupported"
+                    needs_rewrite = True
+                elif score >= self.threshold:
                     status = "supported"
                 elif score >= self.partial_threshold:
                     status = "partially_supported"
@@ -338,6 +348,7 @@ class CitationVerifier:
                 else:
                     status = "unsupported"
                     needs_rewrite = True
+
 
             # Auto-attribute citation if it was missing and claim is fully supported
             sentence = text
@@ -371,8 +382,47 @@ class CitationVerifier:
             "needs_rewrite": needs_rewrite
         }
 
+    def _deterministic_fallback_rewrite(self, claims: List[Dict[str, Any]], original_answer: str) -> str:
+        """Fallback when LLM is unavailable: filter out unsupported sentences without calling LLM API."""
+        header_lines = []
+        lines = original_answer.split("\n")
+        for line in lines:
+            line_strip = line.strip()
+            if line_strip.startswith(">") or line_strip.startswith("## ") or line_strip.startswith("### "):
+                header_lines.append(line)
+
+        corrected = []
+        for claim in claims:
+            if claim.get("status") == "supported":
+                corrected.append(claim["sentence"])
+
+        body_text = " ".join(corrected) if corrected else "Không có nguồn kiểm chứng phù hợp."
+        if header_lines:
+            return "\n".join(header_lines) + "\n\n" + body_text
+        return body_text
+
     async def _rewrite_answer(self, original_answer: str, claims: List[Dict[str, Any]], chunks: List[Dict[str, Any]]) -> str:
         """Use LLM to rewrite answer, dropping or correcting unsupported/partially supported claims."""
+        ans_clean = original_answer.strip()
+        is_fallback = (
+            ans_clean.startswith("[Phản hồi từ bộ nhớ tạm") or
+            ans_clean.startswith("> **Tóm tắt:** Dựa trên nguồn đã truy xuất") or
+            "LLM tạm thời không khả dụng" in ans_clean
+        )
+
+        llm_offline = False
+        try:
+            from app.services.agent.safety.circuit_breaker import get_circuit_breaker
+            cb = get_circuit_breaker("llm")
+            if cb and not cb.is_available:
+                llm_offline = True
+        except Exception:
+            pass
+
+        if is_fallback or llm_offline:
+            logger.warning("bypassing_llm_rewrite_for_fallback_or_offline_llm", is_fallback=is_fallback, llm_offline=llm_offline)
+            return self._deterministic_fallback_rewrite(claims, original_answer)
+
         if settings.APP_ENV == "testing":
             # Simple fallback for testing to ensure deterministic results
             corrected = []

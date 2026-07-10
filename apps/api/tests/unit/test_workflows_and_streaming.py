@@ -132,8 +132,9 @@ async def test_orchestrator_answer_stream_generator() -> None:
     )
     with patch("app.core.credentials.CredentialValidator.ensure_llm_available", new_callable=AsyncMock):
         with patch("app.agents.domain_classifier._classifier.classify_rules", return_value=mock_rules_res):
-            async for event in orchestrator.answer_stream("Test query", db=db_mock, mode="factual"):
-                events.append(event)
+            with patch.object(orchestrator, "_classify_complexity", return_value=("adaptive", "fast")):
+                async for event in orchestrator.answer_stream("Test query", db=db_mock, mode="factual"):
+                    events.append(event)
         
     # Check that it yields correct stage sequence
     stages = [ev["stage"] for ev in events if ev["type"] == "stage"]

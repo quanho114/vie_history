@@ -144,13 +144,13 @@ class ContentCleaner:
         lines = markdown.split("\n")
         filtered_lines = []
         skip_mode = False
-        for line in lines:
+        for index, line in enumerate(lines):
             trimmed = line.strip()
             lower = trimmed.lower()
 
             # Truncate at trailing non-content sections
             if re.match(
-                r'^#{1,3}\s*(Xem thêm|Tham khảo|Chú thích|Thư mục|Đọc thêm|Liên kết ngoài|Nguồn|Ghi chú|References|Notes|Bibliography|External links)',
+                r'^#{1,3}\s*(Xem thêm|Tham khảo|Chú thích|Thư mục|Đọc thêm|Liên kết ngoài|Nguồn|Ghi chú|References|Notes|Bibliography|External links)\s*$',
                 trimmed, re.IGNORECASE
             ):
                 skip_mode = True
@@ -164,6 +164,7 @@ class ContentCleaner:
             # Navigation / boilerplate single-line patterns
             skip_patterns = [
                 r'^-\s*x\s*-\s*t\s*-\s*s\s*$',            # navbox footer
+                r'^-\s*x\b.*-\s*t(?:\b|\?).*-\s*s(?:\b|\?)',  # navbox footer with edit/history links
                 r'^icon\s+Cổng thông tin',                   # portal icon line
                 r'^flag\s+Cổng thông tin',
                 r'Cổng thông tin\s+\w',
@@ -193,12 +194,18 @@ class ContentCleaner:
                 "bị nghi ngờ và xóa bỏ", "xóa thông báo này",
                 "bài viết này cần", "bài này cần được wiki hóa",
                 "cần được wiki hóa", "wiki hóa để đáp ứng",
-                "tháng năm", "cuối tháng",   # wiki maintenance date stamps
+                "quá nhiều hoặc quá dài", "vui lòng cải thiện",
+                "đổi hướng tới đây", "đối với các định nghĩa khác",
             ]):
                 continue
 
             # Table separator lines
             if re.match(r'^[\s|:\-]+$', trimmed):
+                previous_line = lines[index - 1].strip() if index > 0 else ""
+                next_line = lines[index + 1].strip() if index + 1 < len(lines) else ""
+                if self._is_markdown_table_row(previous_line) and self._is_markdown_table_row(next_line):
+                    filtered_lines.append(line)
+                    continue
                 continue
 
             # Infobox pipe lines with very short content
@@ -218,40 +225,119 @@ class ContentCleaner:
         # 7. Remove residual link artifacts
         markdown = re.sub(r'\s*\(\s*#cite_note-[^)]+\)', '', markdown)
         markdown = re.sub(r'\s*\(\s*#cite_ref-[^)]+\)', '', markdown)
+        markdown = re.sub(r'\s*\(?\s*\.\/[^)\s]*#cite_note-[^)]+\)', '', markdown)
+        markdown = re.sub(r'\s*\(?\s*\.\/[^)\s]*#cite_ref-[^)]+\)', '', markdown)
+        markdown = re.sub(r'\s*\(\s*\.\/[^)\s]+(?:\s+"[^"]*")?\)', '', markdown)
         markdown = re.sub(r'\s*\(\s*//[^)]+\)', '', markdown)
         markdown = re.sub(r'\s*\(\s*https?://[^)]+\)', '', markdown)
+        markdown = re.sub(r'\?action=edit&redlink=1\s+"[^"]*"', '', markdown)
+        markdown = re.sub(r'\?action=edit&redlink=1', '', markdown)
 
         # 8. Strip miscellaneous Wikipedia inline artifacts
+        markdown = re.sub(r'\s+"[^"]{1,160}"\)', '', markdown)
+        markdown = re.sub(r'\s+"\s*\)', '', markdown)
+        markdown = re.sub(r'\((?:\s*)\)', '', markdown)
         markdown = re.sub(r'Chú\s*ý', '', markdown)
         markdown = re.sub(r'\s*\(en\)', '', markdown, flags=re.IGNORECASE)
         markdown = re.sub(r'\bngày\s+tháng\s+năm\b', '', markdown)
         markdown = re.sub(r'(?<!\w)tháng\s+năm(?!\s+\d)', '', markdown)
         markdown = re.sub(r'\*\s*cần dẫn nguồn\s*\*', '', markdown, flags=re.IGNORECASE)
 
-        # 9. Table/pipe/dash artifacts
+        # 9. Table/pipe/dash artifacts. Preserve real Markdown tables because
+        # timelines and event tables are high-value historical evidence.
+        markdown, protected_tables = self._protect_markdown_tables(markdown)
         markdown = re.sub(r'[|\-]+([|:\-]+[|:\-]+)+', ' ', markdown)
         markdown = re.sub(r'\|+', ' ', markdown)
         markdown = re.sub(r'--+', ' ', markdown)
+        markdown = self._restore_markdown_tables(markdown, protected_tables)
+        markdown = self._drop_sparse_or_empty_tables(markdown)
 
-        # 10. Bare citation numbers (not years 1000-2100)
-        def _drop_non_year_nums(m: re.Match) -> str:
-            n = int(m.group(0))
-            return m.group(0) if 1000 <= n <= 2100 else ''
-        markdown = re.sub(r'(?<=[\s,.:;!?"])\d{2,}(?=[\s]|$)', _drop_non_year_nums, markdown)
+        # 10. Preserve numeric historical markers by default.
+        # Older cleanup removed every number below 1000, which corrupts ancient
+        # and medieval Vietnamese history such as "năm 40", "179 TCN", "938".
+        # Citation markers have already been removed above, so bare numbers here
+        # are more valuable as historical evidence than as cleanup targets.
 
-        # 11. Trailing digits glued to Vietnamese words
-        markdown = re.sub(
-            r'([a-zA-ZáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵđĐ])'
-            r'\s+(\d+)(?=\s|$)',
-            r'\1', markdown
-        )
-
-        # 12. Normalize whitespace, unicode, CJK
+        # 11. Normalize whitespace, unicode, CJK
         markdown = self.normalize_whitespace(markdown)
         markdown = self.normalize_unicode(markdown)
         markdown = self.remove_cjk_characters(markdown)
 
         return markdown
+
+    def _drop_sparse_or_empty_tables(self, markdown: str) -> str:
+        """Drop table blocks that are mostly empty cells or infobox residue."""
+        lines = markdown.split("\n")
+        output: list[str] = []
+        i = 0
+        while i < len(lines):
+            if not self._is_markdown_table_row(lines[i].strip()):
+                output.append(lines[i])
+                i += 1
+                continue
+
+            block: list[str] = []
+            while i < len(lines) and self._is_markdown_table_row(lines[i].strip()):
+                block.append(lines[i])
+                i += 1
+
+            joined = "\n".join(block)
+            cell_count = joined.count("|")
+            text_chars = len(re.sub(r"[\s|:\-]", "", joined))
+            empty_cell_count = len(re.findall(r"\|\s*(?=\|)", joined))
+            has_separator = any(self._is_markdown_table_separator(line.strip()) for line in block)
+            flattened_quote = self._flatten_quote_table(block)
+            if flattened_quote:
+                output.extend(flattened_quote.split("\n"))
+                continue
+            data_rows = [
+                line for line in block
+                if self._is_markdown_table_row(line.strip())
+                and not self._is_markdown_table_separator(line.strip())
+                and len(re.sub(r"[\s|]", "", line)) >= 8
+            ]
+            if has_separator and len(data_rows) >= 2 and empty_cell_count < max(3, cell_count // 3):
+                output.extend(block)
+                continue
+            if text_chars < 80 or empty_cell_count >= max(3, cell_count // 3):
+                continue
+            output.extend(block)
+
+        return "\n".join(output)
+
+    def _flatten_quote_table(self, block: list[str]) -> str | None:
+        """Convert Wikipedia quote tables to prose so pipe artifacts are not indexed."""
+        rows = [
+            self._table_cells(line)
+            for line in block
+            if self._is_markdown_table_row(line.strip())
+            and not self._is_markdown_table_separator(line.strip())
+        ]
+        rows = [row for row in rows if any(cell for cell in row)]
+        if not rows:
+            return None
+
+        quote_marks = {"“", "”", '"', "«", "»"}
+        has_quote_frame = any(
+            len(row) >= 3 and row[0] in quote_marks and row[-1] in quote_marks
+            for row in rows
+        )
+        if not has_quote_frame:
+            return None
+
+        lines: list[str] = []
+        for row in rows:
+            meaningful = [cell for cell in row if cell and cell not in quote_marks]
+            if not meaningful:
+                continue
+            text = max(meaningful, key=len).strip()
+            if text:
+                lines.append(text)
+        return "\n\n".join(lines) if lines else None
+
+    def _table_cells(self, line: str) -> list[str]:
+        """Split a Markdown table row into trimmed cell values."""
+        return [cell.strip() for cell in line.strip().strip("|").split("|")]
 
     def _remove_wiki_boilerplate_blocks(self, markdown: str) -> str:
         """
@@ -298,7 +384,7 @@ class ContentCleaner:
             # When we hit a heading that is a trailing section, skip everything after
             if re.match(
                 r'^#{1,3}\s*(Xem thêm|Tham khảo|Chú thích|Thư mục|Đọc thêm'
-                r'|Liên kết ngoài|Nguồn|Ghi chú|Dân số|Các cuộc chiến)',
+                r'|Liên kết ngoài|Nguồn|Ghi chú)\s*$',
                 stripped, re.IGNORECASE
             ):
                 # Skip the rest entirely
@@ -343,6 +429,52 @@ class ContentCleaner:
             r'^\s*\*\s*x\s*\*',
         ]
         return any(re.match(p, line, re.IGNORECASE) for p in navbox_triggers)
+
+    def _is_markdown_table_row(self, line: str) -> bool:
+        """Return True when a line looks like a Markdown table row."""
+        return line.count("|") >= 2
+
+    def _is_markdown_table_separator(self, line: str) -> bool:
+        """Return True for Markdown table delimiter rows such as | --- | --- |."""
+        return bool(re.match(r'^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$', line))
+
+    def _protect_markdown_tables(self, markdown: str) -> tuple[str, dict[str, str]]:
+        """Replace Markdown table blocks with placeholders during artifact cleanup."""
+        lines = markdown.split("\n")
+        output: list[str] = []
+        tables: dict[str, str] = {}
+        i = 0
+        table_index = 0
+
+        while i < len(lines):
+            line = lines[i]
+            if not self._is_markdown_table_row(line.strip()):
+                output.append(line)
+                i += 1
+                continue
+
+            block: list[str] = []
+            has_separator = False
+            while i < len(lines) and self._is_markdown_table_row(lines[i].strip()):
+                block.append(lines[i])
+                has_separator = has_separator or self._is_markdown_table_separator(lines[i].strip())
+                i += 1
+
+            if has_separator and len(block) >= 2:
+                token = f"@@HISTORIAI_TABLE_{table_index}@@"
+                tables[token] = "\n".join(block)
+                output.append(token)
+                table_index += 1
+            else:
+                output.extend(block)
+
+        return "\n".join(output), tables
+
+    def _restore_markdown_tables(self, markdown: str, tables: dict[str, str]) -> str:
+        """Restore protected Markdown table blocks."""
+        for token, table in tables.items():
+            markdown = markdown.replace(token, table)
+        return markdown
 
     def _skip_navbox_block(self, lines: list[str], start: int) -> int:
         """

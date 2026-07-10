@@ -43,3 +43,13 @@ def test_expand_historical_query_combined() -> None:
     assert "Nguyễn Huệ" in expanded
     assert "Kỷ Dậu" in expanded
     assert "1789" in expanded
+
+
+def test_expand_historical_query_does_not_expand_person_alias_inside_campaign_name() -> None:
+    """Campaign names containing a person name must not become person-biography queries."""
+    query = "Chiến dịch Hồ Chí Minh đang có những sự kiện gì?"
+    expanded = expand_historical_query(query)
+
+    assert expanded == query
+    assert "Nguyễn Ái Quốc" not in expanded
+    assert "Bác Hồ" not in expanded

@@ -7,6 +7,7 @@ For other pages, uses httpx + trafilatura with readability-lxml fallback.
 import json
 import re
 from typing import Any
+from urllib.parse import unquote, urlparse
 
 import httpx
 import trafilatura
@@ -26,9 +27,25 @@ def _extract_wikipedia_title_from_url(url: str) -> str | None:
     """Return the article title (URL-decoded) from a vi.wikipedia.org URL."""
     m = _WIKI_VI_PATTERN.match(url)
     if m:
-        from urllib.parse import unquote
         return unquote(m.group(1).replace("_", " "))
     return None
+
+
+def _extract_url_fragment(url: str) -> str | None:
+    """Return decoded URL fragment without the leading #."""
+    fragment = urlparse(url).fragment
+    return unquote(fragment) if fragment else None
+
+
+def _normalize_wiki_anchor(value: str) -> str:
+    """Normalize Wikipedia heading/fragment text for robust matching."""
+    import unicodedata
+
+    value = unquote(value or "")
+    value = value.replace("_", " ")
+    value = value.replace("–", "-").replace("—", "-").replace("−", "-")
+    value = re.sub(r"\s+", " ", value)
+    return unicodedata.normalize("NFC", value).strip().casefold()
 
 
 class ContentExtractor:
@@ -91,6 +108,22 @@ class ContentExtractor:
                 if len(content) > 5 * 1024 * 1024:
                     content = content[:5 * 1024 * 1024]
                 raw_html = content.decode("utf-8", errors="replace")
+                raw_html = self._sanitize_wikipedia_html(raw_html)
+
+            mode = "full_page"
+            section_title = None
+            section_anchor = None
+            warnings: list[str] = []
+            fragment = _extract_url_fragment(original_url)
+            if fragment:
+                section = self._extract_wikipedia_section_html(raw_html, fragment)
+                if section:
+                    raw_html = section["html"]
+                    mode = "section_only"
+                    section_title = section["title"]
+                    section_anchor = fragment
+                else:
+                    warnings.append("section fragment not found, ingested full page")
 
             return {
                 "html": raw_html,
@@ -100,6 +133,11 @@ class ContentExtractor:
                 "date": None,
                 "url": original_url,
                 "source": "wikipedia_api",
+                "source_type": "wikipedia",
+                "mode": mode,
+                "section_title": section_title,
+                "section_anchor": section_anchor,
+                "warnings": warnings,
             }
 
         except Exception as exc:
@@ -108,6 +146,96 @@ class ContentExtractor:
             )
             # Fall back to generic fetcher
             return await self._fetch_generic(original_url)
+
+    def _sanitize_wikipedia_html(self, html: str) -> str:
+        """Remove Wikipedia chrome, infoboxes, navboxes, and citation widgets before markdownify."""
+        try:
+            from bs4 import BeautifulSoup
+        except Exception:
+            return html
+
+        soup = BeautifulSoup(html, "html.parser")
+        selectors = [
+            "style",
+            "script",
+            "link",
+            "meta",
+            "sup.reference",
+            "span.mw-editsection",
+            "table.infobox",
+            "table.vertical-navbox",
+            "table.sidebar",
+            "table.navbox",
+            "table.metadata",
+            "table.ambox",
+            "table.toccolours",
+            "div.navbox",
+            "div.metadata",
+            "div.hatnote",
+            "div.reflist",
+            "section[data-mw-section-id='-1']",
+        ]
+        for selector in selectors:
+            for node in soup.select(selector):
+                node.decompose()
+
+        for table in soup.find_all("table"):
+            classes = " ".join(table.get("class", []))
+            if any(name in classes for name in ("infobox", "navbox", "metadata", "ambox", "sidebar")):
+                table.decompose()
+
+        for heading in soup.find_all(re.compile(r"^h[1-6]$")):
+            text = heading.get_text(" ", strip=True)
+            if re.match(r"^(Tham khảo|Chú thích|Ghi chú|Liên kết ngoài|Xem thêm|Đọc thêm)$", text, re.I):
+                for sibling in list(heading.find_next_siblings()):
+                    sibling.decompose()
+                heading.decompose()
+                break
+
+        return str(soup)
+
+    def _extract_wikipedia_section_html(self, html: str, fragment: str) -> dict[str, str] | None:
+        """Extract a Wikipedia section by fragment, including child subsections."""
+        try:
+            from bs4 import BeautifulSoup
+        except Exception:
+            logger.warning("beautifulsoup_unavailable_for_wikipedia_section")
+            return None
+
+        soup = BeautifulSoup(html, "html.parser")
+        target = _normalize_wiki_anchor(fragment)
+        headings = soup.find_all(re.compile(r"^h[1-6]$"))
+        matched = None
+        for heading in headings:
+            heading_id = heading.get("id") or ""
+            heading_text = heading.get_text(" ", strip=True)
+            candidates = [
+                heading_id,
+                heading_text,
+                heading.find("span", attrs={"id": True}).get("id") if heading.find("span", attrs={"id": True}) else "",
+            ]
+            if any(_normalize_wiki_anchor(str(candidate)) == target for candidate in candidates if candidate):
+                matched = heading
+                break
+
+        if matched is None:
+            return None
+
+        level = int(matched.name[1])
+        selected = [matched]
+        for sibling in matched.next_siblings:
+            name = getattr(sibling, "name", None)
+            if name and re.match(r"^h[1-6]$", name):
+                sibling_level = int(name[1])
+                if sibling_level <= level:
+                    break
+            selected.append(sibling)
+
+        section_html = "".join(str(node) for node in selected)
+        return {
+            "html": section_html,
+            "title": matched.get_text(" ", strip=True),
+        }
 
     # ------------------------------------------------------------------
     # Generic web page path

@@ -10,6 +10,8 @@
 
 HistoriAI is an academic-grade Agentic RAG system for research on Vietnamese history. It combines **hybrid retrieval** (dense vectors + BM25), **multi-tier agentic query orchestration**, and a **grounded citation verification pipeline** to deliver hallucination-resistant, fully-cited answers grounded in primary source documents.
 
+The current MVP surface is intentionally narrow: **Agentic Q&A** and **Source Documents**. Experimental Graph, Timeline, Wiki, Admin, and Brain Builder modules have been pruned from the public UI/API surface. Legacy models, migrations, and lower-level services may remain for database compatibility and future reuse, but they are not active product routes.
+
 ---
 
 ## Table of Contents
@@ -30,7 +32,7 @@ HistoriAI is an academic-grade Agentic RAG system for research on Vietnamese his
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                       React + Vite UI                           │
-│              Chat · Documents · Graph · Timeline                │
+│                    Chat · Source Documents                      │
 │                    http://localhost:12702                        │
 └────────────────────────────┬────────────────────────────────────┘
                              │  HTTP / SSE
@@ -78,7 +80,7 @@ HistoriAI is an academic-grade Agentic RAG system for research on Vietnamese his
 User Query
   │
   ▼
-Complexity Classifier ──► "fast" | "agentic" | "graph"
+Complexity Classifier ──► "fast" | "agentic"
   │
   ▼
 Query Expansion (HyDE: generate hypothetical answer → embed)
@@ -132,7 +134,6 @@ Query Expansion (HyDE: generate hypothetical answer → embed)
 | State | Zustand |
 | Styling | Tailwind CSS + Vanilla CSS |
 | Animation | Framer Motion |
-| 3D Graph | Three.js + React Three Fiber |
 | Icons | Lucide React |
 
 ---
@@ -168,8 +169,18 @@ docker compose -f docker-compose.yml -f docker-compose.full.yml up -d --build
 ```bash
 docker network create historiai-network 2>/dev/null || true
 docker compose up -d
-# Starts: PostgreSQL · Redis · Qdrant · Meilisearch
+# Starts: PostgreSQL · Redis · Qdrant · Meilisearch · Neo4j · SearXNG
 ```
+
+Optional web fallback is off by default. To let the agent search the web when
+the approved corpus lacks direct evidence, set:
+
+```env
+ENABLE_WEB_SEARCH_FALLBACK=true
+SEARXNG_BASE_URL=http://localhost:12708
+```
+
+Web results are marked as external evidence in the agent trace and citations.
 
 ### 2. Backend API
 
@@ -200,6 +211,23 @@ cd apps/web
 npm install
 npm run dev
 ```
+
+---
+
+## ✅ Data Quality Gate
+
+The MVP includes a corpus quality and index coverage report:
+
+```bash
+curl -H "Authorization: Bearer <token>" \
+  "http://localhost:12701/api/v1/ingest/quality-report"
+```
+
+The report checks required document/chunk provenance, duplicate `content_hash`
+groups, documents without chunks, low-quality documents, and Qdrant/Meilisearch
+coverage against PostgreSQL chunks. Documents are marked `approved` only when
+their chunks reach both retrieval indexes; otherwise they remain
+`indexing_failed` and are not treated as retrieval-ready.
 
 ---
 
@@ -319,21 +347,20 @@ Vie_history/
 │   ├── api/                          # FastAPI backend
 │   │   ├── alembic/                  # Database schema migrations
 │   │   ├── app/
-│   │   │   ├── api/                  # Route endpoints (auth, query, ingest)
+│   │   │   ├── api/                  # Route endpoints (auth, query, ingest, documents)
 │   │   │   ├── agents/               # Complexity/Domain classifier, LangGraph planner
 │   │   │   ├── core/                 # Config, DB session, security, rate limiting
 │   │   │   ├── models/               # SQLAlchemy models (User, Document, Message)
 │   │   │   ├── schemas/              # Pydantic request/response schemas
-│   │   │   ├── services/
-│   │   │   │   └── retrieval/        # Hybrid search, fusion, reranker, HyDE, RAG-Fusion
+│   │   │   ├── services/             # Ingestion, retrieval, citation, agent tools
 │   │   │   └── worker/               # RQ background task definitions
 │   │   └── tests/
 │   │       ├── unit/                 # Fast unit tests (no external deps)
 │   │       └── integration/          # Tests against Postgres + Redis
 │   └── web/                          # React + Vite frontend
 │       └── src/
-│           ├── components/           # Chat, document, graph UI components
-│           ├── pages/                # ChatPage, AdminPage, GraphPage, TimelinePage…
+│           ├── components/           # Chat, document, layout, shared UI components
+│           ├── pages/                # ChatPage, DocumentsPage, DocumentDetailPage, LoginPage
 │           ├── stores/               # Zustand state (chatStore, authStore)
 │           └── hooks/                # SSE stream hook, auth hook
 ├── data/                             # Entity catalogs, era rules, seed data

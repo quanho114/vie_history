@@ -1,5 +1,5 @@
 from app.core.exceptions import APIKeyMissingError
-from app.core.context import active_provider_var, gemini_key_var, openai_key_var, groq_key_var
+from app.core.context import active_provider_var, gemini_key_var, openai_key_var, groq_key_var, router_key_var
 
 class CredentialValidator:
     """Validates key configuration for active LLM provider."""
@@ -10,7 +10,7 @@ class CredentialValidator:
         Raises APIKeyMissingError if the key is missing or is set to placeholders.
         """
         provider = active_provider_var.get() or "gemini"
-        if provider == "mock":
+        if provider in ("mock", "ollama"):
             return
         key = None
         if provider == "gemini":
@@ -19,6 +19,8 @@ class CredentialValidator:
             key = openai_key_var.get()
         elif provider == "groq":
             key = groq_key_var.get()
+        elif provider == "9router":
+            key = router_key_var.get()
 
         if not key or key in ("••••••••", "********", ""):
             raise APIKeyMissingError(provider=provider)

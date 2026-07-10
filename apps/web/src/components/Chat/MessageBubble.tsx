@@ -1,7 +1,9 @@
 import { useState, memo } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { SpikeMark } from "../UI/SpikeMark";
 import type { ChatMessage } from "../../types";
+import { normalizeMarkdownTables } from "@/lib/utils/markdown";
 
 interface MessageBubbleProps {
   message: ChatMessage;
@@ -95,7 +97,9 @@ export const MessageBubble = memo(function MessageBubble({
           }}
         >
           <div className="markdown-content">
-            <ReactMarkdown>{message.content || ""}</ReactMarkdown>
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {normalizeMarkdownTables(message.content || "")}
+            </ReactMarkdown>
           </div>
           {isStreaming && (
             <span

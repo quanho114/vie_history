@@ -1,13 +1,9 @@
 const dict: Record<string, Record<string, string>> = {
   vi: {
     // sidebar
-    "new_chat": "Cuộc trò chuyện mới",
+    "new_chat": "Hỏi đáp Agentic",
     "chat": "Trò chuyện",
-    "wiki": "Wiki Lịch sử",
-    "timeline": "Mốc thời gian",
-    "knowledge_map": "Bản đồ Tri thức",
-    "knowledge_translate": "Biên dịch Tri thức",
-    "documents": "Kho tài liệu",
+    "documents": "Tư liệu nguồn",
     "settings": "Cài đặt",
     "logout": "Đăng xuất",
     // settings general
@@ -26,8 +22,11 @@ const dict: Record<string, Record<string, string>> = {
     "provider": "Nền tảng (Provider)",
     "active_model": "Mô hình hoạt động",
     "api_key": "API Key",
+    "openai_base_url": "API Base URL (Tùy chỉnh)",
     "ollama_url": "Ollama Host URL",
     "ollama_model": "Tên mô hình Ollama",
+    "router_url": "9Router Host URL",
+    "router_model": "Tên mô hình 9Router",
     // RAG tab
     "rag_mode": "Chọn cơ chế tìm kiếm",
     "rag_hybrid": "Hybrid Search (Kết hợp)",
@@ -52,13 +51,9 @@ const dict: Record<string, Record<string, string>> = {
   },
   en: {
     // sidebar
-    "new_chat": "New Chat",
+    "new_chat": "Agentic Q&A",
     "chat": "Chat",
-    "wiki": "History Wiki",
-    "timeline": "Timeline",
-    "knowledge_map": "Knowledge Graph",
-    "knowledge_translate": "Translate Knowledge",
-    "documents": "Documents",
+    "documents": "Source Documents",
     "settings": "Settings",
     "logout": "Log Out",
     // settings general
@@ -77,8 +72,11 @@ const dict: Record<string, Record<string, string>> = {
     "provider": "Provider",
     "active_model": "Active Model",
     "api_key": "API Key",
+    "openai_base_url": "API Base URL (Custom)",
     "ollama_url": "Ollama Host URL",
     "ollama_model": "Ollama Model Name",
+    "router_url": "9Router Host URL",
+    "router_model": "9Router Model Name",
     // RAG tab
     "rag_mode": "Search Retrieval Mode",
     "rag_hybrid": "Hybrid Search (RRF)",

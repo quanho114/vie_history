@@ -28,6 +28,11 @@ HISTORICAL_ALIASES = {
     "nguyen anh": ["Gia Long", "Nguyễn Ánh"]
 }
 
+PROTECTED_ENTITY_PHRASES = {
+    # This is a campaign title, not a query about the person Hồ Chí Minh.
+    "chien dich ho chi minh": {"ho chi minh", "nguyen ai quoc", "bac ho"},
+}
+
 # Known Can Chi historical years mapped to Solar year candidates
 CAN_CHI_YEARS = {
     "ky dau": ["1789", "1909", "1969"],
@@ -70,10 +75,16 @@ def expand_historical_query(query: str) -> str:
         
     expanded = query
     normalized_query = normalize_vietnamese_text(query)
+    blocked_aliases: set[str] = set()
+    for phrase, aliases in PROTECTED_ENTITY_PHRASES.items():
+        if phrase in normalized_query:
+            blocked_aliases.update(aliases)
     
     # 1. Expand historical entity aliases
     found_groups = []
     for alias_key, group in HISTORICAL_ALIASES.items():
+        if alias_key in blocked_aliases:
+            continue
         if alias_key in normalized_query:
             # Prevent duplicate group expansion
             if group not in found_groups:

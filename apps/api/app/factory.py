@@ -71,22 +71,27 @@ def _init_embedding_model(settings: Settings) -> None:
         os.environ["OMP_NUM_THREADS"] = "2"
         os.environ["MKL_NUM_THREADS"] = "2"
 
-        from app.services.retrieval.embedder import Embedder, _GLOBAL_MODEL
+        from app.services.retrieval.embedder import Embedder
         import app.services.retrieval.embedder as _emb_module
 
-        if _emb_module._GLOBAL_MODEL is None:
+        embedder = Embedder()
+        if embedder.backend == "hashing":
+            logger.info("embedding_hashing_backend_no_warmup")
+            return
+
+        key = (embedder.model_name, embedder.device)
+        if key not in _emb_module._GLOBAL_MODELS:
             # Only load model weights — do NOT call encode() here.
             # encode() triggers PyTorch DataLoader subprocess spawn (2GB RAM, 90% CPU)
             # which blocks the event loop via memory/CPU pressure.
             # Model is already loaded by the time first real request arrives.
-            embedder = Embedder()
             from sentence_transformers import SentenceTransformer
             try:
                 import torch
                 torch.set_num_threads(2)
             except Exception:
                 pass
-            _emb_module._GLOBAL_MODEL = SentenceTransformer(
+            _emb_module._GLOBAL_MODELS[key] = SentenceTransformer(
                 embedder.model_name, device=embedder.device
             )
 
@@ -95,6 +100,19 @@ def _init_embedding_model(settings: Settings) -> None:
         if settings.APP_ENV == "production":
             raise
         logger.warning("embedding_warmup_skipped", error=str(exc))
+
+
+def _init_nli_model(settings: Settings) -> None:
+    """Warm up NLI model (mDeBERTa) at startup to eliminate 6-10s first-query cold-start."""
+    try:
+        from app.services.citation.nli_model import NLIModel
+        # Instantiate singleton — model loads once here, subsequent calls reuse cached weights.
+        NLIModel()
+        logger.info("nli_model_warmed_up")
+    except Exception as exc:
+        if settings.APP_ENV == "production":
+            raise
+        logger.warning("nli_model_warmup_skipped", error=str(exc))
 
 
 async def _shutdown_services(settings: Settings) -> None:
@@ -125,6 +143,29 @@ async def _shutdown_services(settings: Settings) -> None:
 # ─── Middleware Setup ─────────────────────────────────────────────────────────
 
 
+from starlette.types import ASGIApp, Scope, Receive, Send
+from starlette.middleware.gzip import GZipMiddleware
+from typing import Any
+
+class SafeGZipMiddleware:
+    """Wrapper middleware around GZipMiddleware to bypass compression for streaming endpoints.
+
+    Starlette's GZipMiddleware compresses and buffers responses. For Server-Sent Events (SSE)
+    like /query/stream, this buffering prevents real-time token delivery to the client.
+    """
+    def __init__(self, app: ASGIApp, minimum_size: int = 500, **kwargs: Any) -> None:
+        self.app = app
+        self.gzip_middleware = GZipMiddleware(app, minimum_size=minimum_size, **kwargs)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            path = scope.get("path", "")
+            if "/stream" in path:
+                await self.app(scope, receive, send)
+                return
+        await self.gzip_middleware(scope, receive, send)
+
+
 def _configure_middleware(app: FastAPI, settings: Settings) -> None:
     """Register all middleware on the app."""
     # CORS
@@ -141,8 +182,7 @@ def _configure_middleware(app: FastAPI, settings: Settings) -> None:
     app.add_middleware(SecurityHeadersMiddleware)
 
     # Compression using Starlette's built-in Gzip middleware (a pure ASGI middleware)
-    from starlette.middleware.gzip import GZipMiddleware
-    app.add_middleware(GZipMiddleware, minimum_size=500)
+    app.add_middleware(SafeGZipMiddleware, minimum_size=500)
 
 
     # Rate limiting
@@ -160,30 +200,19 @@ def _configure_middleware(app: FastAPI, settings: Settings) -> None:
 def _register_routes(app: FastAPI) -> None:
     """Register all API routers on the app."""
     from app.api.routes import (
-        admin_router, auth_router, documents_router, feedback_router,
+        auth_router, documents_router, feedback_router,
         ingest_router, query_router, sessions_router,
-        wiki_router, brain_router, timeline_router, graph_router,
-        projects_router, drafts_router, safety_router,
+        projects_router, safety_router,
     )
-    from app.mcp.server import mcp
 
     app.include_router(auth_router, prefix="/api/v1/auth", tags=["Authentication"])
     app.include_router(query_router, prefix="/api/v1/query", tags=["Query"])
     app.include_router(sessions_router, prefix="/api/v1/sessions", tags=["Sessions"])
     app.include_router(ingest_router, prefix="/api/v1/ingest", tags=["Ingestion"])
     app.include_router(documents_router, prefix="/api/v1/documents", tags=["Documents"])
-    app.include_router(admin_router, prefix="/api/v1/admin", tags=["Admin"])
     app.include_router(feedback_router, prefix="/api/v1/feedback", tags=["Feedback"])
-    app.include_router(wiki_router, prefix="/api/v1/wiki/pages", tags=["Wiki Brain"])
-    app.include_router(brain_router, prefix="/api/v1/brain", tags=["Brain Builder"])
-    app.include_router(timeline_router, prefix="/api/v1/timeline", tags=["Timeline Brain"])
-    app.include_router(graph_router, prefix="/api/v1/graph", tags=["Graph Brain"])
     app.include_router(projects_router, prefix="/api/v1/projects", tags=["Project Workspaces"])
-    app.include_router(drafts_router, prefix="/api/v1/wiki/drafts", tags=["Wiki Page Drafts"])
     app.include_router(safety_router, prefix="/api/v1/safety", tags=["Safety & Agent Operations"])
-
-    # MCP SSE sub-app mount
-    app.mount("/api/v1/mcp", mcp.sse_app())
 
 
 # ─── Exception Handlers ───────────────────────────────────────────────────────
@@ -237,6 +266,9 @@ def _register_llm_credentials_middleware(app: FastAPI) -> None:
         openai_base_url_var,
         ollama_url_var,
         ollama_model_var,
+        router_key_var,
+        router_model_var,
+        router_url_var,
         rag_mode_var,
         chunk_limit_var,
         llm_temperature_var,
@@ -251,8 +283,12 @@ def _register_llm_credentials_middleware(app: FastAPI) -> None:
         groq_model = request.headers.get("x-groq-model")
         openai_key = request.headers.get("x-openai-key")
         openai_model = request.headers.get("x-openai-model")
+        openai_base_url = request.headers.get("x-openai-base-url")
         ollama_url = request.headers.get("x-ollama-url")
         ollama_model = request.headers.get("x-ollama-model")
+        router_key = request.headers.get("x-router-key")
+        router_model = request.headers.get("x-router-model")
+        router_url = request.headers.get("x-router-url")
         rag_mode = request.headers.get("x-rag-mode")
         chunk_limit_str = request.headers.get("x-chunk-limit")
         llm_temperature_str = request.headers.get("x-llm-temperature")
@@ -272,10 +308,18 @@ def _register_llm_credentials_middleware(app: FastAPI) -> None:
             tokens.append(openai_key_var.set(openai_key))
         if openai_model:
             tokens.append(openai_model_var.set(openai_model))
+        if openai_base_url:
+            tokens.append(openai_base_url_var.set(openai_base_url))
         if ollama_url:
             tokens.append(ollama_url_var.set(ollama_url))
         if ollama_model:
             tokens.append(ollama_model_var.set(ollama_model))
+        if router_key:
+            tokens.append(router_key_var.set(router_key))
+        if router_model:
+            tokens.append(router_model_var.set(router_model))
+        if router_url:
+            tokens.append(router_url_var.set(router_url))
         if rag_mode:
             tokens.append(rag_mode_var.set(rag_mode))
         if chunk_limit_str:
@@ -299,52 +343,6 @@ def _register_llm_credentials_middleware(app: FastAPI) -> None:
                     pass
 
     return llm_credentials_middleware
-
-
-# ─── MCP Auth Middleware ──────────────────────────────────────────────────────
-
-
-def _register_mcp_middleware(app: FastAPI) -> None:
-    """Register MCP authentication middleware."""
-    import os
-    from fastapi import Request
-    from fastapi.responses import JSONResponse
-    from app.core.security import decode_token
-
-    @app.middleware("http")
-    async def mcp_auth_middleware(request: Request, call_next):
-        if request.url.path.startswith("/api/v1/mcp"):
-            token = request.query_params.get("token")
-            auth_header = request.headers.get("Authorization")
-
-            if auth_header and auth_header.lower().startswith("bearer "):
-                token = auth_header[7:]
-
-            expected_token = os.environ.get("HISTORIAI_API_TOKEN")
-            if expected_token is None:
-                raise RuntimeError(
-                    "HISTORIAI_API_TOKEN environment variable must be set. "
-                    "Do not run in production without a valid token."
-                )
-
-            authenticated = False
-            if token:
-                if token == expected_token:
-                    authenticated = True
-                else:
-                    try:
-                        decode_token(token)
-                        authenticated = True
-                    except Exception:
-                        pass
-
-            if not authenticated:
-                return JSONResponse(
-                    status_code=401,
-                    content={"detail": "Unauthorized: Invalid or missing token for MCP endpoint"},
-                )
-
-        return await call_next(request)
 
 
 # ─── Health / Debug Endpoints ─────────────────────────────────────────────────
@@ -428,6 +426,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except Exception as exc:
             if settings.APP_ENV == "production":
                 raise
+
+        # NLI model warmup — preload mDeBERTa once at startup so first query
+        # doesn't pay the 6-10s model load cost.
+        try:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+                nli_future = executor.submit(_init_nli_model, settings)
+                nli_future.result()
+        except Exception as exc:
+            logger.warning("nli_model_warmup_failed", error=str(exc))
+
         # Start background ingestion queue manager
         try:
             from app.services.ingestion.queue import ingestion_queue_manager
@@ -463,7 +471,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     _configure_middleware(app, settings)
     _register_exception_handlers(app)
     _register_llm_credentials_middleware(app)
-    _register_mcp_middleware(app)
     _register_routes(app)
     _register_health_endpoints(app)
 

@@ -245,6 +245,183 @@ class TestCleanMarkdown:
         assert "[1]" not in result
         assert "Multiple spaces here" in result
 
+    def test_preserves_small_historical_years_40_to_43(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = "Khởi nghĩa Hai Bà Trưng diễn ra từ năm 40 đến năm 43."
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "năm 40" in result
+        assert "năm 43" in result
+
+    def test_preserves_year_938(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = "Trận Bạch Đằng năm 938 do Ngô Quyền lãnh đạo."
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "năm 938" in result
+
+    def test_preserves_bce_ce_years(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = "Thời kỳ Bắc thuộc kéo dài từ 179 TCN đến 939 SCN."
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "179 TCN" in result
+        assert "939 SCN" in result
+
+    def test_preserves_markdown_tables(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = (
+            "| Thời gian | Sự kiện |\n"
+            "| --- | --- |\n"
+            "| 1954 | Chiến dịch Điện Biên Phủ |\n"
+        )
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "| Thời gian | Sự kiện |" in result
+        assert "| --- | --- |" in result
+        assert "| 1954 | Chiến dịch Điện Biên Phủ |" in result
+
+    def test_drops_sparse_infobox_table_residue(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = (
+            "| Cách mạng tháng Tám | | |\n"
+            "| --- | --- | --- |\n"
+            "| | | |\n"
+            "| | | |\n\n"
+            "Cách mạng tháng Tám là một sự kiện lịch sử quan trọng tại Việt Nam.\n"
+        )
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "| Cách mạng tháng Tám | | |" not in result
+        assert "| --- | --- | --- |" not in result
+        assert "Cách mạng tháng Tám là một sự kiện lịch sử quan trọng" in result
+
+    def test_removes_quoted_wikipedia_link_tail_artifact(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = 'Các nhóm Người Thái "Người Thái (Việt Nam)") tham gia vào bối cảnh lịch sử.'
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert '"Người Thái (Việt Nam)")' not in result
+        assert "Các nhóm Người Thái tham gia" in result
+
+    def test_preserves_real_short_historical_markdown_table(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = (
+            "| Năm | Sự kiện |\n"
+            "| --- | --- |\n"
+            "| 40 | Khởi nghĩa Hai Bà Trưng |\n"
+            "| 938 | Ngô Quyền thắng quân Nam Hán |\n"
+        )
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "| Năm | Sự kiện |" in result
+        assert "| 40 | Khởi nghĩa Hai Bà Trưng |" in result
+        assert "| 938 | Ngô Quyền thắng quân Nam Hán |" in result
+
+    def test_flattens_wikipedia_quote_table_artifact(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = (
+            "Hồ Chí Minh đã phân tích tình hình:\n\n"
+            "| --- | --- | --- |\n"
+            "| “ | Bây giờ Pháp mất nước rồi, không đủ sức trị ta. | ” |\n"
+            "| — Hồ Chí Minh | | |\n"
+        )
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "| --- | --- | --- |" not in result
+        assert "| “ |" not in result
+        assert "Bây giờ Pháp mất nước rồi" in result
+        assert "Hồ Chí Minh" in result
+
+    def test_removes_local_wikipedia_link_tail(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = "phát âm bataj də djɛ̃ bjɛ̃ fy(./Trợ_giúp:IPA/tiếng_Pháp), còn gọi là trận đánh lớn."
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "./Trợ_giúp:IPA" not in result
+        assert "phát âm bataj də djɛ̃ bjɛ̃ fy, còn gọi là trận đánh lớn" in result
+
+    def test_removes_wikipedia_maintenance_warning_lines(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = (
+            "Các trích dẫn trong bài này quá nhiều hoặc quá dài so với nội dung.\n"
+            "Vui lòng cải thiện bài viết này bằng cách tóm lược nguồn.\n"
+            "Nội dung lịch sử chính cần giữ lại.\n"
+        )
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "quá nhiều hoặc quá dài" not in result
+        assert "Vui lòng cải thiện" not in result
+        assert "Nội dung lịch sử chính cần giữ lại" in result
+
+    def test_removes_wikipedia_redirect_hatnote(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = (
+            '"Lê Lợi" đổi hướng tới đây. Đối với các định nghĩa khác, xem Lê Lợi (định hướng).\n'
+            "Lê Lợi là lãnh tụ cuộc khởi nghĩa Lam Sơn.\n"
+        )
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "đổi hướng tới đây" not in result
+        assert "Đối với các định nghĩa khác" not in result
+        assert "Lê Lợi là lãnh tụ" in result
+
+    def test_removes_navbox_edit_marker_line(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = (
+            '- x "Bản mẫu:Lịch sử Việt Nam" - t?action=edit - s?action=history\n'
+            "Đây là đoạn văn lịch sử có giá trị.\n"
+        )
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "Bản mẫu:Lịch sử Việt Nam" not in result
+        assert "action=edit" not in result
+        assert "Đây là đoạn văn lịch sử có giá trị" in result
+
+    def test_preserves_content_after_historical_campaign_sections(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = (
+            "Mở đầu chiến dịch.\n\n"
+            "## Các cuộc chiến\n\n"
+            "Phần này mô tả các trận đánh trong chiến dịch Hồ Chí Minh.\n\n"
+            "## Kết quả\n\n"
+            "Chiến dịch kết thúc vào ngày 30 tháng 4 năm 1975.\n"
+        )
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "## Các cuộc chiến" in result
+        assert "các trận đánh trong chiến dịch Hồ Chí Minh" in result
+        assert "Chiến dịch kết thúc vào ngày 30 tháng 4 năm 1975" in result
+
+    def test_preserves_source_origin_heading_not_reference_section(self) -> None:
+        cleaner = ContentCleaner(min_content_length=0)
+        markdown = (
+            "## Hoàn cảnh ra đời\n\n"
+            "### Nguồn gốc tên gọi Chiến dịch Hồ Chí Minh\n\n"
+            "Tên chiến dịch do Bộ Chính trị quyết định trong tháng 4 năm 1975.\n\n"
+            "## Diễn biến\n\n"
+            "Các cánh quân tiến vào Sài Gòn trong những ngày cuối tháng 4.\n"
+        )
+
+        result = cleaner.clean_markdown(markdown)
+
+        assert "### Nguồn gốc tên gọi Chiến dịch Hồ Chí Minh" in result
+        assert "Tên chiến dịch do Bộ Chính trị quyết định" in result
+        assert "Các cánh quân tiến vào Sài Gòn" in result
+
 
 class TestRemoveCJKCharacters:
     """CJK character removal tests."""

@@ -24,7 +24,7 @@ class QueryRequest(BaseModel):
 
     query: str = Field(
         ...,
-        min_length=2,
+        min_length=1,
         max_length=1000,
         description="User query text",
         examples=["Chiến tranh Việt Nam", "Đại hội Đảng Lao Động"],

@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Any
 
 from app.core.logging import get_logger
+from app.core.config import settings
 from app.services.llm.client import get_llm_client, MockLLMClient
 
 logger = get_logger("wikipedia_parser")
@@ -44,6 +45,10 @@ class WikipediaParser:
         Ensures the original text is preserved while adding the YAML frontmatter 
         and organizing sections under standardized headings.
         """
+        if not settings.ENABLE_WIKI_LLM_NORMALIZATION:
+            logger.info("skip_wikipedia_llm_normalization_disabled", title=title[:50])
+            return raw_markdown
+
         try:
             llm = get_llm_client()
             if isinstance(llm, MockLLMClient) or len(raw_markdown) <= 100:

@@ -1,4 +1,6 @@
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { normalizeMarkdownTables } from "@/lib/utils/markdown";
 
 interface MarkdownRendererProps {
   content: string;
@@ -9,6 +11,7 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
   return (
     <div className={`prose prose-stone dark:prose-invert max-w-none text-[14.5px] leading-relaxed text-stone-700 dark:text-stone-300 font-sans ${className}`}>
       <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ children }) => <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100 mt-6 mb-3 border-b border-stone-200/60 pb-1.5">{children}</h1>,
           h2: ({ children }) => <h2 className="font-display text-xl font-bold text-stone-900 dark:text-stone-100 mt-5 mb-2.5">{children}</h2>,
@@ -32,9 +35,19 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
               {children}
             </a>
           ),
+          table: ({ children }) => (
+            <div className="my-4 max-w-full overflow-x-auto rounded-lg border border-stone-200 dark:border-stone-800">
+              <table className="min-w-full border-collapse text-left text-[13px]">
+                {children}
+              </table>
+            </div>
+          ),
+          thead: ({ children }) => <thead className="bg-stone-50 dark:bg-stone-900">{children}</thead>,
+          th: ({ children }) => <th className="border-b border-stone-200 px-3 py-2 font-semibold text-stone-900 dark:border-stone-800 dark:text-stone-100">{children}</th>,
+          td: ({ children }) => <td className="border-b border-stone-100 px-3 py-2 align-top dark:border-stone-800">{children}</td>,
         }}
       >
-        {content}
+        {normalizeMarkdownTables(content)}
       </ReactMarkdown>
     </div>
   );

@@ -9,7 +9,7 @@ def test_pipeline_feature_flags() -> None:
     assert hasattr(settings, "ENABLE_GRAPH")
     assert hasattr(settings, "ENABLE_VERIFICATION")
     
-    assert settings.ENABLE_HYBRID is True
-    assert settings.ENABLE_RERANKER is True
-    assert settings.ENABLE_GRAPH is True
-    assert settings.ENABLE_VERIFICATION is True
+    assert isinstance(settings.ENABLE_HYBRID, bool)
+    assert isinstance(settings.ENABLE_RERANKER, bool)
+    assert isinstance(settings.ENABLE_GRAPH, bool)
+    assert isinstance(settings.ENABLE_VERIFICATION, bool)

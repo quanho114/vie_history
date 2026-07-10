@@ -16,12 +16,24 @@ class MetadataExtractor:
     """
 
     KNOWN_DYNASTIES = {
-        "Hồ": ["nhà Hồ", "Hồ Quý Ly", "Hồ Hán Thương"],
-        "Nguyễn": ["nhà Nguyễn", "Gia Long", "Minh Mạng", "Thiệu Trị", "Tự Đức", "Bảo Đại", "triều Nguyễn"],
-        "Lê": ["nhà Lê", "Lê Lợi", "Lê Thái Tổ", "Lê Thánh Tông", "Hậu Lê", "Lê triều"],
-        "Trần": ["nhà Trần", "Trần Hưng Đạo", "Trần Thái Tông", "Trần Nhân Tông"],
+        "Văn Lang": ["Văn Lang"],
+        "Hồng Bàng": ["Hồng Bàng", "Lạc Long Quân", "Hùng Vương"],
+        "Âu Lạc": ["Âu Lạc", "An Dương Vương", "Cổ Loa"],
+        "Bắc thuộc": ["Bắc thuộc", "thuộc Hán", "thuộc Đường", "Nhà Triệu"],
+        "Hai Bà Trưng": ["Hai Bà Trưng", "Trưng Trắc", "Trưng Nhị"],
+        "Bà Triệu": ["Bà Triệu", "Triệu Thị Trinh"],
+        "Ngô": ["nhà Ngô", "Ngô Quyền", "Dương Tam Kha"],
+        "Đinh": ["nhà Đinh", "Đinh Bộ Lĩnh", "Đinh Tiên Hoàng"],
+        "Tiền Lê": ["Tiền Lê", "Lê Hoàn", "Lê Đại Hành"],
         "Lý": ["nhà Lý", "Lý Thái Tổ", "Lý Thường Kiệt", "Lý Công Uẩn"],
-        "Tây Sơn": ["Tây Sơn", "Nguyễn Huệ", "Quang Trung"]
+        "Trần": ["nhà Trần", "Trần Hưng Đạo", "Trần Thái Tông", "Trần Nhân Tông"],
+        "Hồ": ["nhà Hồ", "Hồ Quý Ly", "Hồ Hán Thương"],
+        "Lê sơ": ["Lê sơ", "Lê Lợi", "Lê Thái Tổ", "Lê Thánh Tông"],
+        "Mạc": ["nhà Mạc", "Mạc Đăng Dung"],
+        "Trịnh - Nguyễn": ["Trịnh - Nguyễn", "chúa Trịnh", "chúa Nguyễn", "Đàng Trong", "Đàng Ngoài"],
+        "Tây Sơn": ["Tây Sơn", "Nguyễn Huệ", "Quang Trung"],
+        "Nguyễn": ["nhà Nguyễn", "Gia Long", "Minh Mạng", "Thiệu Trị", "Tự Đức", "Bảo Đại", "triều Nguyễn"],
+        "Pháp thuộc": ["Pháp thuộc", "thực dân Pháp", "Liên bang Đông Dương"],
     }
     
     KNOWN_REGIONS = {
@@ -96,18 +108,15 @@ class MetadataExtractor:
                 pass
 
         # Determine period, year, event_type, confidence, and historical_metadata
-        period = None
+        period = self._classify_period(markdown, years)
         year = None
+        year_start = None
+        year_end = None
         if years:
             sorted_years = sorted(list(years))
             year = sorted_years[0]
-            # Heuristic for period
-            if any(1945 <= y < 1954 for y in sorted_years):
-                period = "1945-1954"
-            elif any(1954 <= y <= 1975 for y in sorted_years):
-                period = "1954-1975"
-            else:
-                period = "khac"
+            year_start = sorted_years[0]
+            year_end = sorted_years[-1]
 
         # Determine event_type from keywords
         event_type = "cultural"
@@ -147,7 +156,9 @@ class MetadataExtractor:
             "primary_events": events,
             "extracted_at": datetime.now().isoformat(),
             "dynasty": dynasty,
-            "geographical_region": region
+            "geographical_region": region,
+            "year_start": year_start,
+            "year_end": year_end,
         }
 
         return {
@@ -171,17 +182,106 @@ class MetadataExtractor:
         }
 
     def _extract_years(self, text: str) -> set[int]:
-        """Extract years mentioned in text (1945-1975 focus)."""
-        years = set()
-        year_pattern = r"\b(19[4-9][0-9])\b"
-        matches = re.findall(year_pattern, text)
+        """Extract historical years, including small years and TCN/SCN markers."""
+        years: set[int] = set()
+        if not text:
+            return years
 
-        for match in matches:
-            year = int(match)
-            if 1945 <= year <= 1975:
-                years.add(year)
+        normalized = (
+            text.replace("–", "-")
+            .replace("—", "-")
+            .replace("−", "-")
+            .replace("‐", "-")
+        )
+        era_re = r"(?:\s*(TCN|trước\s+Công\s+nguyên|SCN|CN|sau\s+Công\s+nguyên))?"
+
+        def convert(value: str, era: str | None) -> int:
+            year = int(value)
+            era_norm = (era or "").lower()
+            if "tcn" in era_norm or "trước" in era_norm:
+                return -year
+            return year
+
+        # Ranges: 179 TCN-939 SCN, 2879-179 TCN, 40-43, 1975-nay.
+        range_pattern = re.compile(
+            rf"\b(\d{{1,4}}){era_re}\s*-\s*(nay|\d{{1,4}}){era_re}",
+            flags=re.IGNORECASE,
+        )
+        for match in range_pattern.finditer(normalized):
+            left, left_era, right, right_era = match.group(1), match.group(2), match.group(3), match.group(4)
+            if right.lower() == "nay":
+                right_year = datetime.now().year
+                right_era = None
+            else:
+                right_year = int(right)
+
+            # If the era is only specified at the end of a BCE range, apply it
+            # to both sides: "2879-179 TCN" -> -2879, -179.
+            if left_era is None and right_era and ("TCN" in right_era.upper() or "TRƯỚC" in right_era.upper()):
+                left_era = right_era
+            years.add(convert(left, left_era))
+            years.add(convert(str(right_year), right_era))
+
+        # Explicit single years with optional era markers.
+        single_pattern = re.compile(
+            rf"(?:\bnăm\s+)?\b(\d{{1,4}}){era_re}",
+            flags=re.IGNORECASE,
+        )
+        for match in single_pattern.finditer(normalized):
+            value = int(match.group(1))
+            # Avoid collecting obvious day/month numbers unless they have
+            # historical context or an era marker.
+            window = normalized[max(0, match.start() - 24): match.end() + 24].lower()
+            era = match.group(2)
+            historical_context = bool(
+                era
+                or "năm" in window
+                or "thế kỷ" in window
+                or "tcn" in window
+                or "scn" in window
+                or "cn" in window
+                or value >= 1000
+            )
+            if historical_context:
+                years.add(convert(match.group(1), era))
 
         return years
+
+    def _classify_period(self, text: str, years: set[int]) -> str | None:
+        """Classify broad Vietnamese historical period using stable rules."""
+        lower = text.lower()
+
+        keyword_periods = [
+            ("Thời tiền sử", ["tiền sử", "sơ kỳ đồ đá", "đá mới"]),
+            ("Thời Bắc thuộc", ["bắc thuộc", "thuộc hán", "thuộc đường", "179 tcn", "939 scn"]),
+            ("Pháp thuộc", ["pháp thuộc", "thực dân pháp", "liên bang đông dương"]),
+            ("Thời cổ đại", ["hồng bàng", "văn lang", "âu lạc", "an dương vương"]),
+            ("Thời quân chủ", [
+                "nhà ngô", "nhà đinh", "tiền lê", "nhà lý", "nhà trần",
+                "nhà hồ", "lê sơ", "nhà mạc", "trịnh", "nguyễn", "tây sơn",
+            ]),
+        ]
+        for period, keywords in keyword_periods:
+            if any(keyword in lower for keyword in keywords):
+                return period
+
+        if years:
+            if any(1945 <= y <= 1954 for y in years):
+                return "1945-1954"
+            if any(1955 <= y <= 1975 for y in years):
+                return "1954-1975"
+            if any(y > 1975 for y in years):
+                return "1975-nay"
+            if any(y < 0 for y in years):
+                return "Thời cổ đại"
+            if any(1 <= y < 939 for y in years):
+                return "Thời Bắc thuộc"
+            if any(939 <= y < 1858 for y in years):
+                return "Thời quân chủ"
+            if any(1858 <= y < 1945 for y in years):
+                return "Pháp thuộc"
+
+        return None
 
     def _extract_entities(self, text: str) -> dict[str, list[str]]:
         """Extract named entities (simplified)."""

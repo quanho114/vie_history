@@ -63,6 +63,30 @@ def _get_temperature(override_val: float | None = None) -> float:
     return 0.1
 
 
+def _strip_thinking_tags(text: str) -> str:
+    """Strip <think>...</think> reasoning blocks from thinking model outputs (Qwen3, DeepSeek-R1, etc.)."""
+    import re
+    # Remove complete <think>...</think> blocks
+    text = re.sub(r"<think>[\s\S]*?</think>", "", text)
+    # If a thinking block was opened but not closed yet (streaming), remove it
+    think_start = text.rfind("<think>")
+    if think_start != -1:
+        text = text[:think_start]
+    return text.strip()
+
+
+def _is_qwen_thinking_model(model: str) -> bool:
+    normalized = model.lower()
+    return "qwen" in normalized and not normalized.endswith("-thinking")
+
+
+def _disable_qwen_thinking(prompt: str, model: str) -> str:
+    """Ask Qwen chat/reasoning models to emit answer text instead of only reasoning deltas."""
+    if not _is_qwen_thinking_model(model) or "/no_think" in prompt:
+        return prompt
+    return f"{prompt}\n/no_think"
+
+
 GROQ_LEGACY_MODEL_MAP = {
     "llama3-70b-8192": "llama-3.3-70b-versatile",
     "llama3-8b-8192": "llama-3.1-8b-instant",
@@ -189,133 +213,231 @@ class OpenAICompatibleClient(BaseLLMClient):
         self.base_url = base_url.rstrip("/")
         self.model = model
 
+    async def _resolve_model(self) -> str:
+        """Resolve the model name. If set to auto/empty/none, fetch the first available model from the endpoint."""
+        if self.model and self.model.strip().lower() not in ("", "auto", "none"):
+            return self.model
+
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                response = await client.get(
+                    f"{self.base_url}/models",
+                    headers={"Authorization": f"Bearer {self.api_key}"}
+                )
+                if response.status_code == 200:
+                    data = response.json()
+                    # Standard OpenAI response is {"data": [{"id": "model-1"}, ...]}
+                    if isinstance(data, dict) and "data" in data and len(data["data"]) > 0:
+                        first_model = data["data"][0].get("id")
+                        if first_model:
+                            logger.info("llm_auto_detected_model", detected_model=first_model, base_url=self.base_url)
+                            return first_model
+        except Exception as e:
+            logger.warning("llm_auto_detect_model_failed", error=str(e), base_url=self.base_url)
+        
+        # Fallback if detection fails
+        return "gpt-4o"
+
     async def astream(self, prompt: str, **kwargs) -> AsyncIterator[LLMToken]:
+        resolved_model = await self._resolve_model()
         system = kwargs.get("system", "")
         messages = []
         if system:
             messages.append({"role": "system", "content": system})
-        messages.append({"role": "user", "content": prompt})
+        messages.append({"role": "user", "content": _disable_qwen_thinking(prompt, resolved_model)})
 
         last_error: Exception | None = None
+        timeout_cfg = httpx.Timeout(25.0, connect=5.0, read=25.0)
         for attempt in range(_MAX_RETRIES + 1):
-            async with httpx.AsyncClient(timeout=60.0) as client:
-                async with client.stream(
-                    "POST",
-                    f"{self.base_url}/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {self.api_key}",
-                        "content-type": "application/json",
-                    },
-                    json={
-                        "model": self.model,
-                        "temperature": _get_temperature(kwargs.get("temperature")),
-                        "max_tokens": kwargs.get("max_tokens", 1200),
-                        "messages": messages,
-                        "stream": True,
-                    },
-                ) as response:
-                    if response.status_code == 429 and attempt < _MAX_RETRIES:
-                        body = await response.aread()
-                        detail = body.decode("utf-8", errors="replace")[:1000]
-                        wait = _parse_retry_after(detail) or (_BASE_DELAY * (2 ** attempt))
-                        logger.warning("llm_stream_rate_limited_retrying", attempt=attempt + 1, wait_s=round(wait, 2))
-                        await asyncio.sleep(wait)
-                        last_error = RuntimeError(f"LLM provider returned HTTP 429: {detail}")
-                        continue
-                    try:
-                        response.raise_for_status()
-                    except httpx.HTTPStatusError as exc:
-                        body = await response.aread()
-                        detail = body.decode("utf-8", errors="replace")[:1000]
-                        raise RuntimeError(
-                            f"LLM provider returned HTTP {response.status_code}: {detail}"
-                        ) from exc
-                    
-                    accumulated = ""
-
-                    async for line in response.aiter_lines():
-                        line = line.strip()
-                        if not line.startswith("data:"):
-                            continue
-                        data_str = line[5:].strip()
-                        if data_str in ("", "[DONE]"):
-                            yield LLMToken(text="", is_final=True)
-                            return
-                        try:
-                            chunk = json.loads(data_str)
-                        except json.JSONDecodeError:
-                            continue
-
-                        delta = chunk.get("choices", [{}])[0].get("delta", {})
-                        content = delta.get("content", "")
-                        if content:
-                            accumulated += content
-                            yield LLMToken(text=content, is_final=False)
-
-                        if chunk.get("choices", [{}])[0].get("finish_reason"):
-                            usage = chunk.get("usage", {})
-                            yield LLMToken(
-                                text="",
-                                is_final=True,
-                                usage={
-                                    "prompt_tokens": usage.get("prompt_tokens", 0),
-                                    "completion_tokens": usage.get("completion_tokens", 0),
-                                    "total_tokens": usage.get("total_tokens", 0),
-                                },
-                            )
-
-    async def generate(self, prompt: str, **kwargs) -> str:
-        """Generate response with circuit breaker protection."""
-        system = kwargs.get("system", "")
-        logger.info("llm_generate_request", model=self.model, prompt_len=len(prompt), system_len=len(system))
-        messages = []
-        if system:
-            messages.append({"role": "system", "content": system})
-        messages.append({"role": "user", "content": prompt})
-
-        async def _do_request() -> str:
-            last_error: Exception | None = None
-            for attempt in range(_MAX_RETRIES + 1):
-                async with httpx.AsyncClient(timeout=60.0) as client:
-                    response = await client.post(
+            try:
+                async with httpx.AsyncClient(timeout=timeout_cfg) as client:
+                    async with client.stream(
+                        "POST",
                         f"{self.base_url}/chat/completions",
                         headers={
                             "Authorization": f"Bearer {self.api_key}",
                             "content-type": "application/json",
                         },
                         json={
-                            "model": self.model,
+                            "model": resolved_model,
                             "temperature": _get_temperature(kwargs.get("temperature")),
                             "max_tokens": kwargs.get("max_tokens", 1200),
                             "messages": messages,
+                            "stream": True,
                         },
-                    )
-                    if response.status_code == 429 and attempt < _MAX_RETRIES:
-                        detail = response.text[:1000]
-                        wait = _parse_retry_after(detail) or (_BASE_DELAY * (2 ** attempt))
-                        logger.warning("llm_rate_limited_retrying", attempt=attempt + 1, wait_s=round(wait, 2))
+                    ) as response:
+                        if response.status_code == 429 and attempt < _MAX_RETRIES:
+                            body = await response.aread()
+                            detail = body.decode("utf-8", errors="replace")[:1000]
+                            wait = _parse_retry_after(detail) or (_BASE_DELAY * (2 ** attempt))
+                            logger.warning("llm_stream_rate_limited_retrying", attempt=attempt + 1, wait_s=round(wait, 2))
+                            await asyncio.sleep(wait)
+                            last_error = RuntimeError(f"LLM provider returned HTTP 429: {detail}")
+                            continue
+
+                        try:
+                            response.raise_for_status()
+                        except httpx.HTTPStatusError as exc:
+                            body = await response.aread()
+                            detail = body.decode("utf-8", errors="replace")[:1000]
+                            raise RuntimeError(
+                                f"LLM provider returned HTTP {response.status_code}: {detail}"
+                            ) from exc
+
+                        accumulated = ""
+
+                        async for line in response.aiter_lines():
+                            line = line.strip()
+                            if not line.startswith("data:"):
+                                continue
+                            data_str = line[5:].strip()
+                            if data_str in ("", "[DONE]"):
+                                yield LLMToken(text="", is_final=True)
+                                return
+                            try:
+                                chunk = json.loads(data_str)
+                            except json.JSONDecodeError:
+                                continue
+
+                            choice = chunk.get("choices", [{}])[0] if chunk.get("choices") else {}
+                            delta = choice.get("delta", {})
+                            content = delta.get("content") or ""
+                            if content:
+                                accumulated += content
+                                yield LLMToken(text=content, is_final=False)
+
+                            finish_reason = choice.get("finish_reason")
+                            if finish_reason and finish_reason != "null":
+                                if accumulated:
+                                    usage = chunk.get("usage", {})
+                                    yield LLMToken(
+                                        text="",
+                                        is_final=True,
+                                        usage={
+                                            "prompt_tokens": usage.get("prompt_tokens", 0),
+                                            "completion_tokens": usage.get("completion_tokens", 0),
+                                            "total_tokens": usage.get("total_tokens", 0),
+                                        },
+                                    )
+                                    return
+                        return
+            except (httpx.RequestError, httpx.HTTPStatusError) as exc:
+                last_error = exc
+                if attempt < _MAX_RETRIES:
+                    wait = _BASE_DELAY * (2 ** attempt)
+                    logger.warning("llm_stream_failed_retrying", attempt=attempt + 1, error=str(exc), wait_s=round(wait, 2))
+                    await asyncio.sleep(wait)
+                else:
+                    raise RuntimeError(f"LLM stream failed after retries: {str(exc)}") from exc
+
+
+    async def generate(self, prompt: str, **kwargs) -> str:
+        """Generate response with circuit breaker protection."""
+        resolved_model = await self._resolve_model()
+        system = kwargs.get("system", "")
+        logger.info("llm_generate_request", model=resolved_model, prompt_len=len(prompt), system_len=len(system))
+        messages = []
+        if system:
+            messages.append({"role": "system", "content": system})
+        messages.append({"role": "user", "content": _disable_qwen_thinking(prompt, resolved_model)})
+
+        async def _do_request() -> str:
+            last_error: Exception | None = None
+            timeout_cfg = httpx.Timeout(20.0, connect=5.0, read=20.0)
+            for attempt in range(_MAX_RETRIES + 1):
+                try:
+                    async with httpx.AsyncClient(timeout=timeout_cfg) as client:
+                        response = await client.post(
+                            f"{self.base_url}/chat/completions",
+                            headers={
+                                "Authorization": f"Bearer {self.api_key}",
+                                "content-type": "application/json",
+                            },
+                            json={
+                                "model": resolved_model,
+                                "temperature": _get_temperature(kwargs.get("temperature")),
+                                "max_tokens": kwargs.get("max_tokens", 1200),
+                                "messages": messages,
+                            },
+                        )
+                        if response.status_code == 429 and attempt < _MAX_RETRIES:
+                            detail = response.text[:1000]
+                            wait = _parse_retry_after(detail) or (_BASE_DELAY * (2 ** attempt))
+                            logger.warning("llm_rate_limited_retrying", attempt=attempt + 1, wait_s=round(wait, 2))
+                            await asyncio.sleep(wait)
+                            last_error = RuntimeError(f"LLM provider returned HTTP 429: {detail}")
+                            continue
+
+                        try:
+                            response.raise_for_status()
+                        except httpx.HTTPStatusError as exc:
+                            raise RuntimeError(
+                                f"LLM provider returned HTTP {response.status_code}: {response.text[:1000]}"
+                            ) from exc
+                        
+                        # Handle case where proxy/server returns an SSE stream instead of plain JSON
+                        content_type = response.headers.get("content-type", "")
+                        if "text/event-stream" in content_type:
+                            accumulated = ""
+                            for line in response.text.splitlines():
+                                line = line.strip()
+                                if not line.startswith("data:"):
+                                    continue
+                                data_str = line[5:].strip()
+                                if data_str in ("", "[DONE]"):
+                                    continue
+                                try:
+                                    chunk = json.loads(data_str)
+                                    choice = chunk.get("choices", [{}])[0] if chunk.get("choices") else {}
+                                    content = choice.get("delta", {}).get("content") or ""
+                                    accumulated += content
+                                except Exception:
+                                    continue
+                            return _strip_thinking_tags(accumulated)
+
+                        try:
+                            raw = response.json()["choices"][0]["message"]["content"] or ""
+                            return _strip_thinking_tags(raw)
+                        except (json.JSONDecodeError, KeyError, TypeError):
+                            # Fallback if content-type was not set but body contains SSE lines
+                            if "data:" in response.text:
+                                accumulated = ""
+                                for line in response.text.splitlines():
+                                    line = line.strip()
+                                    if not line.startswith("data:"):
+                                        continue
+                                    data_str = line[5:].strip()
+                                    if data_str in ("", "[DONE]"):
+                                        continue
+                                    try:
+                                        chunk = json.loads(data_str)
+                                        choice = chunk.get("choices", [{}])[0] if chunk.get("choices") else {}
+                                        content = choice.get("delta", {}).get("content") or ""
+                                        accumulated += content
+                                    except Exception:
+                                        continue
+                                return _strip_thinking_tags(accumulated)
+                            raise
+                except (httpx.RequestError, httpx.HTTPStatusError) as exc:
+                    last_error = exc
+                    if attempt < _MAX_RETRIES:
+                        wait = _BASE_DELAY * (2 ** attempt)
+                        logger.warning("llm_request_failed_retrying", attempt=attempt + 1, error=str(exc), wait_s=round(wait, 2))
                         await asyncio.sleep(wait)
-                        last_error = RuntimeError(f"LLM provider returned HTTP 429: {detail}")
-                        continue
-                    try:
-                        response.raise_for_status()
-                    except httpx.HTTPStatusError as exc:
-                        raise RuntimeError(
-                            f"LLM provider returned HTTP {response.status_code}: {response.text[:1000]}"
-                        ) from exc
-                    return response.json()["choices"][0]["message"]["content"]
+                    else:
+                        raise RuntimeError(f"LLM request failed after retries: {str(exc)}") from exc
 
             raise last_error or RuntimeError("LLM request failed after retries")
-        
+
         # Wrap with circuit breaker if available
         cb = _get_circuit_breaker()
         if cb:
             async def _fallback() -> str:
-                logger.warning("llm_circuit_breaker_fallback", model=self.model)
+                logger.warning("llm_circuit_breaker_fallback", model=resolved_model)
                 return "[Phản hồi từ bộ nhớ tạm: Dịch vụ LLM tạm thời không khả dụng. Vui lòng thử lại sau.]"
-            
+
             return await cb.execute(_do_request, _fallback)
-        
+
         return await _do_request()
 
 
@@ -448,6 +570,9 @@ def get_llm_client() -> BaseLLMClient:
         openai_base_url_var,
         ollama_url_var,
         ollama_model_var,
+        router_key_var,
+        router_model_var,
+        router_url_var,
     )
     from app.core.exceptions import APIKeyMissingError
 
@@ -482,7 +607,7 @@ def get_llm_client() -> BaseLLMClient:
                 
         elif active_provider in ("openai", "openrouter"):
             key = openai_key_var.get()
-            model = openai_model_var.get() or "gpt-4o"
+            model = openai_model_var.get() or "auto"
             base_url = openai_base_url_var.get() or (
                 "https://api.openai.com/v1" if active_provider == "openai" else "https://openrouter.ai/api/v1"
             )
@@ -498,6 +623,18 @@ def get_llm_client() -> BaseLLMClient:
             base_url = ollama_url_var.get() or "http://localhost:11434"
             model = ollama_model_var.get() or "llama3"
             return OllamaClient(
+                base_url=base_url,
+                model=model,
+            )
+
+        elif active_provider == "9router":
+            key = router_key_var.get()
+            model = router_model_var.get() or "auto"
+            base_url = router_url_var.get() or "http://localhost:20128/v1"
+            if not key or key in ("••••••••", "********"):
+                raise APIKeyMissingError("9router")
+            return OpenAICompatibleClient(
+                api_key=key,
                 base_url=base_url,
                 model=model,
             )
@@ -558,5 +695,4 @@ def get_llm_client() -> BaseLLMClient:
 
     # 3. Last fallback: use Mock LLM Client
     return MockLLMClient()
-
 

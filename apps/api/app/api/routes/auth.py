@@ -2,6 +2,8 @@
 
 import os
 from uuid import uuid4
+import httpx
+from pydantic import BaseModel
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
@@ -37,7 +39,7 @@ def mask_settings_keys(settings_dict: dict | None) -> dict:
     if not settings_dict:
         return {}
     masked = dict(settings_dict)
-    for key in ["gemini_key", "groq_key", "openai_key"]:
+    for key in ["gemini_key", "groq_key", "openai_key", "router_key"]:
         if key in masked and masked[key]:
             masked[key] = "••••••••"
     return masked
@@ -48,7 +50,7 @@ def merge_settings(old_settings: dict | None, new_settings: dict | None) -> dict
     old = dict(old_settings or {})
     new = dict(new_settings or {})
     for k, v in new.items():
-        if k in ["gemini_key", "groq_key", "openai_key"] and v in ("••••••••", "********"):
+        if k in ["gemini_key", "groq_key", "openai_key", "router_key"] and v in ("••••••••", "********"):
             continue
         old[k] = v
     return old
@@ -396,4 +398,94 @@ async def create_reset_request(
     db.add(reset_req)
     await db.commit()
     return {"status": "success", "message": "Yêu cầu khôi phục mật khẩu đã được gửi đến Ban Quản trị"}
+
+
+class DetectModelsRequest(BaseModel):
+    provider: str
+    api_key: str
+    base_url: str | None = None
+
+
+@router.post("/detect-models")
+async def detect_models(
+    data: DetectModelsRequest,
+    current_user: User = Depends(get_current_user),
+):
+    """Retrieve available models from the provider endpoint."""
+    api_key = data.api_key
+    if not api_key or api_key in ("••••••••", "********"):
+        # Resolve from user's current settings
+        settings_dict = current_user.settings or {}
+        if data.provider == "9router":
+            api_key = settings_dict.get("router_key")
+        elif data.provider == "openai":
+            api_key = settings_dict.get("openai_key")
+        elif data.provider == "groq":
+            api_key = settings_dict.get("groq_key")
+        elif data.provider == "gemini":
+            api_key = settings_dict.get("gemini_key")
+        
+        if not api_key:
+            raise HTTPException(status_code=400, detail="API key is missing")
+
+    base_url = data.base_url
+    if data.provider == "9router":
+        base_url = base_url or "http://localhost:20128/v1"
+    elif data.provider == "openai":
+        base_url = base_url or "https://api.openai.com/v1"
+    elif data.provider == "groq":
+        base_url = base_url or "https://api.groq.com/openai/v1"
+    elif data.provider == "ollama":
+        base_url = base_url or "http://localhost:11434"
+    elif data.provider == "gemini":
+        # Gemini query
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                response = await client.get(
+                    f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+                )
+                if response.status_code == 200:
+                    res_data = response.json()
+                    if isinstance(res_data, dict) and "models" in res_data:
+                        models = []
+                        for m in res_data["models"]:
+                            name = m.get("name", "")
+                            if name.startswith("models/"):
+                                name = name.replace("models/", "")
+                            if name:
+                                models.append(name)
+                        return {"models": models}
+        except Exception as e:
+            pass
+        return {"models": ["gemini-1.5-pro", "gemini-1.5-flash", "gemini-2.0-flash-exp", "gemini-2.5-pro", "gemini-2.5-flash"]}
+
+    if not base_url:
+        raise HTTPException(status_code=400, detail=f"Unsupported provider: {data.provider}")
+
+    base_url = base_url.rstrip("/")
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            if data.provider == "ollama":
+                response = await client.get(f"{base_url}/api/tags")
+                if response.status_code == 200:
+                    res_data = response.json()
+                    if isinstance(res_data, dict) and "models" in res_data:
+                        models = [m.get("name") for m in res_data["models"] if m.get("name")]
+                        return {"models": models}
+                raise HTTPException(status_code=response.status_code, detail="Invalid response from Ollama")
+            else:
+                # OpenAI-compatible /models endpoint
+                response = await client.get(
+                    f"{base_url}/models",
+                    headers={"Authorization": f"Bearer {api_key}"}
+                )
+                if response.status_code == 200:
+                    res_data = response.json()
+                    if isinstance(res_data, dict) and "data" in res_data:
+                        models = [m.get("id") for m in res_data["data"] if m.get("id")]
+                        return {"models": models}
+                raise HTTPException(status_code=response.status_code, detail="Invalid response from model provider")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to detect models: {str(e)}")
 

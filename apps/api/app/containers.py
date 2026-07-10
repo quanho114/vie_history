@@ -34,8 +34,6 @@ if TYPE_CHECKING:
     from app.services.retrieval.vector_search import VectorSearch
     from app.services.retrieval.fusion import FusionSearch
     from app.services.llm.client import BaseLLMClient
-    from app.services.brain.brain_router import BrainRouter
-    from app.services.brain.context_composer import ContextComposer
     from app.agents.orchestrator import AgentOrchestrator
 
 
@@ -63,8 +61,6 @@ class AppContainer:
     _planner: TaskPlanner | None = field(default=None, repr=False)
     _verifier: Verifier | None = field(default=None, repr=False)
     _response_builder: ResponseBuilder | None = field(default=None, repr=False)
-    _brain_router: BrainRouter | None = field(default=None, repr=False)
-    _context_composer: ContextComposer | None = field(default=None, repr=False)
     _safety_integration: SafetyIntegration | None = field(default=None, repr=False)
     _orchestrator: AgentOrchestrator | None = field(default=None, repr=False)
     _init_lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
@@ -138,22 +134,6 @@ class AppContainer:
             from app.services.agent.response_builder import ResponseBuilder
             self._response_builder = ResponseBuilder()
         return self._response_builder
-
-    # ─── Brain Router ─────────────────────────────────────────────────────
-
-    def get_brain_router(self) -> BrainRouter:
-        if self._brain_router is None:
-            from app.services.brain.brain_router import BrainRouter
-            self._brain_router = BrainRouter()
-        return self._brain_router
-
-    # ─── Context Composer ──────────────────────────────────────────────────
-
-    def get_context_composer(self) -> ContextComposer:
-        if self._context_composer is None:
-            from app.services.brain.context_composer import ContextComposer
-            self._context_composer = ContextComposer()
-        return self._context_composer
 
     # ─── Safety Integration ────────────────────────────────────────────────
 
@@ -237,12 +217,3 @@ def get_planner() -> TaskPlanner:
     """Task planner dependency."""
     return get_container().get_planner()
 
-
-def get_brain_router() -> BrainRouter:
-    """Brain router dependency."""
-    return get_container().get_brain_router()
-
-
-def get_context_composer() -> ContextComposer:
-    """Context composer dependency."""
-    return get_container().get_context_composer()

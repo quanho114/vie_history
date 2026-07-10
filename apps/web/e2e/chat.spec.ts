@@ -23,7 +23,7 @@ test.describe('Chat', () => {
   });
 
   test('should display welcome message', async ({ page }) => {
-    await expect(page.getByText(/Chào mừng đến với HistoriAI|Đến lượt bạn rồi/i)).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Chào/i })).toBeVisible();
   });
 
   test('should send query and receive response', async ({ page }) => {

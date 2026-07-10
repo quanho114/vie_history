@@ -30,7 +30,7 @@ async def test_citation_verifier_supported_claim(monkeypatch) -> None:
         lambda self, premises, hypotheses: [1.0 if "1954" in hyp else 0.0 for hyp in hypotheses]
     )
 
-    verifier = CitationVerifier(embedder=mock_embed)
+    verifier = CitationVerifier(embedder=mock_embed, use_nli=True)
     
     # 1. Test supported claim
     answer = "Chiến dịch Điện Biên Phủ thắng lợi năm 1954. [S1]"

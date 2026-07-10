@@ -17,13 +17,14 @@ class TestExtractYears:
         assert 1945 in years
         assert 1975 in years
 
-    def test_ignores_years_outside_range(self) -> None:
+    def test_extracts_years_outside_modern_range(self) -> None:
         extractor = MetadataExtractor()
         text = "Năm 1802, Nguyễn Huệ xưng đế. Năm 2025, hòa bình."
 
         years = extractor._extract_years(text)
 
-        assert len(years) == 0
+        assert 1802 in years
+        assert 2025 in years
 
     def test_extracts_multiple_years(self) -> None:
         extractor = MetadataExtractor()
@@ -34,6 +35,38 @@ class TestExtractYears:
         assert len(years) == 9
         assert 1945 in years
         assert 1954 in years
+
+    def test_extracts_bce_and_ce_years(self) -> None:
+        extractor = MetadataExtractor()
+
+        years = extractor._extract_years("Âu Lạc bị Triệu Đà thôn tính năm 179 TCN; đến 939 SCN độc lập.")
+
+        assert -179 in years
+        assert 939 in years
+
+    def test_extracts_small_year_range(self) -> None:
+        extractor = MetadataExtractor()
+
+        years = extractor._extract_years("Khởi nghĩa Hai Bà Trưng diễn ra từ năm 40 đến năm 43.")
+
+        assert 40 in years
+        assert 43 in years
+
+    def test_extracts_bce_range(self) -> None:
+        extractor = MetadataExtractor()
+
+        years = extractor._extract_years("Thời Hồng Bàng thường được ghi là 2879–179 TCN.")
+
+        assert -2879 in years
+        assert -179 in years
+
+    def test_extracts_cross_era_range(self) -> None:
+        extractor = MetadataExtractor()
+
+        years = extractor._extract_years("Thời kỳ Bắc thuộc (179 TCN–939 SCN).")
+
+        assert -179 in years
+        assert 939 in years
 
 
 class TestExtractEntities:
@@ -217,6 +250,36 @@ class TestFullExtract:
         assert result["entity_persons"] is None
         assert result["entity_places"] is None
 
+    def test_classifies_bac_thuoc_period(self) -> None:
+        extractor = MetadataExtractor()
+
+        result = extractor.extract(
+            "## Thời kỳ Bắc thuộc (179 TCN–939 SCN)\nNhà Triệu và các triều đại phương Bắc cai trị.",
+            "Thời kỳ Bắc thuộc",
+        )
+
+        assert result["period"] == "Thời Bắc thuộc"
+        assert result["historical_metadata"]["year_start"] == -179
+        assert result["historical_metadata"]["year_end"] == 939
+
+    @pytest.mark.parametrize(
+        ("text", "expected_dynasty", "expected_period"),
+        [
+            ("Nhà Trần ba lần đánh bại quân Nguyên.", "Trần", "Thời quân chủ"),
+            ("Nhà Ngô được thành lập sau chiến thắng Bạch Đằng năm 938.", "Ngô", "Thời quân chủ"),
+            ("Việt Nam thời Pháp thuộc có nhiều phong trào yêu nước.", "Pháp thuộc", "Pháp thuộc"),
+            ("Cách mạng tháng Tám 1945 mở ra kỷ nguyên độc lập.", None, "1945-1954"),
+            ("Chiến dịch Điện Biên Phủ 1954 kết thúc thắng lợi.", None, "1945-1954"),
+        ],
+    )
+    def test_period_and_dynasty_taxonomy(self, text: str, expected_dynasty: str | None, expected_period: str) -> None:
+        extractor = MetadataExtractor()
+
+        result = extractor.extract(text, "Test")
+
+        assert result["period"] == expected_period
+        assert result["dynasty"] == expected_dynasty
+
 
 class TestAcademicMetadata:
     """Academic metadata extraction tests."""
@@ -235,4 +298,3 @@ class TestAcademicMetadata:
         result_ho = extractor.extract(markdown_ho, "Nhà Hồ")
         assert result_ho["dynasty"] == "Hồ"
         assert result_ho["geographical_region"] == "Bắc Bộ"
-

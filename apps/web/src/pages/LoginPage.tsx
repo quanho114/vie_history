@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore, syncSettingsToLocalStorage } from "@/stores/authStore";
 import { authApi } from "@/lib/services/api";
+import { apiUrl } from "@/lib/api/base";
 import { cn } from "@/lib/utils/cn";
 import type { User as AuthUser } from "@/types";
 import { VietnamMap, PROVINCES_DATA } from "@/components/ui/VietnamMap";
@@ -131,7 +132,6 @@ export function LoginPage() {
   };
 
   const handleContinue = () => {
-    console.log("handleContinue clicked, pendingAuthResponse:", pendingAuthResponse);
     setIsExiting(true);
     setExitProgress(0);
     setExitStepText("Đang kết nối thư viện tri thức...");
@@ -177,11 +177,9 @@ export function LoginPage() {
           isLoading: false,
         });
         const dest = transitionTarget || "/chat";
-        console.log("Navigating to:", dest);
         navigate(dest);
       } else {
         // Fallback bypass: log in as dev/guest user to prevent redirect back to /login
-        console.log("Fallback bypass triggered");
         const guestUser = {
           id: "bypass-user-id",
           email: "guest@historiai.vn",
@@ -197,7 +195,6 @@ export function LoginPage() {
           isAuthenticated: true,
           isLoading: false,
         });
-        console.log("Navigating to fallback: /chat");
         navigate("/chat");
       }
     }, duration);
@@ -265,7 +262,7 @@ export function LoginPage() {
     setResetError(null);
     setIsResetSubmitting(true);
     try {
-      const response = await fetch("/api/v1/auth/reset-request", {
+      const response = await fetch(apiUrl("/auth/reset-request"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

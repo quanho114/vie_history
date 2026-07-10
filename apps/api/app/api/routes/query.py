@@ -44,6 +44,9 @@ def _resolve_and_set_llm_context(headers, current_user) -> list:
         openai_base_url_var,
         ollama_url_var,
         ollama_model_var,
+        router_key_var,
+        router_model_var,
+        router_url_var,
         rag_mode_var,
         chunk_limit_var,
         llm_temperature_var,
@@ -59,6 +62,9 @@ def _resolve_and_set_llm_context(headers, current_user) -> list:
     openai_model = headers.get("x-openai-model")
     ollama_url = headers.get("x-ollama-url")
     ollama_model = headers.get("x-ollama-model")
+    router_key = headers.get("x-router-key")
+    router_model = headers.get("x-router-model")
+    router_url = headers.get("x-router-url")
     rag_mode = headers.get("x-rag-mode")
     chunk_limit_val = headers.get("x-chunk-limit")
     llm_temp_val = headers.get("x-llm-temperature")
@@ -72,6 +78,8 @@ def _resolve_and_set_llm_context(headers, current_user) -> list:
             groq_key = settings.get("groq_key")
         if openai_key in ("••••••••", "********"):
             openai_key = settings.get("openai_key")
+        if router_key in ("••••••••", "********"):
+            router_key = settings.get("router_key")
 
     header_map = [
         ("x-active-provider", active_provider_var, active_provider),
@@ -83,6 +91,9 @@ def _resolve_and_set_llm_context(headers, current_user) -> list:
         ("x-openai-model", openai_model_var, openai_model),
         ("x-ollama-url", ollama_url_var, ollama_url),
         ("x-ollama-model", ollama_model_var, ollama_model),
+        ("x-router-key", router_key_var, router_key),
+        ("x-router-model", router_model_var, router_model),
+        ("x-router-url", router_url_var, router_url),
         ("x-rag-mode", rag_mode_var, rag_mode),
     ]
 
@@ -113,6 +124,113 @@ def _reset_llm_context(tokens: list) -> None:
             token.var.reset(token)
         except Exception:
             pass
+
+
+def _is_retry_query(query: str) -> bool:
+    normalized = " ".join(query.lower().strip(" .,!?:;").split())
+    return normalized in {
+        "lại đi",
+        "lai di",
+        "làm lại",
+        "lam lai",
+        "trả lời lại",
+        "tra loi lai",
+        "thử lại",
+        "thu lai",
+        "retry",
+        "again",
+    }
+
+
+def _is_followup_search_query(query: str) -> bool:
+    normalized = " ".join(query.lower().strip(" .,!?:;").split())
+    if len(normalized.split()) > 12:
+        return False
+    search_signals = [
+        "search web",
+        "web search",
+        "tìm web",
+        "tim web",
+        "tìm trên web",
+        "tim tren web",
+        "tra web",
+        "tra cứu web",
+        "tra cuu web",
+        "nguồn ngoài",
+        "nguon ngoai",
+        "tìm lại",
+        "tim lai",
+        "lại xem",
+        "lai xem",
+    ]
+    return any(signal in normalized for signal in search_signals)
+
+
+def _is_reusable_history_query(query: str) -> bool:
+    normalized = query.lower().strip()
+    if not normalized or _is_retry_query(normalized) or _is_followup_search_query(normalized):
+        return False
+    if len(normalized.split()) < 3:
+        return False
+    history_hints = [
+        "chiến dịch",
+        "hiệp định",
+        "cách mạng",
+        "sự kiện",
+        "lịch sử",
+        "việt nam",
+        "điện biên",
+        "hồ chí minh",
+        "geneve",
+        "genève",
+        "mậu thân",
+        "kháng chiến",
+        "chiến tranh thế giới",
+        "thế chiến",
+        "world war",
+        "ww1",
+        "ww2",
+    ]
+    return any(hint in normalized for hint in history_hints)
+
+
+async def resolve_effective_query(
+    request_query: str,
+    session_id: str,
+    db: AsyncSession,
+) -> str:
+    """Resolve short follow-up commands to the latest meaningful user query in the session."""
+    is_retry = _is_retry_query(request_query)
+    is_followup_search = _is_followup_search_query(request_query)
+    if not is_retry and not is_followup_search:
+        return request_query
+
+    try:
+        result = await db.execute(
+            select(Message.content)
+            .where(Message.session_id == session_id, Message.role == "user")
+            .order_by(Message.created_at.desc())
+            .limit(12)
+        )
+        for previous_query in result.scalars().all():
+            if _is_reusable_history_query(str(previous_query)):
+                logger.info(
+                    "retry_query_resolved_to_previous_user_query",
+                    session_id=session_id,
+                    retry_query=request_query,
+                    effective_query=str(previous_query)[:120],
+                )
+                if is_followup_search:
+                    return (
+                        f"{previous_query}\n\n"
+                        "Yêu cầu bổ sung: nếu nguồn nội bộ chưa đủ trực tiếp, hãy dùng web_search "
+                        "để bổ sung nguồn ngoài và ghi rõ citation external_web."
+                    )
+                return str(previous_query)
+    except Exception as exc:
+        logger.warning("retry_query_resolution_failed", session_id=session_id, error=str(exc))
+
+    return request_query
 
 
 async def get_or_create_session(
@@ -178,8 +296,10 @@ async def query(
         db.add(user_message)
         await db.commit()
 
+        effective_query = await resolve_effective_query(request.query, session.id, db)
+
         result = await agent.answer(
-            query=request.query,
+            query=effective_query,
             db=db,
             mode=request.mode,
             filters=request.filters,
@@ -255,8 +375,10 @@ async def query_stream(
 
             yield _event({"type": "session", "session_id": session.id})
 
+            effective_query = await resolve_effective_query(request.query, session.id, db)
+
             async for event in agent.answer_stream(
-                query=request.query,
+                query=effective_query,
                 db=db,
                 mode=request.mode,
                 filters=request.filters,
@@ -355,5 +477,3 @@ async def query_debug(
         "citations": result.citations,
         "trace": result.trace,
     }
-
-

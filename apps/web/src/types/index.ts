@@ -85,6 +85,35 @@ export interface ResponseTrace {
     action: string
     status: string
   }[]
+  planner_result?: {
+    question_type?: string
+    complexity?: string
+    subquestions?: string[]
+    selected_tools?: string[]
+    output_format?: string
+    reason?: string
+  } | null
+  verification_result?: {
+    total_claims?: number
+    supported_claims?: number
+    partial_claims?: number
+    unsupported_claims?: string[]
+    claim_support_rate?: number
+    needs_rewrite?: boolean
+  } | null
+  critic_result?: {
+    pass?: boolean
+    reason?: string
+    unsupported_claims?: string[]
+    next_action?: string
+    claim_support_rate?: number
+  } | null
+  final_quality_gate?: {
+    pass?: boolean
+    reason?: string
+    claim_support_rate?: number
+    unsupported_claims?: string[]
+  } | null
 }
 
 export interface IngestJob {

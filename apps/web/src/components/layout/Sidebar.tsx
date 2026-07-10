@@ -191,6 +191,193 @@ interface SidebarProps {
   onToggleCollapse?: () => void;
 }
 
+interface ModelChecklistProps {
+  provider: "openai" | "ollama" | "9router";
+  models: string[];
+  selectedModels: string[] | null;
+  setSelectedModels: (models: string[] | null) => void;
+  searchVal: string;
+  setSearchVal: (val: string) => void;
+  activeModel: string;
+  setActiveModel: (model: string) => void;
+  localStorageActiveModelKey: string;
+  setToast: (toast: { type: "success" | "error"; message: string } | null) => void;
+  onDetectModels?: () => void;
+  detectingModels?: boolean;
+}
+
+function ModelChecklist({
+  provider,
+  models,
+  selectedModels,
+  setSelectedModels,
+  searchVal,
+  setSearchVal,
+  activeModel,
+  setActiveModel,
+  localStorageActiveModelKey,
+  setToast,
+  onDetectModels,
+  detectingModels = false
+}: ModelChecklistProps) {
+  const keywords = searchVal.toLowerCase().split(/\s+/).filter(Boolean);
+  const filteredModels = models.filter((m) => {
+    if (keywords.length === 0) return true;
+    return keywords.every(kw => m.toLowerCase().includes(kw));
+  });
+
+  const toggleModelSelected = (modelName: string) => {
+    const currentSelected = selectedModels === null ? models : selectedModels;
+    if (currentSelected.includes(modelName)) {
+      setSelectedModels(currentSelected.filter(m => m !== modelName));
+    } else {
+      setSelectedModels([...currentSelected, modelName]);
+    }
+  };
+
+  const handleSelectAll = () => {
+    setSelectedModels(models);
+  };
+
+  const handleDeselectAll = () => {
+    setSelectedModels([]);
+  };
+
+  if (models.length === 0) {
+    return (
+      <div className="mt-3.5 border border-dashed border-hairline/65 rounded-xl p-4 bg-surface-soft/10 dark:bg-stone-850/30 flex flex-col items-center justify-center text-center gap-3">
+        <span className="text-[12px] text-muted leading-relaxed max-w-[280px]">
+          Chưa quét thấy mô hình nào. Hãy đảm bảo API Key/URL kết nối chính xác. Hệ thống sẽ tự động quét nền hoặc bấm nút dưới để quét thủ công.
+        </span>
+        {onDetectModels && (
+          <button
+            type="button"
+            onClick={onDetectModels}
+            disabled={detectingModels}
+            className="px-4 py-1.5 bg-[#cc785c] hover:bg-[#b05e43] text-white rounded-lg text-xs font-semibold transition-colors border-0 cursor-pointer shadow-sm flex items-center gap-1.5 disabled:opacity-50"
+          >
+            {detectingModels ? (
+              <>
+                <Loader2 className="animate-spin w-3.5 h-3.5" />
+                Đang quét...
+              </>
+            ) : (
+              "Bắt đầu Quét mô hình"
+            )}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-3.5 border border-hairline/65 rounded-xl p-3 bg-surface-soft/10 dark:bg-stone-850/30 space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-[12px] font-bold text-ink uppercase tracking-wider opacity-85">
+          Tùy chọn hiển thị mô hình ({selectedModels ? selectedModels.length : models.length}/{models.length})
+        </span>
+        <div className="flex items-center gap-2">
+          {onDetectModels && (
+            <>
+              <button
+                type="button"
+                onClick={onDetectModels}
+                disabled={detectingModels}
+                className="text-[11px] text-[#cc785c] hover:underline font-semibold bg-transparent border-0 cursor-pointer transition-all disabled:opacity-50 flex items-center gap-1"
+              >
+                {detectingModels ? (
+                  <Loader2 className="animate-spin w-3 h-3" />
+                ) : (
+                  "Quét lại"
+                )}
+              </button>
+              <span className="text-muted text-[10px]">|</span>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={handleSelectAll}
+            className="text-[11px] text-[#cc785c] hover:underline font-semibold bg-transparent border-0 cursor-pointer transition-all"
+          >
+            Chọn tất cả
+          </button>
+          <span className="text-muted text-[10px]">|</span>
+          <button
+            type="button"
+            onClick={handleDeselectAll}
+            className="text-[11px] text-muted hover:text-ink hover:underline font-semibold bg-transparent border-0 cursor-pointer transition-all"
+          >
+            Hủy chọn tất cả
+          </button>
+        </div>
+      </div>
+
+      <div className="relative">
+        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted">
+          <IconSearch className="w-3.5 h-3.5" />
+        </span>
+        <input
+          type="text"
+          placeholder="Tìm kiếm mô hình thông minh (ví dụ: 'llama 3 70b')..."
+          value={searchVal}
+          onChange={(e) => setSearchVal(e.target.value)}
+          className="w-full bg-surface-soft/30 border border-hairline rounded-lg pl-8 pr-3 py-1.5 text-[12px] text-ink outline-none focus:border-[#cc785c] transition-all"
+        />
+      </div>
+
+      <div className="max-h-[160px] overflow-y-auto border border-hairline/45 rounded-lg bg-surface-soft/20 dark:bg-stone-900/10 divide-y divide-hairline/40">
+        {filteredModels.length === 0 ? (
+          <div className="text-center py-6 text-muted text-[11.5px] leading-relaxed">
+            Không tìm thấy mô hình nào khớp từ khóa.
+          </div>
+        ) : (
+          filteredModels.map((m) => {
+            const isChecked = selectedModels === null || selectedModels.includes(m);
+            const isActive = activeModel === m;
+            return (
+              <div
+                key={m}
+                onClick={() => toggleModelSelected(m)}
+                className="flex items-center justify-between px-3 py-1.5 hover:bg-surface-soft/40 cursor-pointer text-[12px] text-ink transition-colors group"
+              >
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    readOnly
+                    className="w-3.5 h-3.5 text-[#cc785c] border-[#cc785c] rounded focus:ring-[#cc785c] cursor-pointer"
+                  />
+                  <span className="font-mono text-[11.5px] truncate select-none">{m}</span>
+                </div>
+                <div onClick={(e) => e.stopPropagation()}>
+                  {isActive ? (
+                    <span className="text-[10px] bg-[#cc785c]/10 text-[#cc785c] px-1.5 py-0.5 rounded font-bold">
+                      Đang chạy
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveModel(m);
+                        localStorage.setItem(localStorageActiveModelKey, m);
+                        window.dispatchEvent(new Event("llm_settings_changed"));
+                        setToast({ type: "success", message: `Đã chọn mô hình chạy: ${m}` });
+                      }}
+                      className="text-[10px] text-muted hover:text-[#cc785c] bg-surface-soft hover:bg-[#cc785c]/10 px-1.5 py-0.5 rounded font-medium transition-colors border-0 cursor-pointer md:opacity-0 group-hover:opacity-100"
+                    >
+                      Chọn
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function Sidebar({
   isOpen = false,
   onClose,
@@ -276,13 +463,13 @@ export function Sidebar({
   const [routerEnabled, setRouterEnabled] = useState(true);
 
   // Selected models subsets states
-  const [selectedModelsOpenai, setSelectedModelsOpenai] = useState<string[]>([]);
-  const [selectedModelsOllama, setSelectedModelsOllama] = useState<string[]>([]);
-  const [selectedModelsRouter, setSelectedModelsRouter] = useState<string[]>([]);
+  const [selectedModelsOpenai, setSelectedModelsOpenai] = useState<string[] | null>(null);
+  const [selectedModelsOllama, setSelectedModelsOllama] = useState<string[] | null>(null);
+  const [selectedModelsRouter, setSelectedModelsRouter] = useState<string[] | null>(null);
 
-  const [showModelSelector, setShowModelSelector] = useState(false);
-  const [modelSelectorProvider, setModelSelectorProvider] = useState("openai");
-  const [modelSelectorSearch, setModelSelectorSearch] = useState("");
+  const [openaiSearch, setOpenaiSearch] = useState("");
+  const [ollamaSearch, setOllamaSearch] = useState("");
+  const [routerSearch, setRouterSearch] = useState("");
 
   const handleDetectModels = async (provider: string) => {
     setDetectingModels(true);
@@ -304,31 +491,14 @@ export function Sidebar({
         if (provider === "openai") {
           setDetectedModelsOpenai(res.models);
           localStorage.setItem("detected_models_openai", JSON.stringify(res.models));
-          setOpenAIModel(res.models[0]);
-          localStorage.setItem("openai_model", res.models[0]);
-          window.dispatchEvent(new Event("llm_settings_changed"));
-          setModelSelectorProvider("openai");
-          setModelSelectorSearch("");
-          setShowModelSelector(true);
         } else if (provider === "9router") {
           setDetectedModelsRouter(res.models);
           localStorage.setItem("detected_models_9router", JSON.stringify(res.models));
-          setRouterModel(res.models[0]);
-          localStorage.setItem("router_model", res.models[0]);
-          window.dispatchEvent(new Event("llm_settings_changed"));
-          setModelSelectorProvider("9router");
-          setModelSelectorSearch("");
-          setShowModelSelector(true);
         } else if (provider === "ollama") {
           setDetectedModelsOllama(res.models);
           localStorage.setItem("detected_models_ollama", JSON.stringify(res.models));
-          setOllamaModel(res.models[0]);
-          localStorage.setItem("ollama_model", res.models[0]);
-          window.dispatchEvent(new Event("llm_settings_changed"));
-          setModelSelectorProvider("ollama");
-          setModelSelectorSearch("");
-          setShowModelSelector(true);
         }
+        window.dispatchEvent(new Event("llm_settings_changed"));
         setToast({ type: "success", message: `Phát hiện thành công ${res.models.length} mô hình!` });
       } else {
         setToast({ type: "error", message: "Không tìm thấy mô hình nào." });
@@ -342,6 +512,61 @@ export function Sidebar({
       setDetectingModels(false);
     }
   };
+
+  // Background auto-detection of models when credentials change
+  useEffect(() => {
+    if (!settingsOpen) return;
+
+    const timer = setTimeout(async () => {
+      if (activeProvider === "openai") {
+        if (!openaiKey || openaiKey.trim() === "") return;
+        try {
+          const res = await authApi.detectModels("openai", openaiKey, openaiBaseUrl);
+          if (res && res.models && res.models.length > 0) {
+            setDetectedModelsOpenai(res.models);
+            localStorage.setItem("detected_models_openai", JSON.stringify(res.models));
+            window.dispatchEvent(new Event("llm_settings_changed"));
+          }
+        } catch (e) {
+          console.warn("Background OpenAI model detection failed:", e);
+        }
+      } else if (activeProvider === "ollama") {
+        if (!ollamaUrl || ollamaUrl.trim() === "") return;
+        try {
+          const res = await authApi.detectModels("ollama", "", ollamaUrl);
+          if (res && res.models && res.models.length > 0) {
+            setDetectedModelsOllama(res.models);
+            localStorage.setItem("detected_models_ollama", JSON.stringify(res.models));
+            window.dispatchEvent(new Event("llm_settings_changed"));
+          }
+        } catch (e) {
+          console.warn("Background Ollama model detection failed:", e);
+        }
+      } else if (activeProvider === "9router") {
+        if (!routerKey || routerKey.trim() === "") return;
+        try {
+          const res = await authApi.detectModels("9router", routerKey, routerUrl);
+          if (res && res.models && res.models.length > 0) {
+            setDetectedModelsRouter(res.models);
+            localStorage.setItem("detected_models_9router", JSON.stringify(res.models));
+            window.dispatchEvent(new Event("llm_settings_changed"));
+          }
+        } catch (e) {
+          console.warn("Background 9Router model detection failed:", e);
+        }
+      }
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [
+    settingsOpen,
+    activeProvider,
+    openaiKey,
+    openaiBaseUrl,
+    ollamaUrl,
+    routerKey,
+    routerUrl
+  ]);
 
   // Synchronize component state with store whenever modal opens or user profile changes
   useEffect(() => {
@@ -387,21 +612,33 @@ export function Sidebar({
       // Load selected models subsets
       try {
         const storedOpenai = s.selected_models_openai || localStorage.getItem("selected_models_openai");
-        setSelectedModelsOpenai(storedOpenai ? (typeof storedOpenai === 'string' ? JSON.parse(storedOpenai) : storedOpenai) : []);
+        if (storedOpenai && storedOpenai !== "null") {
+          setSelectedModelsOpenai(typeof storedOpenai === 'string' ? JSON.parse(storedOpenai) : storedOpenai);
+        } else {
+          setSelectedModelsOpenai(null);
+        }
       } catch {
-        setSelectedModelsOpenai([]);
+        setSelectedModelsOpenai(null);
       }
       try {
         const storedOllama = s.selected_models_ollama || localStorage.getItem("selected_models_ollama");
-        setSelectedModelsOllama(storedOllama ? (typeof storedOllama === 'string' ? JSON.parse(storedOllama) : storedOllama) : []);
+        if (storedOllama && storedOllama !== "null") {
+          setSelectedModelsOllama(typeof storedOllama === 'string' ? JSON.parse(storedOllama) : storedOllama);
+        } else {
+          setSelectedModelsOllama(null);
+        }
       } catch {
-        setSelectedModelsOllama([]);
+        setSelectedModelsOllama(null);
       }
       try {
         const storedRouter = s.selected_models_9router || localStorage.getItem("selected_models_9router");
-        setSelectedModelsRouter(storedRouter ? (typeof storedRouter === 'string' ? JSON.parse(storedRouter) : storedRouter) : []);
+        if (storedRouter && storedRouter !== "null") {
+          setSelectedModelsRouter(typeof storedRouter === 'string' ? JSON.parse(storedRouter) : storedRouter);
+        } else {
+          setSelectedModelsRouter(null);
+        }
       } catch {
-        setSelectedModelsRouter([]);
+        setSelectedModelsRouter(null);
       }
 
       setShowApiKey(false);
@@ -1036,190 +1273,7 @@ export function Sidebar({
         </div>
       )}
 
-      {/* Model Selector Modal */}
-      {showModelSelector && (
-        <div className="fixed inset-0 z-[1070] flex items-center justify-center bg-black/50 dark:bg-black/75 backdrop-blur-[2px] p-4 animate-fade-in">
-          <div className="bg-canvas dark:bg-surface-soft border border-hairline rounded-2xl w-full max-w-xl max-h-[85vh] p-5 shadow-2xl relative animate-scale-up flex flex-col gap-4">
-            
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-hairline pb-3">
-              <div className="flex items-center gap-2">
-                <Terminal size={18} className="text-[#cc785c]" />
-                <h3 className="font-display text-[16px] font-bold text-ink">
-                  Danh sách mô hình {modelSelectorProvider === "openai" ? "OpenAI" : modelSelectorProvider === "ollama" ? "Ollama" : "9Router"}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowModelSelector(false)}
-                className="text-muted hover:text-ink transition-colors p-1 border-0 cursor-pointer bg-transparent"
-              >
-                <X size={18} />
-              </button>
-            </div>
 
-            {/* Search */}
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
-                <IconSearch className="w-4 h-4" />
-              </span>
-              <input
-                type="text"
-                placeholder="Tìm kiếm mô hình theo tên..."
-                value={modelSelectorSearch}
-                onChange={(e) => setModelSelectorSearch(e.target.value)}
-                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-9 pr-4 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
-              />
-            </div>
-
-            {/* Models Table / List */}
-            <div className="flex-1 overflow-y-auto min-h-[300px] max-h-[50vh] border border-hairline rounded-xl bg-surface-soft/10 divide-y divide-hairline">
-              {(() => {
-                const models =
-                  modelSelectorProvider === "openai"
-                    ? detectedModelsOpenai
-                    : modelSelectorProvider === "ollama"
-                    ? detectedModelsOllama
-                    : detectedModelsRouter;
-
-                const selectedList = 
-                  modelSelectorProvider === "openai"
-                    ? selectedModelsOpenai
-                    : modelSelectorProvider === "ollama"
-                    ? selectedModelsOllama
-                    : selectedModelsRouter;
-
-                const setSelectedList = 
-                  modelSelectorProvider === "openai"
-                    ? setSelectedModelsOpenai
-                    : modelSelectorProvider === "ollama"
-                    ? setSelectedModelsOllama
-                    : setSelectedModelsRouter;
-
-                const toggleModelSelected = (modelName: string) => {
-                  const currentSelected = selectedList.length === 0 ? models : selectedList;
-                  if (currentSelected.includes(modelName)) {
-                    setSelectedList(currentSelected.filter(m => m !== modelName));
-                  } else {
-                    setSelectedList([...currentSelected, modelName]);
-                  }
-                };
-
-                const filtered = models.filter((m) =>
-                  m.toLowerCase().includes(modelSelectorSearch.toLowerCase())
-                );
-
-                if (filtered.length === 0) {
-                  return (
-                    <div className="flex flex-col items-center justify-center py-12 text-center text-muted">
-                      <AlertCircle className="w-8 h-8 text-soft mb-2" />
-                      <p className="text-sm">Không tìm thấy mô hình nào.</p>
-                      <p className="text-xs mt-1">
-                        Hãy thử thay đổi từ khóa tìm kiếm hoặc bấm nút "Phát hiện" bên ngoài.
-                      </p>
-                    </div>
-                  );
-                }
-
-                return filtered.map((modelName) => {
-                  const isChecked = selectedList.length === 0 || selectedList.includes(modelName);
-                  const isCurrentActive = 
-                    modelSelectorProvider === "openai"
-                      ? openaiModel === modelName
-                      : modelSelectorProvider === "ollama"
-                      ? ollamaModel === modelName
-                      : routerModel === modelName;
-
-                  return (
-                    <div
-                      key={modelName}
-                      className="px-4 py-2.5 hover:bg-surface-strong/30 transition-colors flex items-center justify-between text-[13px] text-ink gap-3"
-                    >
-                      {/* Left: Checkbox & Name */}
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => toggleModelSelected(modelName)}
-                          className="w-4 h-4 text-[#cc785c] border-hairline rounded focus:ring-[#cc785c] cursor-pointer"
-                        />
-                        <span className="font-mono text-[12.5px] truncate">{modelName}</span>
-                      </div>
-
-                      {/* Right: Active Status / Click to Set Active */}
-                      <div>
-                        {isCurrentActive ? (
-                          <span className="text-[11px] bg-[#cc785c]/10 text-[#cc785c] px-2 py-0.5 rounded-md font-semibold">
-                            Đang chạy
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (modelSelectorProvider === "openai") {
-                                setOpenAIModel(modelName);
-                                localStorage.setItem("openai_model", modelName);
-                              } else if (modelSelectorProvider === "ollama") {
-                                setOllamaModel(modelName);
-                                localStorage.setItem("ollama_model", modelName);
-                              } else if (modelSelectorProvider === "9router") {
-                                setRouterModel(modelName);
-                                localStorage.setItem("router_model", modelName);
-                              }
-                              window.dispatchEvent(new Event("llm_settings_changed"));
-                              setToast({
-                                type: "success",
-                                message: `Đã chọn mô hình chạy: ${modelName}`,
-                              });
-                            }}
-                            className="text-[11px] text-muted hover:text-[#cc785c] bg-surface-soft hover:bg-[#cc785c]/10 px-2 py-0.5 rounded-md font-medium transition-colors border-0 cursor-pointer"
-                          >
-                            Chọn
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                });
-              })()}
-            </div>
-
-            {/* Footer */}
-            <div className="flex items-center justify-between pt-2 text-[11px] text-muted border-t border-hairline">
-              <span>
-                Hiển thị {
-                  (() => {
-                    const models =
-                      modelSelectorProvider === "openai"
-                        ? detectedModelsOpenai
-                        : modelSelectorProvider === "ollama"
-                        ? detectedModelsOllama
-                        : detectedModelsRouter;
-                    return models.filter((m) =>
-                      m.toLowerCase().includes(modelSelectorSearch.toLowerCase())
-                    ).length;
-                  })()
-                } trên tổng số {
-                  (modelSelectorProvider === "openai"
-                    ? detectedModelsOpenai
-                    : modelSelectorProvider === "ollama"
-                    ? detectedModelsOllama
-                    : detectedModelsRouter
-                  ).length
-                } mô hình.
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowModelSelector(false)}
-                className="px-3 py-1 bg-[#cc785c] hover:bg-[#b05e43] text-white rounded-lg text-xs font-semibold transition-colors border-0 cursor-pointer shadow-sm"
-              >
-                Hoàn tất
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
 
       {/* Settings Modal */}
       {settingsOpen && (
@@ -1571,54 +1625,27 @@ export function Sidebar({
                               className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
                             />
                           </div>
-                          <div className="space-y-1">
-                            <label className="text-[12px] font-medium text-body-strong block">{t("active_model")}</label>
-                            <div className="relative">
-                              <input
-                                type="text"
-                                list="openai-models"
-                                placeholder="auto (tự động phát hiện), gpt-4o, ..."
-                                value={openaiModel}
-                                onChange={(e) => setOpenAIModel(e.target.value)}
-                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-[100px] py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
-                              />
-                              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setModelSelectorProvider("openai");
-                                    setModelSelectorSearch("");
-                                    setShowModelSelector(true);
-                                  }}
-                                  title="Xem bảng danh sách mô hình"
-                                  className="h-7 w-7 flex items-center justify-center bg-surface-strong hover:bg-surface-strong/80 text-muted hover:text-ink rounded-lg transition-colors border-0 cursor-pointer"
-                                >
-                                  <Sliders size={12} />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDetectModels("openai")}
-                                  disabled={detectingModels}
-                                  className="h-7 px-2 flex items-center gap-1 bg-[#cc785c]/10 text-[#cc785c] hover:bg-[#cc785c]/20 font-medium rounded-lg text-[11px] transition-colors disabled:opacity-50 border-0 cursor-pointer"
-                                >
-                                  {detectingModels ? (
-                                    <Loader2 className="animate-spin" size={12} />
-                                  ) : (
-                                    "Phát hiện"
-                                  )}
-                                </button>
-                              </div>
-                            </div>
-                            <datalist id="openai-models">
-                              <option value="auto">Tự động phát hiện (Auto Detect)</option>
-                              {detectedModelsOpenai.map((model) => (
-                                <option key={model} value={model}>{model}</option>
-                              ))}
-                              <option value="gpt-4o">GPT-4o (OpenAI)</option>
-                              <option value="gpt-4-turbo">GPT-4 Turbo (OpenAI)</option>
-                              <option value="gpt-3.5-turbo">GPT-3.5 Turbo (OpenAI)</option>
-                            </datalist>
+                          <div className="flex items-center justify-between text-[13px] border border-hairline/40 rounded-xl p-3 bg-surface-soft/10 dark:bg-stone-850/10">
+                            <span className="font-semibold text-body-strong">Mô hình đang chạy:</span>
+                            <span className="font-mono text-[12px] font-bold bg-[#cc785c]/10 text-[#cc785c] px-2 py-0.5 rounded">
+                              {openaiModel || "Chưa chọn (auto)"}
+                            </span>
                           </div>
+
+                          <ModelChecklist
+                            provider="openai"
+                            models={detectedModelsOpenai}
+                            selectedModels={selectedModelsOpenai}
+                            setSelectedModels={setSelectedModelsOpenai}
+                            searchVal={openaiSearch}
+                            setSearchVal={setOpenaiSearch}
+                            activeModel={openaiModel}
+                            setActiveModel={setOpenAIModel}
+                            localStorageActiveModelKey="openai_model"
+                            setToast={setToast}
+                            onDetectModels={() => handleDetectModels("openai")}
+                            detectingModels={detectingModels}
+                          />
                         </div>
                       )}
 
@@ -1655,53 +1682,27 @@ export function Sidebar({
                               className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
                             />
                           </div>
-                          <div className="space-y-1">
-                            <label className="text-[12px] font-medium text-body-strong block">{t("ollama_model")}</label>
-                            <div className="relative">
-                              <input
-                                type="text"
-                                list="ollama-models"
-                                placeholder="llama3"
-                                value={ollamaModel}
-                                onChange={(e) => setOllamaModel(e.target.value)}
-                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-[100px] py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
-                              />
-                              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setModelSelectorProvider("ollama");
-                                    setModelSelectorSearch("");
-                                    setShowModelSelector(true);
-                                  }}
-                                  title="Xem bảng danh sách mô hình"
-                                  className="h-7 w-7 flex items-center justify-center bg-surface-strong hover:bg-surface-strong/80 text-muted hover:text-ink rounded-lg transition-colors border-0 cursor-pointer"
-                                >
-                                  <Sliders size={12} />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDetectModels("ollama")}
-                                  disabled={detectingModels}
-                                  className="h-7 px-2 flex items-center gap-1 bg-[#cc785c]/10 text-[#cc785c] hover:bg-[#cc785c]/20 font-medium rounded-lg text-[11px] transition-colors disabled:opacity-50 border-0 cursor-pointer"
-                                >
-                                  {detectingModels ? (
-                                    <Loader2 className="animate-spin" size={12} />
-                                  ) : (
-                                    "Phát hiện"
-                                  )}
-                                </button>
-                              </div>
-                            </div>
-                            <datalist id="ollama-models">
-                              {detectedModelsOllama.map((model) => (
-                                <option key={model} value={model}>{model}</option>
-                              ))}
-                              <option value="llama3">llama3</option>
-                              <option value="mistral">mistral</option>
-                              <option value="phi3">phi3</option>
-                            </datalist>
+                          <div className="flex items-center justify-between text-[13px] border border-hairline/40 rounded-xl p-3 bg-surface-soft/10 dark:bg-stone-850/10">
+                            <span className="font-semibold text-body-strong">Mô hình đang chạy:</span>
+                            <span className="font-mono text-[12px] font-bold bg-[#cc785c]/10 text-[#cc785c] px-2 py-0.5 rounded">
+                              {ollamaModel || "Chưa chọn (auto)"}
+                            </span>
                           </div>
+
+                          <ModelChecklist
+                            provider="ollama"
+                            models={detectedModelsOllama}
+                            selectedModels={selectedModelsOllama}
+                            setSelectedModels={setSelectedModelsOllama}
+                            searchVal={ollamaSearch}
+                            setSearchVal={setOllamaSearch}
+                            activeModel={ollamaModel}
+                            setActiveModel={setOllamaModel}
+                            localStorageActiveModelKey="ollama_model"
+                            setToast={setToast}
+                            onDetectModels={() => handleDetectModels("ollama")}
+                            detectingModels={detectingModels}
+                          />
                         </div>
                       )}
 
@@ -1758,54 +1759,27 @@ export function Sidebar({
                               className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
                             />
                           </div>
-                          <div className="space-y-1">
-                            <label className="text-[12px] font-medium text-body-strong block">{t("router_model")}</label>
-                            <div className="relative">
-                              <input
-                                type="text"
-                                list="router-models"
-                                placeholder="auto (tự động phát hiện), gpt-4o, ..."
-                                value={routerModel}
-                                onChange={(e) => setRouterModel(e.target.value)}
-                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-[100px] py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
-                              />
-                              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setModelSelectorProvider("9router");
-                                    setModelSelectorSearch("");
-                                    setShowModelSelector(true);
-                                  }}
-                                  title="Xem bảng danh sách mô hình"
-                                  className="h-7 w-7 flex items-center justify-center bg-surface-strong hover:bg-surface-strong/80 text-muted hover:text-ink rounded-lg transition-colors border-0 cursor-pointer"
-                                >
-                                  <Sliders size={12} />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDetectModels("9router")}
-                                  disabled={detectingModels}
-                                  className="h-7 px-2 flex items-center gap-1 bg-[#cc785c]/10 text-[#cc785c] hover:bg-[#cc785c]/20 font-medium rounded-lg text-[11px] transition-colors disabled:opacity-50 border-0 cursor-pointer"
-                                >
-                                  {detectingModels ? (
-                                    <Loader2 className="animate-spin" size={12} />
-                                  ) : (
-                                    "Phát hiện"
-                                  )}
-                                </button>
-                              </div>
-                            </div>
-                            <datalist id="router-models">
-                              <option value="auto">Tự động phát hiện (Auto Detect)</option>
-                              {detectedModelsRouter.map((model) => (
-                                <option key={model} value={model}>{model}</option>
-                              ))}
-                              <option value="gpt-4o">GPT-4o (9Router)</option>
-                              <option value="gemini-2.0-flash">Gemini 2.0 Flash (9Router)</option>
-                              <option value="claude-3-5-sonnet">Claude 3.5 Sonnet (9Router)</option>
-                            </datalist>
+                          <div className="flex items-center justify-between text-[13px] border border-hairline/40 rounded-xl p-3 bg-surface-soft/10 dark:bg-stone-850/10">
+                            <span className="font-semibold text-body-strong">Mô hình đang chạy:</span>
+                            <span className="font-mono text-[12px] font-bold bg-[#cc785c]/10 text-[#cc785c] px-2 py-0.5 rounded">
+                              {routerModel || "Chưa chọn (auto)"}
+                            </span>
                           </div>
+
+                          <ModelChecklist
+                            provider="9router"
+                            models={detectedModelsRouter}
+                            selectedModels={selectedModelsRouter}
+                            setSelectedModels={setSelectedModelsRouter}
+                            searchVal={routerSearch}
+                            setSearchVal={setRouterSearch}
+                            activeModel={routerModel}
+                            setActiveModel={setRouterModel}
+                            localStorageActiveModelKey="router_model"
+                            setToast={setToast}
+                            onDetectModels={() => handleDetectModels("9router")}
+                            detectingModels={detectingModels}
+                          />
                         </div>
                       )}
                     </div>

@@ -192,6 +192,24 @@ async def list_ingest_jobs(
     )
 
 
+@router.get("/quality-report")
+async def get_ingest_quality_report(
+    current_user: CurrentUser,
+    db: AsyncSession = Depends(get_db),
+    include_live_indexes: bool = Query(
+        True,
+        description="Include best-effort live Qdrant/Meilisearch coverage counts.",
+    ),
+):
+    """Return corpus provenance, duplicate, quality, and index-coverage status."""
+    from app.services.ingestion.quality_gate import build_quality_report_from_db
+
+    return await build_quality_report_from_db(
+        db,
+        include_live_indexes=include_live_indexes,
+    )
+
+
 @router.get("/jobs/{job_id}", response_model=IngestJobResponse)
 async def get_ingest_job(
     job_id: str,
@@ -346,4 +364,3 @@ async def delete_ingest_job(
     await db.delete(job)
     await db.commit()
     return None
-

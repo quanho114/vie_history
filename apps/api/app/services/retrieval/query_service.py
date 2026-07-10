@@ -302,6 +302,7 @@ class QueryService:
 
         # ── Stage 4.5: Entity-Aware Boosting ────────────────────────
         results = self._apply_entity_boosting(query, results)
+        results = self._filter_to_explicit_document_title(query, results)
 
         # ── Stage 5: Normalize to standard output format ───────────
         return self._normalize(results)
@@ -436,13 +437,23 @@ class QueryService:
 
     def _apply_entity_boosting(self, query: str, results: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Boost chunks mentioning query entities or canonical aliases."""
-        from app.services.retrieval.historical_utils import HISTORICAL_ALIASES, normalize_vietnamese_text
+        from app.services.retrieval.historical_utils import (
+            HISTORICAL_ALIASES,
+            PROTECTED_ENTITY_PHRASES,
+            normalize_vietnamese_text,
+        )
         
         normalized_query = normalize_vietnamese_text(query)
         target_aliases = set()
+        blocked_aliases: set[str] = set()
+        for phrase, aliases in PROTECTED_ENTITY_PHRASES.items():
+            if phrase in normalized_query:
+                blocked_aliases.update(aliases)
         
         # Identify active alias groups from query
         for alias_key, group in HISTORICAL_ALIASES.items():
+            if alias_key in blocked_aliases:
+                continue
             if alias_key in normalized_query:
                 for name in group:
                     target_aliases.add(normalize_vietnamese_text(name))
@@ -464,6 +475,30 @@ class QueryService:
             boosted_results.append(item)
             
         return sorted(boosted_results, key=lambda x: x.get("rerank_score", 0), reverse=True)
+
+    def _filter_to_explicit_document_title(self, query: str, results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """If the query explicitly names a document/event title, drop off-topic results."""
+        from app.services.retrieval.historical_utils import normalize_vietnamese_text
+
+        normalized_query = " ".join(normalize_vietnamese_text(query).split())
+        matching_titles: set[str] = set()
+        for item in results:
+            payload = item.get("payload") or {}
+            title = str(item.get("document_title") or payload.get("document_title") or "")
+            normalized_title = " ".join(normalize_vietnamese_text(title).split())
+            if len(normalized_title) >= 8 and normalized_title in normalized_query:
+                matching_titles.add(normalized_title)
+
+        if not matching_titles:
+            return results
+
+        focused = []
+        for item in results:
+            payload = item.get("payload") or {}
+            title = str(item.get("document_title") or payload.get("document_title") or "")
+            if " ".join(normalize_vietnamese_text(title).split()) in matching_titles:
+                focused.append(item)
+        return focused or results
 
     def _normalize(self, results: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Convert internal result format to the standard API format."""
@@ -487,4 +522,3 @@ class QueryService:
                 "highlight":          item.get("highlight"),
             })
         return normalized
-

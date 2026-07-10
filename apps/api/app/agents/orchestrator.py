@@ -1325,6 +1325,7 @@ class AgentOrchestrator:
         initial_state = _build_initial_state(
             query, session_id, filters, execution_mode
         )
+        initial_state["intent"] = intent
 
         # Yield initial supervisor pending step
         yield {
@@ -1407,7 +1408,7 @@ class AgentOrchestrator:
                     yield {
                         "type": "trace",
                         "trace": {
-                            "intent": execution_mode,
+                            "intent": result_state.get("intent") or execution_mode,
                             "workflow": "langgraph_multi_agent",
                             "agent_trace": current_trace,
                             "total_ms": int((perf_counter() - started) * 1000),

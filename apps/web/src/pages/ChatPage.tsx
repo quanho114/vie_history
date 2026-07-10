@@ -225,10 +225,36 @@ function formatCitationTitle(title: string) {
   return title;
 }
 
-function CitationCard({ citation, index }: { citation: Citation; index: number }) {
+function CitationCard({ citation, index, messageId }: { citation: Citation; index: number; messageId?: string }) {
   let domain = "";
-  const pageTitle = citation.section_title || citation.document_title || "Tài liệu tham khảo";
   let faviconUrl = "";
+
+  // 1. Try to extract Wikipedia article name from URL if possible
+  let wikiTitle = "";
+  if (citation.source_url && citation.source_url.includes("wikipedia.org/wiki/")) {
+    try {
+      const url = new URL(citation.source_url);
+      const pathParts = url.pathname.split("/wiki/")[1];
+      if (pathParts) {
+        wikiTitle = decodeURIComponent(pathParts).replace(/_/g, " ");
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  // 2. Determine base title: prioritize Wikipedia extracted title -> document_title -> section_title
+  const pageTitle = wikiTitle || citation.document_title || citation.section_title || "Tài liệu tham khảo";
+  
+  // 3. Create full tooltip showing both document title and section title if available
+  const tooltipText = (() => {
+    const doc = citation.document_title || wikiTitle;
+    const sec = citation.section_title;
+    if (doc && sec && doc !== sec) {
+      return `${doc} › ${sec}`;
+    }
+    return pageTitle;
+  })();
 
   if (citation.source_url && (citation.source_url.startsWith("http://") || citation.source_url.startsWith("https://"))) {
     try {
@@ -251,15 +277,16 @@ function CitationCard({ citation, index }: { citation: Citation; index: number }
         return parts.length > 0 ? decodeURIComponent(parts[parts.length - 1]).replace(/_/g, " ") : u.hostname;
       } catch { return pageTitle; }
     }
-    return pageTitle.length > 48 ? pageTitle.slice(0, 48) + "…" : pageTitle;
+    return pageTitle.length > 36 ? pageTitle.slice(0, 36) + "…" : pageTitle;
   })();
 
   return (
     <a
+      id={messageId ? `cite-${messageId}-${index}` : `cite-${index}`}
       href={citation.source_url || "#"}
       target="_blank"
       rel="noopener noreferrer"
-      title={pageTitle}
+      title={tooltipText}
       className="inline-flex items-center gap-1.5 group"
       style={{
         padding: "4px 10px 4px 7px",
@@ -267,8 +294,8 @@ function CitationCard({ citation, index }: { citation: Citation; index: number }
         border: "1px solid var(--hairline-soft)",
         backgroundColor: "var(--surface-card)",
         textDecoration: "none",
-        transition: "border-color 0.15s, background 0.15s",
-        maxWidth: 260,
+        transition: "all 0.3s ease",
+        maxWidth: 280,
       }}
       onMouseEnter={e => {
         (e.currentTarget as HTMLElement).style.borderColor = "var(--coral)";
@@ -534,7 +561,11 @@ function StageIndicator({ stage }: { stage: string | null }) {
    Message Row
    ======================================== */
 
-function formatCitationsInText(content: string, citations: Citation[] | undefined) {
+function formatCitationsInText(
+  content: string,
+  citations: Citation[] | undefined,
+  citationMap: Record<number, number>
+) {
   if (!content) return "";
 
   // Remove standalone citation lines like a line that is just "[2]" or "[S2]" with nothing else
@@ -548,10 +579,11 @@ function formatCitationsInText(content: string, citations: Citation[] | undefine
   // Replace [S1] or [1] with superscript anchor links to citation cards at bottom
   return cleaned.replace(/\[S?(\d+)\]/g, (match, numStr) => {
     const num = parseInt(numStr, 10);
-    const index = num - 1;
-    if (index >= 0 && index < citations.length) {
+    const originalIndex = num - 1;
+    if (originalIndex >= 0 && originalIndex < citations.length) {
+      const uniqueNum = citationMap[originalIndex] || num;
       // Use internal anchor - avoid showing full encoded URLs in the text
-      return `[${num}](#cite-${num})`;
+      return `[${uniqueNum}](#cite-${uniqueNum})`;
     }
     return match;
   });
@@ -569,6 +601,25 @@ function MessageRow({
   liveTrace?: Array<{ agent: string; action: string; status: string }> | null;
 }) {
   const isUser = message.role === "user";
+
+  // Pre-calculate deduplicated citations and generate a mapping from
+  // original indexes in the text to deduplicated display indexes.
+  const citations = message.citations || [];
+  const seen = new Set<string>();
+  const uniqueCitations: Citation[] = [];
+  const citationMap: Record<number, number> = {}; // originalIndex -> 1-based uniqueIndex
+
+  citations.forEach((c, idx) => {
+    const key = c.source_url || c.document_title || Math.random().toString();
+    if (!seen.has(key)) {
+      seen.add(key);
+      uniqueCitations.push(c);
+    }
+    const uniqueIdx = uniqueCitations.findIndex(
+      (uc) => uc.source_url === c.source_url && uc.document_title === c.document_title
+    );
+    citationMap[idx] = uniqueIdx + 1;
+  });
 
   return (
     <div
@@ -634,21 +685,65 @@ function MessageRow({
                     const childText = Array.isArray(children) ? children[0] : children;
                     const isCitation = typeof childText === "string" && /^\d+$/.test(childText) && href?.startsWith("#cite-");
                     if (isCitation) {
+                      const num = parseInt(childText, 10);
+                      const uniqueIdx = num - 1;
+                      const citation = uniqueCitations[uniqueIdx];
+
+                      // Resolve actual source or document link to open in new tab
+                      let destUrl = "";
+                      if (citation) {
+                        if (citation.source_url && (citation.source_url.startsWith("http://") || citation.source_url.startsWith("https://"))) {
+                          destUrl = citation.source_url;
+                        } else if (citation.document_id) {
+                          destUrl = `/documents/${citation.document_id}`;
+                        }
+                      }
+
                       return (
-                        <sup
+                        <a
+                          href={destUrl || href}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           style={{
                             color: "var(--coral)",
                             fontWeight: "700",
                             fontSize: "10px",
                             marginLeft: "1px",
                             marginRight: "1px",
-                            cursor: "default",
-                            letterSpacing: "-0.02em",
+                            cursor: "pointer",
+                            textDecoration: "none",
+                            display: "inline-block",
+                            verticalAlign: "super",
                           }}
-                          title={`Nguồn [${childText}]`}
+                          title={citation ? (citation.section_title || citation.document_title || "Mở tài liệu gốc") : `Nguồn [${childText}]`}
+                          onClick={(e) => {
+                            // If we have a direct external URL or document detail page, open it directly in a new tab
+                            if (destUrl) {
+                              // Standard default behavior for target="_blank" is fine, let it open new tab
+                              return;
+                            }
+                            
+                            // Fallback: If no direct URL, smoothly scroll to card at bottom (scoped to this message)
+                            e.preventDefault();
+                            const targetId = `cite-${message.id}-${childText}`;
+                            const element = document.getElementById(targetId);
+                            if (element) {
+                              element.scrollIntoView({ behavior: "smooth", block: "center" });
+                              element.style.borderColor = "var(--coral)";
+                              element.style.backgroundColor = "rgba(204,120,92,0.18)";
+                              element.style.boxShadow = "0 0 12px rgba(204,120,92,0.5)";
+                              element.style.transform = "scale(1.05)";
+                              setTimeout(() => {
+                                element.style.borderColor = "";
+                                element.style.backgroundColor = "";
+                                element.style.boxShadow = "";
+                                element.style.transform = "";
+                              }, 1800);
+                            }
+                          }}
                         >
                           [{childText}]
-                        </sup>
+                        </a>
                       );
                     }
                     return (
@@ -674,7 +769,7 @@ function MessageRow({
                   td: ({ children }) => <td className="py-2 px-3 border-b border-stone-100">{children}</td>,
                 }}
               >
-                {normalizeMarkdownTables(formatCitationsInText(message.content || "", message.citations))}
+                {normalizeMarkdownTables(formatCitationsInText(message.content || "", message.citations, citationMap))}
               </ReactMarkdown>
               {/* Streaming cursor */}
               {isStreaming && (
@@ -708,32 +803,23 @@ function MessageRow({
 
         {/* Citations */}
         {!isUser &&
-          message.citations &&
-          message.citations.length > 0 && (() => {
-            // Deduplicate by source_url — keep first occurrence of each unique URL
-            const seen = new Set<string>();
-            const unique = message.citations.filter((c) => {
-              const key = c.source_url || c.document_title || Math.random().toString();
-              if (seen.has(key)) return false;
-              seen.add(key);
-              return true;
-            });
-            return (
-              <div className="mt-3 pt-3 w-full" style={{ borderTop: "1px solid var(--hairline-soft)" }}>
-                <p
-                  className="mb-2 text-[10px] font-semibold uppercase tracking-widest"
-                  style={{ color: "var(--muted)" }}
-                >
-                  Nguồn
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {unique.map((citation, i) => (
-                    <CitationCard key={i} citation={citation} index={i + 1} />
-                  ))}
-                </div>
+          uniqueCitations.length > 0 && (
+            <div className="mt-3 pt-3 w-full" style={{ borderTop: "1px solid var(--hairline-soft)" }}>
+              <p
+                className="mb-2 text-[10px] font-semibold uppercase tracking-widest"
+                style={{ color: "var(--muted)" }}
+              >
+                Nguồn
+              </p>
+              <div className="flex flex-wrap gap-1.5 animate-fade-in">
+                {uniqueCitations.map((citation, i) => (
+                  <CitationCard key={i} citation={citation} index={i + 1} messageId={message.id} />
+                ))}
               </div>
-            );
-          })()}
+
+            </div>
+          )}
+
       </div>
     </div>
   );
@@ -1048,17 +1134,17 @@ const InputBar = memo(function InputBar({
                   if (selectedStored) {
                     try {
                       const selectedParsed = JSON.parse(selectedStored) as string[];
-                      if (selectedParsed.length > 0) {
-                        models = models.filter((m) => selectedParsed.includes(m));
-                      }
+                      models = models.filter((m) => selectedParsed.includes(m));
                     } catch (e) {
                       console.error("Failed to parse selected models", e);
                     }
                   }
 
-                  const filteredModels = models.filter((m) =>
-                    m.toLowerCase().includes(modelSearchQuery.toLowerCase())
-                  );
+                  const searchKeywords = modelSearchQuery.toLowerCase().split(/\s+/).filter(Boolean);
+                  const filteredModels = models.filter((m) => {
+                    if (searchKeywords.length === 0) return true;
+                    return searchKeywords.every(kw => m.toLowerCase().includes(kw));
+                  });
 
                   return (
                     <>

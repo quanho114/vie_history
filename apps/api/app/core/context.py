@@ -20,6 +20,11 @@ openai_base_url_var = contextvars.ContextVar("openai_base_url", default=None)
 ollama_url_var = contextvars.ContextVar("ollama_url", default=None)
 ollama_model_var = contextvars.ContextVar("ollama_model", default=None)
 
+# 9Router config
+router_key_var = contextvars.ContextVar("router_key", default=None)
+router_model_var = contextvars.ContextVar("router_model", default=None)
+router_url_var = contextvars.ContextVar("router_url", default=None)
+
 # RAG & LLM parameter config
 rag_mode_var = contextvars.ContextVar("rag_mode", default=None)
 chunk_limit_var = contextvars.ContextVar("chunk_limit", default=None)

@@ -3,13 +3,13 @@ import { useAuthStore } from "@/stores/authStore"
 
 export function NotFoundPage() {
   const navigate = useNavigate()
-  const { isAuthenticated, user } = useAuthStore()
+  const { isAuthenticated } = useAuthStore()
 
   const handleGoHome = () => {
     if (!isAuthenticated) {
       navigate("/login", { replace: true })
     } else {
-      navigate(user?.role === "admin" ? "/admin" : "/chat", { replace: true })
+      navigate("/chat", { replace: true })
     }
   }
 

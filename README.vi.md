@@ -10,6 +10,24 @@ HistoriAI là một hệ thống AI học thuật nghiên cứu theo mô hình *
 
 ---
 
+## 🎯 Scope MVP cho Seminar
+
+Scope demo hiện tại được thu gọn về mục tiêu: **xây dựng hệ thống Agentic AI hỗ trợ tra cứu lịch sử Việt Nam**.
+
+Luồng demo khuyến nghị:
+
+1. Nạp Wikipedia hoặc upload tài liệu lịch sử vào kho tư liệu nguồn.
+2. Hệ thống chunk, embed, index vào bộ truy xuất hybrid.
+3. Người dùng hỏi đáp trong màn hình Agentic AI.
+4. Theo dõi planner, tool selection, evidence building, claim verification, strict critic và retry loop trong trace.
+5. Đối chiếu câu trả lời kèm citation và xem kết quả đánh giá/eval nếu có.
+
+MVP đã được hard-prune khỏi app chính để tránh gây nhiễu khi demo. Frontend hiện chỉ giữ **Hỏi đáp Agentic** và **Tư liệu nguồn**. Các module **Brain Builder/Biên dịch Tri thức**, **Duyệt Wiki**, **Tiến hóa Tri thức**, **Admin nâng cao**, **Wiki Lịch sử**, **Dòng thời gian** và **Bản đồ tri thức** không còn nằm trong router/sidebar frontend MVP. Backend vẫn giữ một số model/migration lịch sử để không phá database dev, nhưng các API experimental như `/api/v1/brain`, `/api/v1/wiki/pages`, `/api/v1/timeline`, `/api/v1/graph`, `/api/v1/admin` và MCP Second Brain đã bị loại khỏi API surface chính.
+
+Future work có thể phục hồi Wiki/Timeline/Graph dưới dạng read-only sau khi có dữ liệu và quy trình kiểm chứng ổn định. Phase hard-prune này không claim các module experimental đã production-ready và không mở rộng pipeline Brain Builder.
+
+---
+
 ## ⚡ Các Điểm Nhấn Công Nghệ Cốt Lõi
 
 *   **Bộ máy Tìm kiếm Lai (Hybrid Retrieval Engine)**: Kết hợp tìm kiếm lexical chính xác qua Meilisearch (BM25) và tìm kiếm semantic ngữ nghĩa qua Qdrant (Dense Vectors). Kết quả được hợp nhất bằng thuật toán **Reciprocal Rank Fusion (RRF)** đảm bảo độ phủ thông tin tối đa.

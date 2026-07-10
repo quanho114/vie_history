@@ -577,6 +577,35 @@ button:focus-visible {
   display: inline !important;
 }
 
+/* Markdown tables */
+.markdown-content table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+}
+
+.markdown-content thead {
+  background: var(--surface-soft) !important;
+}
+
+.markdown-content th,
+.markdown-content td {
+  border-bottom: 1px solid var(--hairline-soft) !important;
+  padding: 10px 12px !important;
+  text-align: left !important;
+  vertical-align: top !important;
+}
+
+.markdown-content th {
+  color: var(--ink) !important;
+  font-weight: 700 !important;
+}
+
+.markdown-content tr:last-child td {
+  border-bottom: 0 !important;
+}
+
 /* Blockquotes (Summary section) */
 .markdown-content blockquote {
   border-left: 4px solid var(--coral) !important;

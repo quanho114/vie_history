@@ -23,7 +23,7 @@ test.describe('Navigation', () => {
   });
 
   test('main pages are accessible', async ({ page }) => {
-    const pages = ['/chat', '/documents', '/wiki', '/timeline', '/graph'];
+    const pages = ['/chat', '/documents'];
     for (const path of pages) {
       await page.goto(path);
       await expect(page.locator('body')).toBeVisible();

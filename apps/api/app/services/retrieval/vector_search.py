@@ -51,6 +51,28 @@ class VectorSearch:
                     ),
                 )
                 logger.info("collection_created", collection=self.collection_name)
+            else:
+                info = self._client.get_collection(self.collection_name)
+                vectors_config = info.config.params.vectors
+                existing_size = getattr(vectors_config, "size", None)
+                if existing_size is None and isinstance(vectors_config, dict):
+                    existing_size = vectors_config.get("size")
+                if existing_size is not None and int(existing_size) != int(self.vector_size):
+                    logger.warning(
+                        "collection_vector_size_mismatch_recreating",
+                        collection=self.collection_name,
+                        existing_size=existing_size,
+                        expected_size=self.vector_size,
+                    )
+                    self._client.delete_collection(self.collection_name)
+                    self._client.create_collection(
+                        collection_name=self.collection_name,
+                        vectors_config=models.VectorParams(
+                            size=self.vector_size,
+                            distance=models.Distance.COSINE,
+                        ),
+                    )
+                    logger.info("collection_recreated", collection=self.collection_name)
         except Exception as e:
             logger.error("collection_check_error", error=str(e))
 
@@ -93,15 +115,16 @@ class VectorSearch:
             if filters:
                 must_conditions = []
                 if "year_from" in filters or "year_to" in filters:
-                    year_from = filters.get("year_from", 1945)
-                    year_to = filters.get("year_to", 1975)
+                    year_from = filters.get("year_from")
+                    year_to = filters.get("year_to")
+                    year_range = models.Range(
+                        gte=year_from if year_from is not None else None,
+                        lte=year_to if year_to is not None else None,
+                    )
                     must_conditions.append(
                         models.FieldCondition(
                             key="year",
-                            range=models.Range(
-                                gte=year_from,
-                                lte=year_to,
-                                            ),
+                            range=year_range,
                         )
                     )
                 if "document_id" in filters:

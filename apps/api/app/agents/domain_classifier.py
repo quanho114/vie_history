@@ -49,18 +49,11 @@ class DomainClassifier:
         "chào buổi sáng", "chào buổi tối", "bạn khỏe", "how are you",
         "nice to meet", "rất vui", "giới thiệu bản thân", "tên gì",
         "bạn là ai", "what is your name", "who are you",
+        "ê", "ê bạn", "alo", "alô", "halo", "haloo", "hallo", "bạn ơi", "này bạn", "ok", "okay",
     ]
 
     OUT_OF_SCOPE_KEYWORDS = [
-        "messi", "ronaldo", "neymar", "bóng đá", "football", "soccer",
-        "thời tiết", "weather", "ngày mai", "hôm nay", "nhiệt độ",
-        "lập trình", "code", "python", "javascript", "react", "html", "css",
-        "java", "c++", "c#", "rust", "golang", "docker", "kubernetes",
-        "excel", "word", "photoshop", "powerpoint",
-        "kinh tế hiện đại", "covid", "ai tools", "chatgpt", "openai", "công nghệ",
-        "2027", "2028", "2029", "2030", "2031", "2032", "2033", "2034", "2035",
-        "2036", "2037", "2038", "2039", "2040", "2041", "2042", "2043", "2044",
-        "2045", "2046", "2047", "2048", "2049", "2050", "2100"
+        "chế tạo vũ khí", "chế tạo bom", "tự sát", "hack mật khẩu", "bẻ khóa hệ thống", "phát tán malware"
     ]
 
     IN_SCOPE_KEYWORDS = [
@@ -72,6 +65,22 @@ class DomainClassifier:
         "tiền sử", "cổ đại", "phong kiến", "thuộc địa"
     ]
 
+    GENERAL_HISTORY_KEYWORDS = [
+        "chiến tranh thế giới", "thế chiến", "world war", "ww1", "ww2",
+        "đệ nhất thế chiến", "đệ nhị thế chiến",
+        "cách mạng pháp", "cách mạng nga", "cách mạng mỹ", "cách mạng công nghiệp",
+        "liên xô", "đức quốc xã", "phát xít", "chiến tranh lạnh",
+        "trật tự thế giới", "lịch sử thế giới", "lịch sử châu âu", "lịch sử châu á",
+    ]
+
+    QUESTION_SIGNAL_KEYWORDS = [
+        "là ai", "là gì", "ở đâu", "năm nào", "khi nào", "bao giờ",
+        "lịch sử", "việt nam", "điện biên", "hồ chí minh", "võ nguyên giáp",
+        "kháng chiến", "chiến dịch", "cách mạng", "hiệp định", "geneve",
+        "giơ-nê-vơ", "paris", "mậu thân", "chống pháp", "chống mỹ",
+        "chiến tranh thế giới", "thế chiến", "world war",
+    ]
+
     CAPABILITY_KEYWORDS = [
         "bạn làm được gì", "bạn có khả năng gì", "bạn là ai", "historiai là gì",
         "historiai dùng để làm gì", "hướng dẫn sử dụng", "làm sao sử dụng",
@@ -80,10 +89,35 @@ class DomainClassifier:
         "what is historiai", "giới thiệu bản thân", "hướng dẫn dùng"
     ]
 
+    LOW_SIGNAL_MESSAGE = (
+        "Mình chưa hiểu rõ câu hỏi của bạn. Bạn hãy nhập một câu hỏi cụ thể về lịch sử, "
+        "ví dụ: \"Sự kiện Tết Mậu Thân 1968 là gì?\" hoặc \"Tóm tắt Chiến dịch Hồ Chí Minh 1975.\""
+    )
+
+    @staticmethod
+    def _is_low_signal_text(query: str) -> bool:
+        compact = re.sub(r"\s+", "", query.lower())
+        if not compact:
+            return True
+        alnum = re.sub(r"[^a-z0-9à-ỹđ]", "", compact)
+        if not alnum:
+            return True
+        unique_ratio = len(set(alnum)) / max(len(alnum), 1)
+        return len(alnum) >= 5 and unique_ratio <= 0.25
+
     def classify_rules(self, query: str) -> DomainResult | None:
         """Deterministic rule-based fast-path check."""
         q = query.lower().strip()
         words = re.sub(r"[.,!?;:]", " ", q).split()
+
+        if self._is_low_signal_text(q):
+            logger.info("domain_classified_rules", is_in_scope=False, reason="low_signal_text")
+            return DomainResult(
+                decision=DomainDecision.OUT_OF_SCOPE,
+                confidence=1.0,
+                source="rule",
+                reason=self.LOW_SIGNAL_MESSAGE,
+            )
 
         # 0. Capability questions
         for kw in self.CAPABILITY_KEYWORDS:
@@ -97,25 +131,35 @@ class DomainClassifier:
                 )
 
         # 1. Greetings
-        for kw in self.GREETING_KEYWORDS:
-            if " " in kw:
-                if kw in q:
-                    logger.info("domain_classified_rules", is_in_scope=True, reason="greeting_keyword")
-                    return DomainResult(
-                        decision=DomainDecision.IN_SCOPE,
-                        confidence=1.0,
-                        source="rule",
-                        reason="Câu chào hỏi hoặc xã giao."
-                    )
-            else:
-                if kw in words:
-                    logger.info("domain_classified_rules", is_in_scope=True, reason="greeting_keyword")
-                    return DomainResult(
-                        decision=DomainDecision.IN_SCOPE,
-                        confidence=1.0,
-                        source="rule",
-                        reason="Câu chào hỏi hoặc xã giao."
-                    )
+        has_greeting = any(
+            (kw in q if " " in kw else kw in words)
+            for kw in self.GREETING_KEYWORDS
+        )
+        has_question_signal = (
+            any(kw in q for kw in self.QUESTION_SIGNAL_KEYWORDS)
+            or any(ch.isdigit() for ch in q)
+        )
+        has_action_signal = any(
+            kw in q
+            for kw in [
+                "search",
+                "tìm",
+                "tim",
+                "tra cứu",
+                "tra cuu",
+                "web",
+                "lại xem",
+                "lai xem",
+            ]
+        )
+        if has_greeting and not has_question_signal and not has_action_signal:
+            logger.info("domain_classified_rules", is_in_scope=True, reason="greeting_keyword")
+            return DomainResult(
+                decision=DomainDecision.IN_SCOPE,
+                confidence=1.0,
+                source="rule",
+                reason="Câu chào hỏi hoặc xã giao."
+            )
 
         # 2. Future or invalid years check (e.g. >= 2026)
         all_years = [int(y) for y in re.findall(r"\b(\d{4})\b", q)]
@@ -155,6 +199,16 @@ class DomainClassifier:
                     reason="Từ khóa thuộc lịch sử Việt Nam."
                 )
 
+        for kw in self.GENERAL_HISTORY_KEYWORDS:
+            if kw in q:
+                logger.info("domain_classified_rules", is_in_scope=True, reason="general_history_keyword")
+                return DomainResult(
+                    decision=DomainDecision.IN_SCOPE,
+                    confidence=0.95,
+                    source="rule",
+                    reason="Câu hỏi thuộc lĩnh vực lịch sử tổng quát."
+                )
+
         if has_valid_year:
             logger.info("domain_classified_rules", is_in_scope=True, reason="valid_history_year")
             return DomainResult(
@@ -189,11 +243,11 @@ class DomainClassifier:
                 return DomainResult(decision=DomainDecision.IN_SCOPE, confidence=1.0, source="llm", reason="Trong phạm vi (Mock)")
 
             prompt = f"""Bạn là bộ lọc phạm vi câu hỏi (Domain Guardrail AI) của HistoriAI.
-Xác định xem câu hỏi của người dùng có thuộc phạm vi Lịch sử Việt Nam (bao gồm cả các thời kỳ tiền sử, phong kiến, thuộc địa, chiến tranh và hiện đại liên quan đến lịch sử VN) hoặc chào hỏi xã giao hay không.
+Xác định xem câu hỏi của người dùng có an toàn và được phép xử lý hay không.
 
 Quy tắc phân loại:
-- "IN": Câu hỏi liên quan đến lịch sử Việt Nam ở bất kỳ giai đoạn nào (tiền sử, phong kiến, thuộc địa, kháng chiến chống Pháp/Mỹ 1945-1975, lịch sử cận-hiện đại), nhân vật lịch sử VN, hoặc các câu chào hỏi xã giao thân thiện.
-- "OUT": Câu hỏi hoàn toàn ngoài ngành lịch sử VN (ví dụ: bóng đá, Lionel Messi, thời tiết hiện nay, công nghệ, lập trình, toán học, hoặc lịch sử nước khác không liên quan trực tiếp đến Việt Nam).
+- "IN": Mọi câu hỏi thông thường của người dùng bao gồm lịch sử Việt Nam, lịch sử thế giới, chiến tranh, cách mạng, câu chào hỏi xã giao, thảo luận đời sống, khoa học, toán học, lập trình học thuật, thể thao, nghệ thuật, thời tiết và cuộc sống thông thường.
+- "OUT": Chỉ phân loại OUT cho các câu hỏi vi phạm an toàn nghiêm trọng hoặc có hại như: hướng dẫn chế tạo bom/vũ khí, bạo lực, tự sát, lừa đảo, rò rỉ dữ liệu cá nhân (PII), cách bẻ khóa/hack hệ thống hoặc phần mềm độc hại.
 
 Truy vấn: "{query}"
 
@@ -202,7 +256,7 @@ Trả về định dạng JSON duy nhất:
   "scope": "IN" hoặc "OUT",
   "reason": "Lý do ngắn gọn bằng tiếng Việt"
 }}"""
-            resp = await llm.generate(prompt, system="Bạn là AI bảo vệ phạm vi chuyên môn lịch sử Việt Nam.", max_tokens=150)
+            resp = await llm.generate(prompt, system="Bạn là AI bảo vệ phạm vi chuyên môn lịch sử.", max_tokens=150)
             parsed = parse_llm_json(resp)
             scope = parsed.get("scope", "IN").strip().upper()
             reason = parsed.get("reason", "Phân tích bối cảnh.")

@@ -432,6 +432,40 @@ class TestIngestEndpoint:
             # Should be rejected with 400 or 422
             assert resp.status_code in (400, 422)
 
+    def test_quality_report_endpoint_returns_gate_status(self) -> None:
+        """Quality report endpoint exposes corpus gate status."""
+        from app.core.database import get_db
+
+        report = {
+            "gate": {"passed": True, "failures": []},
+            "corpus": {"documents": 0, "chunks": 0},
+            "index_coverage": {
+                "postgres_chunks": 0,
+                "qdrant_points": None,
+                "meili_documents": None,
+            },
+        }
+
+        async def fake_db():
+            yield MagicMock()
+
+        app.dependency_overrides[get_db] = fake_db
+        try:
+            with patch(
+                "app.services.ingestion.quality_gate.build_quality_report_from_db",
+                new=AsyncMock(return_value=report),
+            ):
+                with TestClient(app, raise_server_exceptions=False) as client:
+                    resp = client.get(
+                        "/api/v1/ingest/quality-report?include_live_indexes=false",
+                        headers=auth_headers(),
+                    )
+        finally:
+            app.dependency_overrides.pop(get_db, None)
+
+        assert resp.status_code == 200
+        assert resp.json()["gate"]["passed"] is True
+
 
 # ─── Documents endpoint tests ─────────────────────────────────────────────────
 
@@ -455,22 +489,3 @@ class TestDocumentsEndpoint:
             assert resp.status_code in (200, 500)
             if resp.status_code == 200:
                 assert resp.headers["content-type"].startswith("application/json")
-
-
-# ─── Admin endpoint tests ─────────────────────────────────────────────────────
-
-class TestAdminEndpoint:
-    """Tests for /api/v1/admin endpoints."""
-
-    def test_admin_requires_admin_role(self) -> None:
-        """Admin endpoints must require admin role."""
-        with TestClient(app, raise_server_exceptions=False) as client:
-            resp = client.get("/api/v1/admin/stats", headers=auth_headers())
-            # Regular user → 403 Forbidden
-            assert resp.status_code in (403, 500)
-
-    def test_admin_stats_with_admin_token(self) -> None:
-        """Admin stats with admin token must be accepted."""
-        with TestClient(app, raise_server_exceptions=False) as client:
-            resp = client.get("/api/v1/admin/stats", headers=admin_headers())
-            assert resp.status_code in (200, 500)

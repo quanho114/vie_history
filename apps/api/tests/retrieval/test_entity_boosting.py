@@ -43,3 +43,28 @@ async def test_entity_boosting_alias():
     # Rerank score of Quang Trung (0.7) boosted by 1.25x = 0.875
     assert boosted[2]["id"] == "2"
     assert boosted[2]["rerank_score"] == pytest.approx(0.875)
+
+
+def test_explicit_document_title_filter_drops_off_topic_results():
+    service = QueryService()
+    results = [
+        {
+            "id": "dbp",
+            "document_title": "Chiến dịch Điện Biên Phủ",
+            "content": "Kế hoạch Navarre.",
+            "rerank_score": 0.99,
+        },
+        {
+            "id": "hcm",
+            "document_title": "Chiến dịch Hồ Chí Minh",
+            "content": "Ngày 26 tháng 4 năm 1975.",
+            "rerank_score": 0.40,
+        },
+    ]
+
+    focused = service._filter_to_explicit_document_title(
+        "Chiến dịch Hồ Chí Minh đang có những sự kiện gì?",
+        results,
+    )
+
+    assert [item["id"] for item in focused] == ["hcm"]

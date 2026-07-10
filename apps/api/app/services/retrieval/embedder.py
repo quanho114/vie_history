@@ -1,6 +1,8 @@
 """Embedding service using sentence-transformers."""
 
+import hashlib
 import os
+import re
 from typing import Any
 
 import numpy as np
@@ -17,7 +19,8 @@ os.environ.setdefault("MKL_NUM_THREADS", "2")
 logger = get_logger("embedder")
 
 
-_GLOBAL_MODEL = None
+_GLOBAL_MODELS: dict[tuple[str, str], Any] = {}
+_TOKEN_RE = re.compile(r"[\wÀ-ỹ]+", re.UNICODE)
 
 
 class Embedder:
@@ -34,6 +37,7 @@ class Embedder:
     ):
         self.model_name = model_name or settings.EMBEDDING_MODEL
         self.batch_size = batch_size or 8  # Small batch to avoid spawning DataLoader workers
+        self.backend = settings.EMBEDDING_BACKEND
         
         if device is None:
             try:
@@ -51,23 +55,27 @@ class Embedder:
 
     async def load(self) -> None:
         """Load the embedding model."""
-        global _GLOBAL_MODEL
-        if _GLOBAL_MODEL is None:
+        if self.backend == "hashing":
+            return
+        key = (self.model_name, self.device)
+        if key not in _GLOBAL_MODELS:
             logger.info("loading_embedder", model=self.model_name)
             from sentence_transformers import SentenceTransformer
-            _GLOBAL_MODEL = SentenceTransformer(self.model_name, device=self.device)
+            _GLOBAL_MODELS[key] = SentenceTransformer(self.model_name, device=self.device)
             logger.info("embedder_loaded", model=self.model_name)
 
     @property
     def model(self):
         """Get the model (lazy loading)."""
-        global _GLOBAL_MODEL
-        if _GLOBAL_MODEL is None:
+        if self.backend == "hashing":
+            raise RuntimeError("Hashing embedding backend does not use a sentence-transformers model")
+        key = (self.model_name, self.device)
+        if key not in _GLOBAL_MODELS:
             logger.info("lazy_loading_embedder", model=self.model_name)
             from sentence_transformers import SentenceTransformer
-            _GLOBAL_MODEL = SentenceTransformer(self.model_name, device=self.device)
+            _GLOBAL_MODELS[key] = SentenceTransformer(self.model_name, device=self.device)
             logger.info("lazy_embedder_loaded", model=self.model_name)
-        return _GLOBAL_MODEL
+        return _GLOBAL_MODELS[key]
 
     def embed(self, texts: list[str]) -> np.ndarray:
         """
@@ -82,6 +90,9 @@ class Embedder:
         if not texts:
             return np.array([])
 
+        if self.backend == "hashing":
+            return self._hashing_embed(texts)
+
         embeddings = self.model.encode(
             texts,
             batch_size=self.batch_size,
@@ -92,6 +103,32 @@ class Embedder:
             # which would consume ~2GB RAM and 85% CPU, blocking the entire server
         )
         return embeddings
+
+    def _hashing_embed(self, texts: list[str]) -> np.ndarray:
+        """
+        Generate deterministic normalized vectors without external model runtime.
+
+        This fallback keeps ingestion/retrieval non-blocking when local
+        sentence-transformers or Torch runtime hangs. It is less semantic than a
+        trained embedding model, but preserves dense-index plumbing and gives
+        stable lexical-semantic overlap signals for hybrid retrieval.
+        """
+        dim = self.get_dimension()
+        vectors = np.zeros((len(texts), dim), dtype=np.float32)
+        for row, text in enumerate(texts):
+            tokens = _TOKEN_RE.findall(text.lower())
+            if not tokens:
+                continue
+            for token in tokens:
+                digest = hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest()
+                value = int.from_bytes(digest, byteorder="little", signed=False)
+                index = value % dim
+                sign = 1.0 if (value >> 63) == 0 else -1.0
+                vectors[row, index] += sign
+            norm = np.linalg.norm(vectors[row])
+            if norm > 0:
+                vectors[row] /= norm
+        return vectors
 
     async def embed_async(self, texts: list[str]) -> np.ndarray:
         """

@@ -28,6 +28,8 @@ def _query_cache_key(query: str, filters: dict | None = None) -> str:
         openai_model_var,
         openai_key_var,
         ollama_model_var,
+        router_model_var,
+        router_key_var,
     )
 
     normalized = _normalize_query(query)
@@ -39,12 +41,14 @@ def _query_cache_key(query: str, filters: dict | None = None) -> str:
         "openai": openai_model_var.get() or settings.OPENAI_MODEL,
         "openrouter": openai_model_var.get() or settings.OPENAI_MODEL,
         "ollama": ollama_model_var.get() or settings.OLLAMA_MODEL,
+        "9router": router_model_var.get() or "gpt-4o",
     }.get(provider, "")
     api_key = {
         "gemini": gemini_key_var.get(),
         "groq": groq_key_var.get(),
         "openai": openai_key_var.get(),
         "openrouter": openai_key_var.get(),
+        "9router": router_key_var.get(),
     }.get(provider) or ""
     key_fingerprint = hashlib.sha256(api_key.encode()).hexdigest()[:8] if api_key else "no-key"
     combined = f"{normalized}|{filters_str}|provider={provider}|model={model}|key={key_fingerprint}"

@@ -151,6 +151,16 @@ class IngestionPipeline:
                     title=source_title,
                     source_url=url,
                 )
+            if fetched.get("source_type"):
+                metadata["source_type"] = fetched.get("source_type")
+            if fetched.get("mode"):
+                metadata["mode"] = fetched.get("mode")
+            if fetched.get("section_title"):
+                metadata["section_title"] = fetched.get("section_title")
+            if fetched.get("section_anchor"):
+                metadata["section_anchor"] = fetched.get("section_anchor")
+            if fetched.get("warnings"):
+                metadata["warnings"] = fetched.get("warnings")
             if tags:
                 metadata["tags"] = list(set(metadata.get("tags", []) + tags))
             stages.append("metadata_extraction")
@@ -282,7 +292,76 @@ class IngestionPipeline:
                 "content": "\n\n".join(c["text"] for c in current_chunk),
             })
 
-        return chunks
+        return self._enforce_chunk_bounds(chunks, chunk_size)
+
+    def _enforce_chunk_bounds(
+        self,
+        chunks: list[dict[str, Any]],
+        chunk_size: int,
+    ) -> list[dict[str, Any]]:
+        """Split oversized chunks and merge tiny fragments for retrieval quality."""
+        max_tokens = max(settings.CHUNK_MAX_TOKENS, chunk_size)
+        min_tokens = max(1, settings.CHUNK_MIN_TOKENS)
+        overlap = max(0, settings.CHUNK_OVERLAP_TOKENS)
+
+        normalized: list[dict[str, Any]] = []
+        for chunk in chunks:
+            words = chunk["content"].split()
+            if not words:
+                continue
+            if len(words) <= max_tokens:
+                normalized.append({**chunk, "content": " ".join(words)})
+                continue
+
+            step = max(1, chunk_size - overlap)
+            start = 0
+            while start < len(words):
+                window = words[start : start + chunk_size]
+                if not window:
+                    break
+                normalized.append({
+                    **chunk,
+                    "content": " ".join(window),
+                })
+                if start + chunk_size >= len(words):
+                    break
+                start += step
+
+        merged: list[dict[str, Any]] = []
+        i = 0
+        while i < len(normalized):
+            chunk = {**normalized[i]}
+            tokens = len(chunk["content"].split())
+            if tokens < min_tokens and i + 1 < len(normalized):
+                next_chunk = normalized[i + 1]
+                combined = f"{chunk['content']}\n\n{next_chunk['content']}".strip()
+                if len(combined.split()) <= max_tokens:
+                    merged.append({**chunk, "content": combined})
+                    i += 2
+                    continue
+            if tokens < min_tokens and merged:
+                previous = merged[-1]
+                combined = f"{previous['content']}\n\n{chunk['content']}".strip()
+                if len(combined.split()) <= max_tokens:
+                    previous["content"] = combined
+                    i += 1
+                    continue
+            merged.append(chunk)
+            i += 1
+
+        if len(merged) >= 2 and len(merged[-1]["content"].split()) < min_tokens:
+            tail = merged.pop()
+            combined = f"{merged[-1]['content']}\n\n{tail['content']}".strip()
+            if len(combined.split()) <= max_tokens:
+                merged[-1]["content"] = combined
+            else:
+                merged.append(tail)
+
+        return [
+            {**chunk, "index": index}
+            for index, chunk in enumerate(merged)
+            if chunk["content"].strip()
+        ]
 
     def _split_by_heading(self, markdown: str) -> list[dict[str, str]]:
         """Split markdown by headings."""

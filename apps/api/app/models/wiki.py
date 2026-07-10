@@ -383,7 +383,7 @@ class BrainReviewPlan(Base):
 
 
 class WikiPageDraft(Base):
-    """A proposed edit or creation of a WikiPage awaiting approval."""
+    """Deprecated wiki draft table kept for migration compatibility."""
 
     __tablename__ = "wiki_page_drafts"
     __table_args__ = (
@@ -439,4 +439,3 @@ class WikiPageDraft(Base):
 
     def __repr__(self) -> str:
         return f"<WikiPageDraft slug={self.slug} status={self.status}>"
-

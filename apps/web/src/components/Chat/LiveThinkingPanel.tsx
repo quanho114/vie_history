@@ -28,6 +28,20 @@ interface LiveThinkingPanelProps {
     agent_trace?: AgentTraceItem[]
     total_ms?: number
     workflow?: string
+    verification_result?: {
+      total_claims?: number
+      supported_claims?: number
+      partial_claims?: number
+      unsupported_claims?: string[]
+      claim_support_rate?: number
+      needs_rewrite?: boolean
+    }
+    final_quality_gate?: {
+      pass?: boolean
+      reason?: string
+      claim_support_rate?: number
+      unsupported_claims?: string[]
+    }
   } | null
 }
 
@@ -143,8 +157,13 @@ export function LiveThinkingPanel({ liveTrace, isStreaming, finalTrace }: LiveTh
     : (finalTrace?.agent_trace || liveTrace || [])        // done: use final trace from message
   const totalMs = finalTrace?.total_ms || 0
   const hasSteps = traceItems.length > 0
+  const verification = finalTrace?.verification_result
+  const finalGate = finalTrace?.final_quality_gate
 
   const hasFailed = traceItems.some(step => step.status === "failed")
+  const hasFinalGate = Boolean(finalGate)
+  const isSafeFallback = hasFinalGate && finalGate?.pass === false
+  const hasHardFailure = hasFailed && !hasFinalGate
 
   // Expanded state: always open while streaming, collapsible after done
   const [isExpanded, setIsExpanded] = useState(true)
@@ -271,6 +290,45 @@ export function LiveThinkingPanel({ liveTrace, isStreaming, finalTrace }: LiveTh
             ))}
           </div>
 
+          {!isLive && (verification || finalGate) && (
+            <div
+              className="mt-3 rounded-lg border px-3 py-2"
+              style={{
+                borderColor: "var(--hairline)",
+                backgroundColor: "rgba(255,255,255,0.55)",
+              }}
+            >
+              <div className="flex items-center gap-2">
+                {finalGate?.pass ? (
+                  <CheckCircle className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                ) : (
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                )}
+                <span className="font-semibold text-[11.5px]" style={{ color: "var(--ink)" }}>
+                  Citation verification
+                </span>
+              </div>
+
+              {verification && (
+                <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[10.5px]" style={{ color: "var(--muted)" }}>
+                  <span>Claims: {verification.total_claims ?? 0}</span>
+                  <span>Supported: {verification.supported_claims ?? 0}</span>
+                  <span>Partial: {verification.partial_claims ?? 0}</span>
+                  <span>Unsupported: {verification.unsupported_claims?.length ?? 0}</span>
+                  <span>
+                    Support rate: {Math.round((verification.claim_support_rate ?? finalGate?.claim_support_rate ?? 0) * 100)}%
+                  </span>
+                </div>
+              )}
+
+              {finalGate?.reason && (
+                <p className="mt-1.5 line-clamp-2 text-[10.5px]" style={{ color: "var(--muted)" }}>
+                  {finalGate.reason}
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Live: "processing next step" indicator */}
           {isLive && hasSteps && (
             <div className="flex items-center gap-2 mt-2.5">
@@ -292,11 +350,18 @@ export function LiveThinkingPanel({ liveTrace, isStreaming, finalTrace }: LiveTh
           {/* Done */}
           {!isLive && hasSteps && (
             <div className="flex items-center gap-2 mt-2.5">
-              {hasFailed ? (
+              {hasHardFailure ? (
                 <>
                   <AlertTriangle className="w-3 h-3 text-red-500 flex-shrink-0" />
                   <span className="text-[10px] italic text-red-600">
                     Pipeline bị gián đoạn. Vui lòng kiểm tra lại cấu hình kết nối AI.
+                  </span>
+                </>
+              ) : isSafeFallback ? (
+                <>
+                  <AlertTriangle className="w-3 h-3 text-amber-500 flex-shrink-0" />
+                  <span className="text-[10px] italic" style={{ color: "var(--muted)" }}>
+                    Pipeline hoàn tất, nhưng quality gate chuyển sang trả lời thận trọng vì thiếu bằng chứng.
                   </span>
                 </>
               ) : (
