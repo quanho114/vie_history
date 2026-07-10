@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.cache/
+.coverage
+htmlcov/
+*.egg-info/
+.venv/
+venv/
+apps/api/venv/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+.next/
+apps/web/dist/
+apps/web/playwright-report/
+apps/web/test-results/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Project storage
+storage/uploads/
+storage/vectors/
+storage/*.db
+apps/api/storage/documents/
+apps/api/storage/uploads/
+apps/api/storage/*.db
+evals/results/
+evals/*_report.json
+evals/latest_results.json
+evals/results.json
+evals/latency_benchmark.json
+apps/api/scratch/*.py
+!apps/api/scratch/README.md
+*.log
+celerybeat-schedule
+
+# Superpowers and design specs
+.superpowers/
+docs/superpowers/
+
+# Ignore all markdown files except READMEs
+**/*.md
+!**/README.md
+!**/README.vi.md
+!README.md
+!README.vi.md
+!docs/
+!docs/**/*.md
+docs/superpowers/
+
+# Local/tooling ignore
+.understand-anything/
+storage/documents/
+storage/backups/
+apps/api/storage/backups/
+apps/api/scratch/test_openai_output.txt
+apps/api/scratch/test_output.txt
+
+# Local test dependencies
+.testdeps/
