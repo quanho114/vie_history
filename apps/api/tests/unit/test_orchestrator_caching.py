@@ -5,7 +5,8 @@ from app.core.exceptions import ServiceUnavailableError
 from app.agents.domain_classifier import DomainResult, DomainDecision
 
 @pytest.mark.asyncio
-async def test_orchestrator_unknown_domain_raises_service_unavailable():
+async def test_orchestrator_unknown_domain_raises_service_unavailable(monkeypatch):
+    monkeypatch.setattr("app.core.config.settings.AGENT_ARCH_V2", True)
     orchestrator = AgentOrchestrator()
     mock_classifier = MagicMock()
     mock_classifier.classify_rules.return_value = None
@@ -24,6 +25,7 @@ async def test_orchestrator_unknown_domain_raises_service_unavailable():
 
 @pytest.mark.asyncio
 async def test_orchestrator_credential_checking_caching(monkeypatch):
+    monkeypatch.setattr("app.core.config.settings.AGENT_ARCH_V2", True)
     orchestrator = AgentOrchestrator()
     mock_classifier = MagicMock()
     mock_classifier.classify_rules.return_value = DomainResult(
@@ -40,6 +42,7 @@ async def test_orchestrator_credential_checking_caching(monkeypatch):
     monkeypatch.setattr("app.services.llm.client.get_llm_client", lambda: FakeLLM())
     
     db_mock = MagicMock()
+    monkeypatch.setattr(orchestrator, "_classify_complexity", lambda _query: ("agentic", "factual"))
     with patch.object(orchestrator, "_run_agent_graph", new_callable=AsyncMock) as mock_run:
         mock_run.return_value = {
             "answer": "Geneva Accord was signed in 1954.",
@@ -55,6 +58,7 @@ async def test_orchestrator_credential_checking_caching(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_orchestrator_capability_routing(monkeypatch):
+    monkeypatch.setattr("app.core.config.settings.AGENT_ARCH_V2", True)
     orchestrator = AgentOrchestrator()
     db_mock = MagicMock()
 

@@ -38,27 +38,27 @@ class LangGraphOrchestrator:
         
         self.app = workflow.compile()
 
-    def _classify_intent(self, state: AgentState) -> Dict[str, Any]:
+    async def _classify_intent(self, state: AgentState) -> Dict[str, Any]:
         return {"intent": "factual", "reasoning_trace": ["Classified query intent."]}
 
-    def _plan_steps(self, state: AgentState) -> Dict[str, Any]:
+    async def _plan_steps(self, state: AgentState) -> Dict[str, Any]:
         return {"plan": [{"type": "search", "query": state["query"]}], "reasoning_trace": ["Created plan."]}
 
     async def _retrieve_knowledge(self, state: AgentState) -> Dict[str, Any]:
         # Perform Vector/BM25 retrieval logic
         return {"retrieved_docs": [{"content": "Tài liệu mẫu về chiến dịch Bạch Đằng."}], "reasoning_trace": ["Fetched source documents."]}
 
-    def _verify_evidence(self, state: AgentState) -> Dict[str, Any]:
+    async def _verify_evidence(self, state: AgentState) -> Dict[str, Any]:
         # Temporary logic for state progression
         confidence = 0.8 if state["retry_count"] > 0 else 0.4
         return {"confidence": confidence, "reasoning_trace": [f"Calculated confidence: {confidence}"]}
 
-    def _decide_routing(self, state: AgentState) -> str:
+    async def _decide_routing(self, state: AgentState) -> str:
         if state["confidence"] >= 0.7 or state["retry_count"] >= 2:
             return "sufficient"
         return "insufficient"
 
-    def _re_plan(self, state: AgentState) -> Dict[str, Any]:
+    async def _re_plan(self, state: AgentState) -> Dict[str, Any]:
         return {
             "retry_count": state.get("retry_count", 0) + 1,
             "plan": [{"type": "expanded_search", "query": state["query"]}],

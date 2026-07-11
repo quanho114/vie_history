@@ -107,7 +107,8 @@ async def test_source_audit_workflow_grouping() -> None:
 
 
 @pytest.mark.asyncio
-async def test_orchestrator_answer_stream_generator() -> None:
+async def test_orchestrator_answer_stream_generator(monkeypatch) -> None:
+    monkeypatch.setattr("app.core.config.settings.AGENT_ARCH_V2", True)
     orchestrator = AgentOrchestrator()
     
     async def mock_stream_graph(initial_state, thread_id):
@@ -154,4 +155,3 @@ async def test_orchestrator_answer_stream_generator() -> None:
     assert trace["intent"] == "fast"
     assert trace["workflow"] == "langgraph_multi_agent"
     assert trace["synthesis"]["citation_validation_passed"] is True
-

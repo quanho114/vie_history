@@ -284,10 +284,10 @@ def build_agent_graph(
             "termination_reason": state.get("termination_reason") or "abstained",
         }
 
-    def after_research(state: V2AgentState) -> str:
+    async def after_research(state: V2AgentState) -> str:
         return str(state.get("next_action") or "abstain")
 
-    def after_verify(state: V2AgentState) -> str:
+    async def after_verify(state: V2AgentState) -> str:
         if should_publish(dict(state.get("verification_result") or {})):
             return "final"
         if int(state.get("repair_attempts", 0)) < MAX_REPAIR_ATTEMPTS and state.get("unsupported_claims"):

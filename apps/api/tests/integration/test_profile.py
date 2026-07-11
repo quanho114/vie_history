@@ -87,8 +87,14 @@ class TestUserProfileUpdate:
         self.mock_db.add = MagicMock()
 
         # Apply overrides
-        app.dependency_overrides[get_current_user] = lambda: self.test_user
-        app.dependency_overrides[get_db] = lambda: self.mock_db
+        async def override_current_user():
+            return self.test_user
+
+        async def override_db():
+            return self.mock_db
+
+        app.dependency_overrides[get_current_user] = override_current_user
+        app.dependency_overrides[get_db] = override_db
 
         yield
 

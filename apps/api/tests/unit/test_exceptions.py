@@ -9,7 +9,7 @@ def test_api_key_missing_error_mapping():
     _register_exception_handlers(app)
 
     @app.get("/test-error")
-    def route_raising_error():
+    async def route_raising_error():
         raise APIKeyMissingError(provider="gemini")
 
     client = TestClient(app)

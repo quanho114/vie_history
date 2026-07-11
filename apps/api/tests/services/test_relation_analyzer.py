@@ -1,6 +1,14 @@
+import os
+
 import pytest
 from app.services.graph.relation_analyzer import RelationAnalyzer
 
+
+@pytest.mark.integration
+@pytest.mark.skipif(
+    os.environ.get("RUN_NEO4J_INTEGRATION") != "true",
+    reason="requires RUN_NEO4J_INTEGRATION=true and a reachable Neo4j instance",
+)
 @pytest.mark.asyncio
 async def test_neo4j_multihop():
     analyzer = RelationAnalyzer()

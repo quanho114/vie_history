@@ -2146,6 +2146,19 @@ def route_critic(state: AgentState) -> str:
     return "final_answer_node"
 
 
+async def route_supervisor_async(state: AgentState) -> str:
+    """Avoid LangGraph dispatching the synchronous router to a thread executor."""
+    return route_supervisor(state)
+
+
+async def route_after_reasoning_async(state: AgentState) -> str:
+    return route_after_reasoning(state)
+
+
+async def route_critic_async(state: AgentState) -> str:
+    return route_critic(state)
+
+
 # ------------------------------------------------------------------
 # LangGraph Workflow Construction
 # ------------------------------------------------------------------
@@ -2180,7 +2193,7 @@ workflow.set_entry_point("supervisor_node")
 # Supervisor: conditional routing by plan step + mode
 workflow.add_conditional_edges(
     "supervisor_node",
-    route_supervisor,
+    route_supervisor_async,
     {
         "planner_node": "planner_node",
         "retrieval_node": "retrieval_node",
@@ -2203,7 +2216,7 @@ workflow.add_edge("evidence_builder_node", "supervisor_node")
 # Reasoning: route to critic (agentic) OR memory_consolidation (fast/graph)
 workflow.add_conditional_edges(
     "reasoning_node",
-    route_after_reasoning,
+    route_after_reasoning_async,
     {
         "claim_extractor_node": "claim_extractor_node",
     },
@@ -2215,7 +2228,7 @@ workflow.add_edge("citation_verifier_node", "critic_node")
 # Critic: replanning (agentic) OR memory consolidation
 workflow.add_conditional_edges(
     "critic_node",
-    route_critic,
+    route_critic_async,
     {
         "query_rewrite_node": "query_rewrite_node",
         "final_answer_node": "final_answer_node",

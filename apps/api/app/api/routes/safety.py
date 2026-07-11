@@ -90,7 +90,7 @@ class AnomalySummaryResponse(BaseModel):
 # ─── Safety Dependency ────────────────────────────────────────────────────────
 
 
-def get_safety_integration():
+async def get_safety_integration():
     """Dependency to get safety integration."""
     from app.services.agent.safety_integration import get_safety_integration
     return get_safety_integration()
