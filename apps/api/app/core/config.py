@@ -116,7 +116,9 @@ class Settings(BaseSettings):
     ENABLE_VERIFICATION: bool = True
     ENABLE_NLI_VERIFICATION: bool = False
     CITATION_VERIFICATION_TIMEOUT_SECONDS: float = Field(default=8.0, ge=1.0, le=60.0)
-    AGENT_ARCH_V2: bool = True
+    AGENT_ARCH_V2: bool = False
+    ENABLE_DEEP_RESEARCH: bool = False
+    ENABLE_GRAPH_TOOL: bool = False
 
     # === WEB SEARCH FALLBACK ===
     ENABLE_WEB_SEARCH_FALLBACK: bool = False

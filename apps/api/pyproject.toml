@@ -56,6 +56,7 @@ dependencies = [
     "structlog>=24.0.0",
     "neo4j>=5.18.0",
     "langgraph>=0.1.0",
+    "langgraph-checkpoint-postgres>=2.0.0",
 ]
 
 [project.optional-dependencies]

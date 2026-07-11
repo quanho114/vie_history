@@ -51,9 +51,12 @@ def _query_cache_key(query: str, filters: dict | None = None) -> str:
         "9router": router_key_var.get(),
     }.get(provider) or ""
     key_fingerprint = hashlib.sha256(api_key.encode()).hexdigest()[:8] if api_key else "no-key"
-    combined = f"{normalized}|{filters_str}|provider={provider}|model={model}|key={key_fingerprint}"
+    architecture_version = "v2" if settings.AGENT_ARCH_V2 else "v1"
+    combined = f"{normalized}|{filters_str}|provider={provider}|model={model}|key={key_fingerprint}|arch={architecture_version}"
     digest = hashlib.sha256(combined.encode()).hexdigest()[:16]
-    return f"query_cache:{digest}"
+    from app.agents.common.cache import architecture_cache_key
+
+    return architecture_cache_key(f"query_cache:{digest}", architecture_version)
 
 
 class QueryCache:

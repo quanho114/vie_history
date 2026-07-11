@@ -1,12 +1,15 @@
 """Arq worker tasks for async background processing."""
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from arq import cron
 from arq.connections import RedisSettings
 from pydantic import BaseModel
+
+logger = logging.getLogger(__name__)
 
 
 class TaskContext(BaseModel):
@@ -17,33 +20,53 @@ class TaskContext(BaseModel):
 
 async def process_ingest_batch(
     ctx: dict[str, Any],
-    job_id: str,
-    urls: list[str],
+    batch_id: str,
+    ingest_job_ids: list[str],
     user_id: str,
+    idempotency_key: str,
 ) -> dict[str, Any]:
-    """Process a batch of URLs for ingestion.
+    """Process persisted ingestion jobs without serializing source payloads.
 
     Args:
         ctx: Arq task context (contains redis_url)
-        job_id: Unique job identifier
-        urls: List of URLs to ingest
+        batch_id: Persistent batch identifier
+        ingest_job_ids: Persistent ingestion job identifiers
         user_id: User who initiated the ingestion
+        idempotency_key: Caller-generated key preventing duplicate execution
 
     Returns:
-        Summary dict with processed count and per-URL results
+        Summary dict with processed count and per-job results
     """
     from app.core.database import async_session
+    from app.models.ingest_job import IngestJob
     from app.services.ingestion.service import IngestService
+    from sqlalchemy import select
+
+    redis = ctx.get("redis")
+    idempotency_cache_key = f"arq:ingest:{idempotency_key}"
+    if redis is not None:
+        acquired = await redis.set(idempotency_cache_key, batch_id, ex=86400, nx=True)
+        if not acquired:
+            return {"batch_id": batch_id, "status": "duplicate", "processed": 0, "results": []}
 
     service = IngestService()
     results = []
 
     async with async_session() as db:
-        for url in urls:
+        for ingest_job_id in ingest_job_ids:
             try:
-                job = await service.ingest_url(db=db, url=url, user_id=user_id)
+                stored = await db.execute(select(IngestJob).where(IngestJob.id == ingest_job_id))
+                persisted_job = stored.scalar_one_or_none()
+                if persisted_job is None or persisted_job.source_type != "url":
+                    results.append({"job_id": ingest_job_id, "status": "error", "error": "invalid_persistent_job"})
+                    continue
+                job = await service.ingest_url(
+                    db=db,
+                    url=persisted_job.source_input,
+                    user_id=user_id,
+                    job_id=ingest_job_id,
+                )
                 results.append({
-                    "url": url,
                     "status": "success" if job.status == "done" else "failed",
                     "job_id": job.id,
                     "stage": job.stage,
@@ -51,17 +74,17 @@ async def process_ingest_batch(
                 })
             except Exception as e:
                 results.append({
-                    "url": url,
+                    "job_id": ingest_job_id,
                     "status": "error",
                     "error": str(e),
                 })
 
-    processed = len(urls)
+    processed = len(ingest_job_ids)
     succeeded = sum(1 for r in results if r["status"] == "success")
     failed = processed - succeeded
 
     return {
-        "job_id": job_id,
+        "batch_id": batch_id,
         "processed": processed,
         "succeeded": succeeded,
         "failed": failed,
@@ -204,8 +227,8 @@ async def retry_failed_ingest_jobs(ctx: dict[str, Any]) -> dict[str, Any]:
                         user_id=user_id,
                     )
                     retried += 1
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("Failed to retry ingest job %s: %s", job.id, exc)
 
     return {
         "task": "retry_failed_ingest_jobs",

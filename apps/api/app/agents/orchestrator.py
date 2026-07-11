@@ -75,11 +75,23 @@ def _build_initial_state(
     execution_mode: str,
 ) -> dict[str, Any]:
     """Build the initial AgentState dict for agent_graph."""
+    requested_mode = "deep" if execution_mode == "deep_research" else "adaptive"
+    deep_enabled = settings.ENABLE_DEEP_RESEARCH
+    executed_mode = "deep" if requested_mode == "deep" and deep_enabled else "adaptive"
     return {
         "query": query,
+        "original_query": query,
+        "active_query": query,
         "session_id": session_id,
         "filters": filters,
-        "execution_mode": execution_mode,
+        "execution_mode": executed_mode,
+        "requested_mode": requested_mode,
+        "executed_mode": executed_mode,
+        "fallback_reason": (
+            "deep_research_disabled"
+            if requested_mode == "deep" and not deep_enabled
+            else None
+        ),
         "plan": [],
         "current_step": 0,
         "retrieved_chunks": [],
@@ -270,18 +282,8 @@ class AgentOrchestrator:
             logger.warning("cache_store_failed", error=str(exc))
 
     async def _run_memory_consolidation_background(self, state: dict[str, Any]) -> None:
-        """Run memory consolidation as a fire-and-forget background task.
-
-        Called after the answer is streamed to the user so it doesn't block
-        user-facing latency. Extracts knowledge drafts from the final answer
-        and persists them into the knowledge_drafts table for HITL review.
-        """
-        try:
-            from app.agents.agent_graph import memory_consolidation_node
-            await memory_consolidation_node(state)  # type: ignore[arg-type]
-            logger.info("background_memory_consolidation_complete", query=str(state.get("query", ""))[:50])
-        except Exception as exc:
-            logger.warning("background_memory_consolidation_failed", error=str(exc))
+        """Answer-derived memory writes are intentionally disabled in V2."""
+        logger.info("background_memory_consolidation_disabled", query=str(state.get("query", ""))[:50])
 
 
     async def _cache_get(
@@ -331,8 +333,11 @@ class AgentOrchestrator:
 
     async def _run_agent_graph(self, initial_state: dict[str, Any], thread_id: str = "default-thread") -> dict[str, Any]:
         """Execute the LangGraph agent_graph pipeline."""
-        from app.agents.agent_graph import agent_graph
-        config = {"configurable": {"thread_id": thread_id}}
+        from app.agents.factory import get_agent_graph
+
+        agent_graph = get_agent_graph()
+        architecture = "v2" if settings.AGENT_ARCH_V2 else "v1"
+        config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": f"historiai:{architecture}"}}
         return await agent_graph.ainvoke(initial_state, config=config)
 
     async def _stream_agent_graph(
@@ -341,8 +346,11 @@ class AgentOrchestrator:
         thread_id: str = "default-thread",
     ) -> AsyncIterator[dict]:
         """Stream the LangGraph agent_graph pipeline."""
-        from app.agents.agent_graph import agent_graph
-        config = {"configurable": {"thread_id": thread_id}}
+        from app.agents.factory import get_agent_graph
+
+        agent_graph = get_agent_graph()
+        architecture = "v2" if settings.AGENT_ARCH_V2 else "v1"
+        config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": f"historiai:{architecture}"}}
         async for chunk in agent_graph.astream(initial_state, config=config):
             yield chunk
 
@@ -418,9 +426,10 @@ class AgentOrchestrator:
         session_id: str | None = None,
     ) -> AgentResult:
         """Execute the agent pipeline and return a structured result."""
-        if not getattr(settings, "AGENT_ARCH_V2", True):
-            from app.agents.orchestrator_v1 import AgentOrchestrator as AgentOrchestratorV1
-            legacy_orchestrator = AgentOrchestratorV1(enable_safety=self.enable_safety)
+        if not settings.AGENT_ARCH_V2:
+            from app.agents.factory import create_legacy_orchestrator
+
+            legacy_orchestrator = create_legacy_orchestrator(enable_safety=self.enable_safety)
             return await legacy_orchestrator.answer(
                 query=query,
                 db=db,
@@ -825,6 +834,10 @@ class AgentOrchestrator:
         trace_data = {
             "intent": execution_mode,
             "workflow": "langgraph_multi_agent",
+            "architecture_version": "v2",
+            "requested_mode": result_state.get("requested_mode"),
+            "executed_mode": result_state.get("executed_mode"),
+            "fallback_reason": result_state.get("fallback_reason"),
             "agent_trace": result_state.get("agent_trace", []),
             "total_ms": total_ms,
             "synthesis": {
@@ -878,9 +891,10 @@ class AgentOrchestrator:
         Uses agent_graph.astream() for node-level streaming.
         Falls back to minimal streaming if agent_graph fails.
         """
-        if not getattr(settings, "AGENT_ARCH_V2", True):
-            from app.agents.orchestrator_v1 import AgentOrchestrator as AgentOrchestratorV1
-            legacy_orchestrator = AgentOrchestratorV1(enable_safety=self.enable_safety)
+        if not settings.AGENT_ARCH_V2:
+            from app.agents.factory import create_legacy_orchestrator
+
+            legacy_orchestrator = create_legacy_orchestrator(enable_safety=self.enable_safety)
             async for chunk in legacy_orchestrator.answer_stream(
                 query=query,
                 db=db,
@@ -1441,6 +1455,10 @@ class AgentOrchestrator:
             trace_data = {
                 "intent": execution_mode,
                 "workflow": "langgraph_multi_agent",
+                "architecture_version": "v2",
+                "requested_mode": result_state.get("requested_mode"),
+                "executed_mode": result_state.get("executed_mode"),
+                "fallback_reason": result_state.get("fallback_reason"),
                 "agent_trace": result_state.get("agent_trace", []),
                 "total_ms": int((perf_counter() - started) * 1000),
                 "synthesis": {
@@ -1463,12 +1481,7 @@ class AgentOrchestrator:
             yield {"type": "trace", "trace": trace_data}
             yield {"type": "done"}
 
-            # Fire memory consolidation as a non-blocking background task.
-            # This saves 4–6s of user-facing latency — LLM call for knowledge extraction
-            # runs after the answer is already delivered to the client.
-            import asyncio as _asyncio
-            final_state_for_memory = dict(result_state)
-            _asyncio.create_task(self._run_memory_consolidation_background(final_state_for_memory))
+            logger.info("answer_derived_memory_write_skipped", architecture="v2")
 
         except Exception as exc:
             logger.error("agent_graph_stream_failed", error=str(exc), query=query[:50])

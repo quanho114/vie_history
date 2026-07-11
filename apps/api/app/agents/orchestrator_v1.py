@@ -270,18 +270,8 @@ class AgentOrchestrator:
             logger.warning("cache_store_failed", error=str(exc))
 
     async def _run_memory_consolidation_background(self, state: dict[str, Any]) -> None:
-        """Run memory consolidation as a fire-and-forget background task.
-
-        Called after the answer is streamed to the user so it doesn't block
-        user-facing latency. Extracts knowledge drafts from the final answer
-        and persists them into the knowledge_drafts table for HITL review.
-        """
-        try:
-            from app.agents.agent_graph_v1 import memory_consolidation_node
-            await memory_consolidation_node(state)  # type: ignore[arg-type]
-            logger.info("background_memory_consolidation_complete", query=str(state.get("query", ""))[:50])
-        except Exception as exc:
-            logger.warning("background_memory_consolidation_failed", error=str(exc))
+        """Answer-derived memory writes are disabled for every architecture."""
+        logger.info("background_memory_consolidation_disabled", query=str(state.get("query", ""))[:50])
 
 
     async def _cache_get(
@@ -331,8 +321,10 @@ class AgentOrchestrator:
 
     async def _run_agent_graph(self, initial_state: dict[str, Any], thread_id: str = "default-thread") -> dict[str, Any]:
         """Execute the LangGraph agent_graph pipeline."""
-        from app.agents.agent_graph_v1 import agent_graph
-        config = {"configurable": {"thread_id": thread_id}}
+        from app.agents.factory import get_agent_graph
+
+        agent_graph = get_agent_graph()
+        config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": "historiai:v1"}}
         return await agent_graph.ainvoke(initial_state, config=config)
 
     async def _stream_agent_graph(
@@ -341,8 +333,10 @@ class AgentOrchestrator:
         thread_id: str = "default-thread",
     ) -> AsyncIterator[dict]:
         """Stream the LangGraph agent_graph pipeline."""
-        from app.agents.agent_graph_v1 import agent_graph
-        config = {"configurable": {"thread_id": thread_id}}
+        from app.agents.factory import get_agent_graph
+
+        agent_graph = get_agent_graph()
+        config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": "historiai:v1"}}
         async for chunk in agent_graph.astream(initial_state, config=config):
             yield chunk
 
@@ -1440,9 +1434,7 @@ class AgentOrchestrator:
             # Fire memory consolidation as a non-blocking background task.
             # This saves 4–6s of user-facing latency — LLM call for knowledge extraction
             # runs after the answer is already delivered to the client.
-            import asyncio as _asyncio
-            final_state_for_memory = dict(result_state)
-            _asyncio.create_task(self._run_memory_consolidation_background(final_state_for_memory))
+            logger.info("answer_derived_memory_write_skipped", architecture="v1")
 
         except Exception as exc:
             logger.error("agent_graph_stream_failed", error=str(exc), query=query[:50])

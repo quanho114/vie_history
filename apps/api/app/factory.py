@@ -443,9 +443,39 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except Exception as exc:
             logger.error("failed_to_start_ingestion_queue", error=str(exc))
 
+        checkpoint_context = None
+        from app.agents.factory import set_agent_graph
+        from app.agents.v2.checkpoint import postgres_checkpointer
+
+        checkpoint_context = postgres_checkpointer()
+        try:
+            checkpointer = await checkpoint_context.__aenter__()
+            if settings.AGENT_ARCH_V2:
+                from app.agents.v2.workflow import _default_source_reader, build_agent_graph
+
+                persistent_graph = build_agent_graph(
+                    source_reader=_default_source_reader,
+                    checkpointer=checkpointer,
+                ).langgraph
+            else:
+                from app.agents.agent_graph_v1 import workflow as v1_workflow
+
+                persistent_graph = v1_workflow.compile(checkpointer=checkpointer)
+            set_agent_graph(persistent_graph)
+        except Exception as exc:
+            checkpoint_context = None
+            if settings.APP_ENV == "production":
+                raise
+            logger.warning("persistent_agent_checkpoint_unavailable", error=str(exc))
+
         yield
 
         logger.info("historiai_api_shutting_down")
+        if checkpoint_context is not None:
+            from app.agents.factory import set_agent_graph
+
+            set_agent_graph(None)
+            await checkpoint_context.__aexit__(None, None, None)
         try:
             from app.services.ingestion.queue import ingestion_queue_manager
             await ingestion_queue_manager.stop()
