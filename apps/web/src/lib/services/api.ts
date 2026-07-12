@@ -411,6 +411,24 @@ export const benchmarkApi = {
   }): Promise<any> {
     return request("/benchmark/run", {
       method: "POST",
+      headers: {
+        "X-Active-Provider": localStorage.getItem("active_provider") || "gemini",
+        "X-Gemini-Key": sanitizeKey(localStorage.getItem("gemini_key")),
+        "X-Gemini-Model": localStorage.getItem("gemini_model") || "gemini-1.5-pro",
+        "X-Groq-Key": sanitizeKey(localStorage.getItem("groq_key")),
+        "X-Groq-Model": getGroqModel(),
+        "X-OpenAI-Key": sanitizeKey(localStorage.getItem("openai_key")),
+        "X-OpenAI-Model": localStorage.getItem("openai_model") || "gpt-4o",
+        "X-OpenAI-Base-Url": localStorage.getItem("openai_base_url") || "",
+        "X-Ollama-Url": localStorage.getItem("ollama_url") || "http://localhost:11434",
+        "X-Ollama-Model": localStorage.getItem("ollama_model") || "llama3",
+        "X-Router-Key": sanitizeKey(localStorage.getItem("router_key")),
+        "X-Router-Model": localStorage.getItem("router_model") || "gpt-4o",
+        "X-Router-Url": localStorage.getItem("router_url") || "http://localhost:20128/v1",
+        "X-RAG-Mode": localStorage.getItem("rag_mode") || "hybrid",
+        "X-Chunk-Limit": localStorage.getItem("chunk_limit") || "8",
+        "X-LLM-Temperature": localStorage.getItem("llm_temperature") || "0.1",
+      },
       body: JSON.stringify(data),
     })
   },

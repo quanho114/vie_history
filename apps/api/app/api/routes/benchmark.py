@@ -116,13 +116,41 @@ async def start_benchmark(
     await db.commit()
     await db.refresh(run)
 
+    # Collect context data from request headers populated ContextVars
+    from app.core.context import (
+        active_provider_var, gemini_key_var, gemini_model_var,
+        groq_key_var, groq_model_var, openai_key_var, openai_model_var,
+        openai_base_url_var, ollama_url_var, ollama_model_var,
+        router_key_var, router_model_var, router_url_var,
+        rag_mode_var, chunk_limit_var, llm_temperature_var
+    )
+    context_data = {
+        "active_provider": active_provider_var.get(),
+        "gemini_key": gemini_key_var.get(),
+        "gemini_model": gemini_model_var.get(),
+        "groq_key": groq_key_var.get(),
+        "groq_model": groq_model_var.get(),
+        "openai_key": openai_key_var.get(),
+        "openai_model": openai_model_var.get(),
+        "openai_base_url": openai_base_url_var.get(),
+        "ollama_url": ollama_url_var.get(),
+        "ollama_model": ollama_model_var.get(),
+        "router_key": router_key_var.get(),
+        "router_model": router_model_var.get(),
+        "router_url": router_url_var.get(),
+        "rag_mode": rag_mode_var.get(),
+        "chunk_limit": chunk_limit_var.get(),
+        "llm_temperature": llm_temperature_var.get(),
+    }
+
     # Launch background task
     background_tasks.add_task(
         run_benchmark_task,
         run.id,
         sampled_queries,
         current_user.id,
-        async_session
+        async_session,
+        context_data
     )
 
     return run

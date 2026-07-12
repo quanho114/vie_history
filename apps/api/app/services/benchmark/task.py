@@ -9,8 +9,50 @@ async def run_benchmark_task(
     run_id: str,
     queries: list[dict],
     user_id: str | None,
-    db_session_factory
+    db_session_factory,
+    context_data: dict = None
 ):
+    if context_data:
+        from app.core.context import (
+            active_provider_var, gemini_key_var, gemini_model_var,
+            groq_key_var, groq_model_var, openai_key_var, openai_model_var,
+            openai_base_url_var, ollama_url_var, ollama_model_var,
+            router_key_var, router_model_var, router_url_var,
+            rag_mode_var, chunk_limit_var, llm_temperature_var
+        )
+        if context_data.get("active_provider"):
+            active_provider_var.set(context_data["active_provider"])
+        if context_data.get("gemini_key"):
+            gemini_key_var.set(context_data["gemini_key"])
+        if context_data.get("gemini_model"):
+            gemini_model_var.set(context_data["gemini_model"])
+        if context_data.get("groq_key"):
+            groq_key_var.set(context_data["groq_key"])
+        if context_data.get("groq_model"):
+            groq_model_var.set(context_data["groq_model"])
+        if context_data.get("openai_key"):
+            openai_key_var.set(context_data["openai_key"])
+        if context_data.get("openai_model"):
+            openai_model_var.set(context_data["openai_model"])
+        if context_data.get("openai_base_url"):
+            openai_base_url_var.set(context_data["openai_base_url"])
+        if context_data.get("ollama_url"):
+            ollama_url_var.set(context_data["ollama_url"])
+        if context_data.get("ollama_model"):
+            ollama_model_var.set(context_data["ollama_model"])
+        if context_data.get("router_key"):
+            router_key_var.set(context_data["router_key"])
+        if context_data.get("router_model"):
+            router_model_var.set(context_data["router_model"])
+        if context_data.get("router_url"):
+            router_url_var.set(context_data["router_url"])
+        if context_data.get("rag_mode"):
+            rag_mode_var.set(context_data["rag_mode"])
+        if context_data.get("chunk_limit"):
+            chunk_limit_var.set(context_data["chunk_limit"])
+        if context_data.get("llm_temperature"):
+            llm_temperature_var.set(context_data["llm_temperature"])
+
     orchestrator = AgentOrchestrator(enable_safety=False)
     completed = 0
     failed = 0
