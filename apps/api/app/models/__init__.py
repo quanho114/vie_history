@@ -22,6 +22,7 @@ from app.models.graph import KnowledgeNode, KnowledgeEdge
 from app.models.evolution import KnowledgeDraft
 from app.models.reset_request import ResetRequest
 from app.models.audit import AuditLog
+from app.models.benchmark import BenchmarkRun, BenchmarkResult
 
 __all__ = [
     "User",
@@ -50,5 +51,7 @@ __all__ = [
     "KnowledgeDraft",
     "ResetRequest",
     "AuditLog",
+    "BenchmarkRun",
+    "BenchmarkResult",
 ]
 
