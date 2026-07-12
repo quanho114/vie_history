@@ -1,0 +1,159 @@
+import time
+from uuid import uuid4
+from sqlalchemy import update, select, func
+from app.services.benchmark.broker import benchmark_broker
+from app.agents.orchestrator import AgentOrchestrator
+from app.models.benchmark import BenchmarkRun, BenchmarkResult
+
+async def run_benchmark_task(
+    run_id: str,
+    queries: list[dict],
+    user_id: str | None,
+    db_session_factory
+):
+    orchestrator = AgentOrchestrator(enable_safety=False)
+    completed = 0
+    failed = 0
+    total_latency = 0.0
+    total_coverage = 0.0
+    total_unsupported = 0
+    passed_gates = 0
+
+    for idx, item in enumerate(queries):
+        query_text = item["query"]
+        expected_mode = item.get("mode") or "adaptive"
+        query_id = item.get("id") or f"acc_{idx+1:03d}"
+        ground_truth = item.get("ground_truth") or ""
+
+        # Publish query start event
+        await benchmark_broker.publish(run_id, {
+            "type": "query_start",
+            "index": idx,
+            "query_id": query_id,
+            "query_text": query_text
+        })
+
+        t0 = time.perf_counter()
+        result_row = None
+        
+        try:
+            async with db_session_factory() as db:
+                res = await orchestrator.answer(
+                    query=query_text,
+                    db=db,
+                    mode=expected_mode
+                )
+                latency_ms = int((time.perf_counter() - t0) * 1000)
+                trace = res.trace or {}
+                metrics = dict(trace.get("run_metrics") or {})
+                ver = dict(trace.get("verification_result") or {})
+
+                gate_pass = bool((trace.get("final_quality_gate") or {}).get("pass"))
+                citation_coverage = ver.get("citation_coverage") or 0.0
+                unsupported_count = ver.get("unsupported_critical_count") or 0
+
+                if gate_pass:
+                    passed_gates += 1
+                total_latency += latency_ms
+                total_coverage += citation_coverage
+                total_unsupported += unsupported_count
+                completed += 1
+
+                result_row = BenchmarkResult(
+                    id=str(uuid4()),
+                    run_id=run_id,
+                    query_id=query_id,
+                    query_text=query_text,
+                    expected_mode=expected_mode,
+                    actual_mode=res.mode or expected_mode,
+                    latency_ms=latency_ms,
+                    tool_call_count=metrics.get("tool_call_count") or 0,
+                    llm_compose_calls=metrics.get("llm_compose_calls") or 0,
+                    gate_pass=gate_pass,
+                    citation_coverage=citation_coverage,
+                    unsupported_critical_count=unsupported_count,
+                    generated_answer=res.answer,
+                    ground_truth=ground_truth,
+                    error_message=None
+                )
+                db.add(result_row)
+                
+                await db.execute(
+                    update(BenchmarkRun)
+                    .where(BenchmarkRun.id == run_id)
+                    .values(completed_queries=completed)
+                )
+                await db.commit()
+
+        except Exception as exc:
+            latency_ms = int((time.perf_counter() - t0) * 1000)
+            failed += 1
+            
+            async with db_session_factory() as db:
+                result_row = BenchmarkResult(
+                    id=str(uuid4()),
+                    run_id=run_id,
+                    query_id=query_id,
+                    query_text=query_text,
+                    expected_mode=expected_mode,
+                    actual_mode=expected_mode,
+                    latency_ms=latency_ms,
+                    gate_pass=False,
+                    citation_coverage=0.0,
+                    unsupported_critical_count=0,
+                    ground_truth=ground_truth,
+                    error_message=str(exc)
+                )
+                db.add(result_row)
+                
+                await db.execute(
+                    update(BenchmarkRun)
+                    .where(BenchmarkRun.id == run_id)
+                    .values(failed_queries=failed)
+                )
+                await db.commit()
+
+        if result_row:
+            await benchmark_broker.publish(run_id, {
+                "type": "query_result",
+                "index": idx,
+                "data": {
+                    "query_id": result_row.query_id,
+                    "query_text": result_row.query_text,
+                    "expected_mode": result_row.expected_mode,
+                    "actual_mode": result_row.actual_mode,
+                    "latency_ms": result_row.latency_ms,
+                    "gate_pass": result_row.gate_pass,
+                    "citation_coverage": result_row.citation_coverage,
+                    "unsupported_critical_count": result_row.unsupported_critical_count,
+                    "generated_answer": result_row.generated_answer,
+                    "ground_truth": result_row.ground_truth,
+                    "error_message": result_row.error_message
+                }
+            })
+
+    async with db_session_factory() as db:
+        run_res = await db.execute(select(BenchmarkRun).where(BenchmarkRun.id == run_id))
+        run = run_res.scalar_one()
+        
+        run.status = "completed"
+        run.completed_at = func.now()
+        
+        if completed > 0:
+            run.pass_rate = round(passed_gates / completed, 4)
+            run.average_latency_ms = round(total_latency / completed, 2)
+            run.average_citation_coverage = round(total_coverage / completed, 4)
+            run.total_unsupported_critical = total_unsupported
+
+        await db.commit()
+        
+        await benchmark_broker.publish(run_id, {
+            "type": "done",
+            "status": "completed",
+            "summary": {
+                "pass_rate": run.pass_rate,
+                "average_latency_ms": run.average_latency_ms,
+                "average_citation_coverage": run.average_citation_coverage,
+                "total_unsupported_critical": run.total_unsupported_critical
+            }
+        })
