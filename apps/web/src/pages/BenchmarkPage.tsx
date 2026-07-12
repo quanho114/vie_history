@@ -60,7 +60,7 @@ export function BenchmarkPage() {
             return [...prev, event];
           });
         } else if (event.type === "done") {
-          setRunStatus("completed");
+          setRunStatus(event.status === "aborted" ? "idle" : "completed");
           fetchHistory();
         }
       }, abortControllerRef.current.signal).catch((err) => {
@@ -69,6 +69,17 @@ export function BenchmarkPage() {
     } catch (err) {
       setRunStatus("failed");
       alert(err instanceof Error ? err.message : "Khởi chạy benchmark thất bại.");
+    }
+  };
+
+  const handleStopBenchmark = async () => {
+    if (!currentRunId) return;
+    try {
+      await benchmarkApi.stopRun(currentRunId);
+      setRunStatus("idle");
+      fetchHistory();
+    } catch (err) {
+      alert("Không thể dừng phiên benchmark.");
     }
   };
 
@@ -157,22 +168,27 @@ export function BenchmarkPage() {
                   <option value="hard">Hard</option>
                 </select>
               </div>
-              <div className="flex items-end">
-                <button
-                  onClick={handleStartBenchmark}
-                  disabled={runStatus === "running"}
-                  className="w-full py-2.5 bg-[#cc785c] hover:bg-[#b05e43] text-white font-bold rounded-lg cursor-pointer transition-colors shadow-sm flex items-center justify-center gap-2 border-0 disabled:opacity-50"
-                >
-                  {runStatus === "running" ? (
-                    <>
+              <div className="flex items-end gap-2 w-full">
+                {runStatus === "running" ? (
+                  <>
+                    <div className="flex-1 py-2.5 bg-[#cc785c]/10 text-[#cc785c] font-bold rounded-lg shadow-sm flex items-center justify-center gap-2 border border-[#cc785c]/20 select-none">
                       <RefreshCw className="animate-spin w-4 h-4" /> Đang chạy...
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-4 h-4" /> Bắt đầu Benchmark
-                    </>
-                  )}
-                </button>
+                    </div>
+                    <button
+                      onClick={handleStopBenchmark}
+                      className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg cursor-pointer transition-colors shadow-sm border-0 flex items-center gap-1.5"
+                    >
+                      Dừng
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    onClick={handleStartBenchmark}
+                    className="w-full py-2.5 bg-[#cc785c] hover:bg-[#b05e43] text-white font-bold rounded-lg cursor-pointer transition-colors shadow-sm flex items-center justify-center gap-2 border-0"
+                  >
+                    <Play className="w-4 h-4" /> Bắt đầu Benchmark
+                  </button>
+                )}
               </div>
             </div>
           </div>

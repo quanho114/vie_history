@@ -62,6 +62,15 @@ async def run_benchmark_task(
     passed_gates = 0
 
     for idx, item in enumerate(queries):
+        # Check if run was aborted
+        async with db_session_factory() as db:
+            run_status_res = await db.execute(
+                select(BenchmarkRun.status).where(BenchmarkRun.id == run_id)
+            )
+            current_status = run_status_res.scalar()
+            if current_status == "aborted":
+                return
+
         query_text = item["query"]
         expected_mode = item.get("mode") or "adaptive"
         query_id = item.get("id") or f"acc_{idx+1:03d}"

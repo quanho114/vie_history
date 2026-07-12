@@ -433,6 +433,12 @@ export const benchmarkApi = {
     })
   },
 
+  async stopRun(id: string): Promise<any> {
+    return request(`/benchmark/runs/${id}/stop`, {
+      method: "POST",
+    })
+  },
+
   async streamRun(
     runId: string,
     onEvent: (event: any) => void,

@@ -103,23 +103,6 @@ async def start_benchmark(
     sample_size = min(request.limit, len(filtered))
     sampled_queries = random.sample(filtered, sample_size)
 
-    # Resolve model and provider from settings
-    from app.core.config import settings
-    
-    # Create BenchmarkRun
-    import uuid
-    run = BenchmarkRun(
-        id=str(uuid.uuid4()),
-        user_id=current_user.id,
-        status="running",
-        model=settings.OPENAI_MODEL if settings.LLM_PROVIDER == "openai" else "gemini-2.0-flash",
-        provider=settings.LLM_PROVIDER,
-        total_queries=sample_size
-    )
-    db.add(run)
-    await db.commit()
-    await db.refresh(run)
-
     # Collect context data from request headers populated ContextVars
     from app.core.context import (
         active_provider_var, gemini_key_var, gemini_model_var,
@@ -129,11 +112,37 @@ async def start_benchmark(
         rag_mode_var, chunk_limit_var, llm_temperature_var
     )
     
-    active_provider = active_provider_var.get()
+    active_provider = active_provider_var.get() or "gemini"
     gemini_key = gemini_key_var.get()
     groq_key = groq_key_var.get()
     openai_key = openai_key_var.get()
     router_key = router_key_var.get()
+
+    resolved_model = "gemini-2.0-flash"
+    if active_provider == "gemini":
+        resolved_model = gemini_model_var.get() or "gemini-1.5-pro"
+    elif active_provider == "groq":
+        resolved_model = groq_model_var.get() or "llama3"
+    elif active_provider == "openai":
+        resolved_model = openai_model_var.get() or "gpt-4o"
+    elif active_provider == "9router":
+        resolved_model = router_model_var.get() or "gemini-3-flash-agent"
+    elif active_provider == "ollama":
+        resolved_model = ollama_model_var.get() or "llama3"
+
+    # Create BenchmarkRun
+    import uuid
+    run = BenchmarkRun(
+        id=str(uuid.uuid4()),
+        user_id=current_user.id,
+        status="running",
+        model=resolved_model,
+        provider=active_provider,
+        total_queries=sample_size
+    )
+    db.add(run)
+    await db.commit()
+    await db.refresh(run)
     
     # Resolve masked keys from database settings if current_user has them
     user_settings = current_user.settings if (current_user and hasattr(current_user, "settings")) else {}
@@ -244,3 +253,35 @@ async def stream_benchmark(run_id: str, db: AsyncSession = Depends(get_db)):
             "X-Accel-Buffering": "no",
         }
     )
+
+@router.post("/runs/{run_id}/stop")
+async def stop_benchmark(
+    run_id: str,
+    current_user: CurrentUser,
+    db: AsyncSession = Depends(get_db)
+):
+    result = await db.execute(
+        select(BenchmarkRun).where(BenchmarkRun.id == run_id)
+    )
+    run = result.scalar_one_or_none()
+    if not run:
+        raise HTTPException(status_code=404, detail="Benchmark run not found")
+    
+    if run.status == "running":
+        run.status = "aborted"
+        run.completed_at = func.now()
+        await db.commit()
+        
+        # Publish done event to stream
+        await benchmark_broker.publish(run_id, {
+            "type": "done",
+            "status": "aborted",
+            "summary": {
+                "pass_rate": run.pass_rate,
+                "average_latency_ms": run.average_latency_ms,
+                "average_citation_coverage": run.average_citation_coverage,
+                "total_unsupported_critical": run.total_unsupported_critical
+            }
+        })
+        return {"status": "aborted"}
+    return {"status": run.status}
