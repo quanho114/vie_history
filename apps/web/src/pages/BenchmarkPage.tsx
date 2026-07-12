@@ -55,9 +55,9 @@ export function BenchmarkPage() {
       benchmarkApi.streamRun(run.id, (event) => {
         if (event.type === "query_result") {
           setCurrentResults((prev) => {
-            const exists = prev.some((r) => r.query_id === event.data.query_id);
+            const exists = prev.some((r) => r.query_id === event.query_id);
             if (exists) return prev;
-            return [...prev, event.data];
+            return [...prev, event];
           });
         } else if (event.type === "done") {
           setRunStatus("completed");

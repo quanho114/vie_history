@@ -117,19 +117,17 @@ async def run_benchmark_task(
             await benchmark_broker.publish(run_id, {
                 "type": "query_result",
                 "index": idx,
-                "data": {
-                    "query_id": result_row.query_id,
-                    "query_text": result_row.query_text,
-                    "expected_mode": result_row.expected_mode,
-                    "actual_mode": result_row.actual_mode,
-                    "latency_ms": result_row.latency_ms,
-                    "gate_pass": result_row.gate_pass,
-                    "citation_coverage": result_row.citation_coverage,
-                    "unsupported_critical_count": result_row.unsupported_critical_count,
-                    "generated_answer": result_row.generated_answer,
-                    "ground_truth": result_row.ground_truth,
-                    "error_message": result_row.error_message
-                }
+                "query_id": result_row.query_id,
+                "query_text": result_row.query_text,
+                "expected_mode": result_row.expected_mode,
+                "actual_mode": result_row.actual_mode,
+                "latency_ms": result_row.latency_ms,
+                "gate_pass": result_row.gate_pass,
+                "citation_coverage": result_row.citation_coverage,
+                "unsupported_critical_count": result_row.unsupported_critical_count,
+                "generated_answer": result_row.generated_answer,
+                "ground_truth": result_row.ground_truth,
+                "error_message": result_row.error_message
             })
 
     async with db_session_factory() as db:
