@@ -8,6 +8,7 @@ from app.api.routes.documents import router as documents_router
 from app.api.routes.feedback import router as feedback_router
 from app.api.routes.projects import router as projects_router
 from app.api.routes.safety import router as safety_router
+from app.api.routes.benchmark import router as benchmark_router
 
 __all__ = [
     "auth_router",
@@ -18,4 +19,5 @@ __all__ = [
     "feedback_router",
     "projects_router",
     "safety_router",
+    "benchmark_router",
 ]

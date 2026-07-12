@@ -202,7 +202,7 @@ def _register_routes(app: FastAPI) -> None:
     from app.api.routes import (
         auth_router, documents_router, feedback_router,
         ingest_router, query_router, sessions_router,
-        projects_router, safety_router,
+        projects_router, safety_router, benchmark_router,
     )
 
     app.include_router(auth_router, prefix="/api/v1/auth", tags=["Authentication"])
@@ -213,6 +213,7 @@ def _register_routes(app: FastAPI) -> None:
     app.include_router(feedback_router, prefix="/api/v1/feedback", tags=["Feedback"])
     app.include_router(projects_router, prefix="/api/v1/projects", tags=["Project Workspaces"])
     app.include_router(safety_router, prefix="/api/v1/safety", tags=["Safety & Agent Operations"])
+    app.include_router(benchmark_router, prefix="/api/v1/benchmark", tags=["Benchmark Operations"])
 
 
 # ─── Exception Handlers ───────────────────────────────────────────────────────
@@ -452,18 +453,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         checkpoint_context = postgres_checkpointer()
         try:
             checkpointer = await checkpoint_context.__aenter__()
-            if settings.AGENT_ARCH_V2:
-                from app.agents.v2.workflow import _default_source_reader, build_agent_graph
+            from app.agents.v2.workflow import _default_source_reader, build_agent_graph
 
-                persistent_graph = build_agent_graph(
-                    source_reader=_default_source_reader,
-                    checkpointer=checkpointer,
-                ).langgraph
-            else:
-                from app.agents.agent_graph_v1 import workflow as v1_workflow
-
-                persistent_graph = v1_workflow.compile(checkpointer=checkpointer)
-            set_agent_graph(persistent_graph)
+            # Install the full AdaptiveGraphRunner (not only compiled LangGraph).
+            runner = build_agent_graph(
+                source_reader=_default_source_reader,
+                checkpointer=checkpointer,
+            )
+            set_agent_graph(runner)
         except Exception as exc:
             checkpoint_context = None
             if settings.APP_ENV == "production":
