@@ -60,7 +60,7 @@ async def start_benchmark(
     db: AsyncSession = Depends(get_db)
 ):
     # Load queries from agentic_acceptance_set.jsonl
-    evals_file = Path(__file__).resolve().parents[4] / "evals" / "agentic_acceptance_set.jsonl"
+    evals_file = Path(__file__).resolve().parents[5] / "evals" / "agentic_acceptance_set.jsonl"
     if not evals_file.exists():
         raise HTTPException(
             status_code=500,
