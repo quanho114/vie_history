@@ -2,7 +2,7 @@ import json
 import random
 from pathlib import Path
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -55,10 +55,14 @@ async def get_run(run_id: str, current_user: CurrentUser, db: AsyncSession = Dep
 @router.post("/run", status_code=status.HTTP_202_ACCEPTED)
 async def start_benchmark(
     request: BenchmarkRequest,
+    http_request: Request,
     background_tasks: BackgroundTasks,
     current_user: CurrentUser,
     db: AsyncSession = Depends(get_db)
 ):
+    from app.core.context import active_provider_var
+    logger.info("start_benchmark_headers", headers=dict(http_request.headers))
+    logger.info("start_benchmark_provider", active_provider=active_provider_var.get())
     # Load queries from agentic_acceptance_set.jsonl
     evals_file = Path(__file__).resolve().parents[5] / "evals" / "agentic_acceptance_set.jsonl"
     if not evals_file.exists():
@@ -124,18 +128,37 @@ async def start_benchmark(
         router_key_var, router_model_var, router_url_var,
         rag_mode_var, chunk_limit_var, llm_temperature_var
     )
+    
+    active_provider = active_provider_var.get()
+    gemini_key = gemini_key_var.get()
+    groq_key = groq_key_var.get()
+    openai_key = openai_key_var.get()
+    router_key = router_key_var.get()
+    
+    # Resolve masked keys from database settings if current_user has them
+    user_settings = current_user.settings if (current_user and hasattr(current_user, "settings")) else {}
+    if user_settings:
+        if gemini_key in ("••••••••", "********"):
+            gemini_key = user_settings.get("gemini_key")
+        if groq_key in ("••••••••", "********"):
+            groq_key = user_settings.get("groq_key")
+        if openai_key in ("••••••••", "********"):
+            openai_key = user_settings.get("openai_key")
+        if router_key in ("••••••••", "********"):
+            router_key = user_settings.get("router_key")
+            
     context_data = {
-        "active_provider": active_provider_var.get(),
-        "gemini_key": gemini_key_var.get(),
+        "active_provider": active_provider,
+        "gemini_key": gemini_key,
         "gemini_model": gemini_model_var.get(),
-        "groq_key": groq_key_var.get(),
+        "groq_key": groq_key,
         "groq_model": groq_model_var.get(),
-        "openai_key": openai_key_var.get(),
+        "openai_key": openai_key,
         "openai_model": openai_model_var.get(),
         "openai_base_url": openai_base_url_var.get(),
         "ollama_url": ollama_url_var.get(),
         "ollama_model": ollama_model_var.get(),
-        "router_key": router_key_var.get(),
+        "router_key": router_key,
         "router_model": router_model_var.get(),
         "router_url": router_url_var.get(),
         "rag_mode": rag_mode_var.get(),
