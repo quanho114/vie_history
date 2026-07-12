@@ -34,6 +34,7 @@ import {
   ChevronRight,
   Lock,
   Terminal,
+  BarChart2,
 } from "lucide-react";
 
 /* ========================================
@@ -178,6 +179,12 @@ const navGroups = [
       { to: "/documents", icon: IconTaiLieu, label: "Tư liệu nguồn" },
     ],
   },
+  {
+    label: "HỆ THỐNG",
+    items: [
+      { to: "/benchmark", icon: BarChart2, label: "Benchmark" },
+    ],
+  }
 ].filter((group) => group.items.length > 0);
 
 /* ========================================
@@ -433,7 +440,8 @@ export function Sidebar({
   const [detectedModelsOpenai, setDetectedModelsOpenai] = useState<string[]>(() => {
     try {
       const stored = localStorage.getItem("detected_models_openai");
-      return stored ? JSON.parse(stored) : [];
+      const parsed = stored ? JSON.parse(stored) : [];
+      return Array.isArray(parsed) ? parsed.filter((m: string) => !m.includes("3.7")) : [];
     } catch {
       return [];
     }
@@ -441,7 +449,8 @@ export function Sidebar({
   const [detectedModelsRouter, setDetectedModelsRouter] = useState<string[]>(() => {
     try {
       const stored = localStorage.getItem("detected_models_9router");
-      return stored ? JSON.parse(stored) : [];
+      const parsed = stored ? JSON.parse(stored) : [];
+      return Array.isArray(parsed) ? parsed.filter((m: string) => !m.includes("3.7")) : [];
     } catch {
       return [];
     }
@@ -449,7 +458,8 @@ export function Sidebar({
   const [detectedModelsOllama, setDetectedModelsOllama] = useState<string[]>(() => {
     try {
       const stored = localStorage.getItem("detected_models_ollama");
-      return stored ? JSON.parse(stored) : [];
+      const parsed = stored ? JSON.parse(stored) : [];
+      return Array.isArray(parsed) ? parsed.filter((m: string) => !m.includes("3.7")) : [];
     } catch {
       return [];
     }
@@ -488,20 +498,28 @@ export function Sidebar({
 
       const res = await authApi.detectModels(provider, key, url);
       if (res && res.models && res.models.length > 0) {
-        if (provider === "openai") {
-          setDetectedModelsOpenai(res.models);
-          localStorage.setItem("detected_models_openai", JSON.stringify(res.models));
-        } else if (provider === "9router") {
-          setDetectedModelsRouter(res.models);
-          localStorage.setItem("detected_models_9router", JSON.stringify(res.models));
-        } else if (provider === "ollama") {
-          setDetectedModelsOllama(res.models);
-          localStorage.setItem("detected_models_ollama", JSON.stringify(res.models));
+        const filteredModels = res.models.filter((m) => !m.includes("3.7"));
+        if (filteredModels.length > 0) {
+          if (provider === "openai") {
+            setDetectedModelsOpenai(filteredModels);
+            localStorage.setItem("detected_models_openai", JSON.stringify(filteredModels));
+            localStorage.setItem("openai_model", filteredModels[0]);
+          } else if (provider === "9router") {
+            setDetectedModelsRouter(filteredModels);
+            localStorage.setItem("detected_models_9router", JSON.stringify(filteredModels));
+            localStorage.setItem("router_model", filteredModels[0]);
+          } else if (provider === "ollama") {
+            setDetectedModelsOllama(filteredModels);
+            localStorage.setItem("detected_models_ollama", JSON.stringify(filteredModels));
+            localStorage.setItem("ollama_model", filteredModels[0]);
+          }
+          window.dispatchEvent(new Event("llm_settings_changed"));
+          setToast({ type: "success", message: `Phát hiện thành công ${filteredModels.length} mô hình!` });
+        } else {
+          setToast({ type: "error", message: "Không tìm thấy mô hình khả dụng nào sau khi lọc." });
         }
-        window.dispatchEvent(new Event("llm_settings_changed"));
-        setToast({ type: "success", message: `Phát hiện thành công ${res.models.length} mô hình!` });
       } else {
-        setToast({ type: "error", message: "Không tìm thấy mô hình nào." });
+        setToast({ type: "error", message: "Không tìm thấy mô hình nào từ nhà cung cấp." });
       }
     } catch (err) {
       setToast({
@@ -523,9 +541,16 @@ export function Sidebar({
         try {
           const res = await authApi.detectModels("openai", openaiKey, openaiBaseUrl);
           if (res && res.models && res.models.length > 0) {
-            setDetectedModelsOpenai(res.models);
-            localStorage.setItem("detected_models_openai", JSON.stringify(res.models));
-            window.dispatchEvent(new Event("llm_settings_changed"));
+            const filteredModels = res.models.filter((m) => !m.includes("3.7"));
+            if (filteredModels.length > 0) {
+              setDetectedModelsOpenai(filteredModels);
+              localStorage.setItem("detected_models_openai", JSON.stringify(filteredModels));
+              const currentModel = localStorage.getItem("openai_model");
+              if (!currentModel || currentModel.includes("3.7") || !filteredModels.includes(currentModel)) {
+                localStorage.setItem("openai_model", filteredModels[0]);
+              }
+              window.dispatchEvent(new Event("llm_settings_changed"));
+            }
           }
         } catch (e) {
           console.warn("Background OpenAI model detection failed:", e);
@@ -535,9 +560,16 @@ export function Sidebar({
         try {
           const res = await authApi.detectModels("ollama", "", ollamaUrl);
           if (res && res.models && res.models.length > 0) {
-            setDetectedModelsOllama(res.models);
-            localStorage.setItem("detected_models_ollama", JSON.stringify(res.models));
-            window.dispatchEvent(new Event("llm_settings_changed"));
+            const filteredModels = res.models.filter((m) => !m.includes("3.7"));
+            if (filteredModels.length > 0) {
+              setDetectedModelsOllama(filteredModels);
+              localStorage.setItem("detected_models_ollama", JSON.stringify(filteredModels));
+              const currentModel = localStorage.getItem("ollama_model");
+              if (!currentModel || currentModel.includes("3.7") || !filteredModels.includes(currentModel)) {
+                localStorage.setItem("ollama_model", filteredModels[0]);
+              }
+              window.dispatchEvent(new Event("llm_settings_changed"));
+            }
           }
         } catch (e) {
           console.warn("Background Ollama model detection failed:", e);
@@ -547,9 +579,16 @@ export function Sidebar({
         try {
           const res = await authApi.detectModels("9router", routerKey, routerUrl);
           if (res && res.models && res.models.length > 0) {
-            setDetectedModelsRouter(res.models);
-            localStorage.setItem("detected_models_9router", JSON.stringify(res.models));
-            window.dispatchEvent(new Event("llm_settings_changed"));
+            const filteredModels = res.models.filter((m) => !m.includes("3.7"));
+            if (filteredModels.length > 0) {
+              setDetectedModelsRouter(filteredModels);
+              localStorage.setItem("detected_models_9router", JSON.stringify(filteredModels));
+              const currentModel = localStorage.getItem("router_model");
+              if (!currentModel || currentModel.includes("3.7") || !filteredModels.includes(currentModel)) {
+                localStorage.setItem("router_model", filteredModels[0]);
+              }
+              window.dispatchEvent(new Event("llm_settings_changed"));
+            }
           }
         } catch (e) {
           console.warn("Background 9Router model detection failed:", e);

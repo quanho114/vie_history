@@ -4,8 +4,8 @@ import { AppShell } from "@/components/layout"
 import { useAuthStore } from "@/stores/authStore"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { PageSkeleton } from "@/components/ui"
-import { ToastContainer } from "@/components/UI/ToastContainer"
-import { ConfirmModal } from "@/components/UI/ConfirmModal"
+import { ToastContainer } from "@/components/ui/ToastContainer"
+import { ConfirmModal } from "@/components/ui/ConfirmModal"
 
 // Lazy load all pages — reduces initial bundle size by loading
 // each page only when its route is first accessed.
@@ -13,6 +13,7 @@ const ChatPage = lazy(() => import("@/pages/ChatPage").then(m => ({ default: m.C
 const DocumentsPage = lazy(() => import("@/pages/DocumentsPage").then(m => ({ default: m.DocumentsPage })))
 const DocumentDetailPage = lazy(() => import("@/pages/DocumentDetailPage").then(m => ({ default: m.DocumentDetailPage })))
 const LoginPage = lazy(() => import("@/pages/LoginPage").then(m => ({ default: m.LoginPage })))
+const BenchmarkPage = lazy(() => import("@/pages/BenchmarkPage").then(m => ({ default: m.BenchmarkPage })))
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage").then(m => ({ default: m.NotFoundPage })))
 
 export default function App() {
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/chat" element={<Suspense fallback={<PageSkeleton />}><ChatPage /></Suspense>} />
           <Route path="/documents" element={<Suspense fallback={<PageSkeleton />}><DocumentsPage /></Suspense>} />
           <Route path="/documents/:id" element={<Suspense fallback={<PageSkeleton />}><DocumentDetailPage /></Suspense>} />
+          <Route path="/benchmark" element={<Suspense fallback={<PageSkeleton />}><BenchmarkPage /></Suspense>} />
           <Route path="/ingest" element={<Navigate to="/documents" replace />} />
 
         </Route>

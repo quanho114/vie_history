@@ -393,3 +393,71 @@ export const ingestApi = {
     return request(`/ingest/preview/${id}`)
   },
 }
+
+// === BENCHMARK ===
+export const benchmarkApi = {
+  async listRuns(): Promise<{ runs: any[]; total: number }> {
+    return request("/benchmark/runs")
+  },
+
+  async getRun(id: string): Promise<any> {
+    return request(`/benchmark/runs/${id}`)
+  },
+
+  async startRun(data: {
+    limit: number
+    mode_filter: string
+    difficulty_filter: string
+  }): Promise<any> {
+    return request("/benchmark/run", {
+      method: "POST",
+      body: JSON.stringify(data),
+    })
+  },
+
+  async streamRun(
+    runId: string,
+    onEvent: (event: any) => void,
+    signal?: AbortSignal
+  ): Promise<void> {
+    const token = localStorage.getItem("token")
+    const response = await fetch(`${API_BASE}/benchmark/runs/${runId}/stream`, {
+      method: "GET",
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      signal,
+    })
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`)
+    }
+
+    const reader = response.body?.getReader()
+    if (!reader) return
+
+    const decoder = new TextDecoder()
+    let buffer = ""
+
+    while (true) {
+      const result = await reader.read()
+      if (result.done) break
+
+      buffer += decoder.decode(result.value, { stream: true })
+      const lines = buffer.split("\n")
+      buffer = lines.pop() || ""
+
+      for (const line of lines) {
+        if (line.startsWith("data: ")) {
+          let event: any
+          try {
+            event = JSON.parse(line.slice(6))
+          } catch {
+            continue
+          }
+          onEvent(event)
+        }
+      }
+    }
+  }
+}
