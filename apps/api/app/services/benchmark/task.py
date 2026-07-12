@@ -110,6 +110,10 @@ async def run_benchmark_task(
                 total_unsupported += unsupported_count
                 completed += 1
 
+                factual_correctness, correctness_explanation = await evaluate_factual_correctness(
+                    query_text, res.answer, ground_truth
+                )
+
                 result_row = BenchmarkResult(
                     id=str(uuid4()),
                     run_id=run_id,
@@ -125,7 +129,9 @@ async def run_benchmark_task(
                     unsupported_critical_count=unsupported_count,
                     generated_answer=res.answer,
                     ground_truth=ground_truth,
-                    error_message=None
+                    error_message=None,
+                    factual_correctness=factual_correctness,
+                    correctness_explanation=correctness_explanation
                 )
                 db.add(result_row)
                 
@@ -178,7 +184,9 @@ async def run_benchmark_task(
                 "unsupported_critical_count": result_row.unsupported_critical_count,
                 "generated_answer": result_row.generated_answer,
                 "ground_truth": result_row.ground_truth,
-                "error_message": result_row.error_message
+                "error_message": result_row.error_message,
+                "factual_correctness": result_row.factual_correctness,
+                "correctness_explanation": result_row.correctness_explanation
             })
 
     async with db_session_factory() as db:
@@ -206,3 +214,42 @@ async def run_benchmark_task(
                 "total_unsupported_critical": run.total_unsupported_critical
             }
         })
+
+
+async def evaluate_factual_correctness(query_text: str, generated_answer: str, ground_truth: str) -> tuple[bool | None, str | None]:
+    if not generated_answer or not ground_truth:
+        return None, "Không tìm thấy câu trả lời sinh ra hoặc câu trả lời chuẩn."
+    try:
+        from app.services.llm.client import get_llm_client
+        from app.services.llm.json_parser import parse_llm_json
+        
+        prompt = (
+            f"Bạn là một chuyên gia lịch sử Việt Nam, hãy đánh giá xem Câu trả lời sinh ra (Generated Answer) "
+            f"có chính xác về mặt lịch sử và khớp với các thông tin cốt lõi trong Câu trả lời chuẩn (Ground Truth) "
+            f"cho câu hỏi dưới đây hay không.\n\n"
+            f"Câu hỏi: {query_text}\n"
+            f"Câu trả lời chuẩn (Ground Truth): {ground_truth}\n"
+            f"Câu trả lời sinh ra (Generated Answer): {generated_answer}\n\n"
+            f"Nhiệm vụ của bạn:\n"
+            f"1. Xác định xem các mốc thời gian, sự kiện, nhân vật chính trong Câu trả lời sinh ra có khớp và chính xác so với Câu trả lời chuẩn hay không.\n"
+            f"2. Bỏ qua các sự khác biệt về cách diễn đạt hoặc văn phong.\n"
+            f"3. Trả về đúng định dạng JSON sau, không bọc ngoài bất kỳ từ nào khác:\n"
+            f"{{\n"
+            f"  \"correctness\": true hoặc false,\n"
+            f"  \"explanation\": \"Lý do ngắn gọn bằng tiếng Việt (tối đa 2 câu)\"\n"
+            f"}}\n"
+        )
+        
+        text = await get_llm_client().generate(
+            prompt,
+            system="Bạn là giám khảo lịch sử khách quan. Chỉ trả về JSON.",
+            max_tokens=250,
+        )
+        res = parse_llm_json(text)
+        if res and isinstance(res, dict):
+            correctness = bool(res.get("correctness"))
+            explanation = str(res.get("explanation") or "")
+            return correctness, explanation
+    except Exception as exc:
+        print(f"Error during factual correctness evaluation: {exc}")
+    return None, "Không thể đánh giá."

@@ -254,6 +254,13 @@ export function BenchmarkPage() {
                             ) : (
                               <span className="flex items-center gap-1 text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full"><XCircle className="w-3.5 h-3.5" /> Fail</span>
                             )}
+                            {r.factual_correctness !== undefined && r.factual_correctness !== null && (
+                              r.factual_correctness ? (
+                                <span className="flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full" title={r.correctness_explanation || undefined}><CheckCircle2 className="w-3.5 h-3.5" /> Khớp Ground Truth</span>
+                              ) : (
+                                <span className="flex items-center gap-1 text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full" title={r.correctness_explanation || undefined}><XCircle className="w-3.5 h-3.5" /> Lệch Ground Truth</span>
+                              )
+                            )}
                           </div>
                           {isExpanded ? <ChevronUp className="w-4 h-4 text-muted" /> : <ChevronDown className="w-4 h-4 text-muted" />}
                         </div>
@@ -272,6 +279,11 @@ export function BenchmarkPage() {
                               {r.ground_truth}
                             </div>
                           </div>
+                          {r.correctness_explanation && (
+                            <div className="col-span-1 md:col-span-2 bg-[#cc785c]/5 border border-[#cc785c]/10 rounded-lg p-3 text-xs leading-relaxed text-ink">
+                              <strong className="text-[#cc785c]">Đánh giá từ Giám khảo LLM:</strong> {r.correctness_explanation}
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -364,6 +376,13 @@ export function BenchmarkPage() {
                                 ) : (
                                   <span className="flex items-center gap-1 text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full"><XCircle className="w-3.5 h-3.5" /> Fail</span>
                                 )}
+                                {r.factual_correctness !== undefined && r.factual_correctness !== null && (
+                                  r.factual_correctness ? (
+                                    <span className="flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full" title={r.correctness_explanation || undefined}><CheckCircle2 className="w-3.5 h-3.5" /> Khớp Ground Truth</span>
+                                  ) : (
+                                    <span className="flex items-center gap-1 text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full" title={r.correctness_explanation || undefined}><XCircle className="w-3.5 h-3.5" /> Lệch Ground Truth</span>
+                                  )
+                                )}
                               </div>
                               {isExpanded ? <ChevronUp className="w-4 h-4 text-muted" /> : <ChevronDown className="w-4 h-4 text-muted" />}
                             </div>
@@ -382,6 +401,11 @@ export function BenchmarkPage() {
                                   {r.ground_truth}
                                 </div>
                               </div>
+                              {r.correctness_explanation && (
+                                <div className="col-span-1 md:col-span-2 bg-[#cc785c]/5 border border-[#cc785c]/10 rounded-lg p-3 text-xs leading-relaxed text-ink">
+                                  <strong className="text-[#cc785c]">Đánh giá từ Giám khảo LLM:</strong> {r.correctness_explanation}
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>

@@ -217,7 +217,9 @@ async def stream_benchmark(run_id: str, db: AsyncSession = Depends(get_db)):
                 'unsupported_critical_count': row.unsupported_critical_count,
                 'generated_answer': row.generated_answer,
                 'ground_truth': row.ground_truth,
-                'error_message': row.error_message
+                'error_message': row.error_message,
+                'factual_correctness': row.factual_correctness,
+                'correctness_explanation': row.correctness_explanation
             })}\n\n"
 
         if run.status != "running":

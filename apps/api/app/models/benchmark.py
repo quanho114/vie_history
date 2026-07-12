@@ -90,6 +90,10 @@ class BenchmarkResult(Base):
     ground_truth: Mapped[str] = mapped_column(Text, nullable=False)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     
+    # LLM-as-a-judge factual evaluation
+    factual_correctness: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    correctness_explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
