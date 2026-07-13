@@ -79,6 +79,15 @@ jobs:
         working-directory: apps/api
         run: pytest tests/unit/ -v --tb=short
 
+      - name: Agentic V2 upgrade tests + dry harness
+        working-directory: apps/api
+        run: |
+          pytest tests/unit/test_agentic_upgrade.py tests/unit/test_agent_v2_core.py -q --tb=short
+          python ../../evals/benchmark_agentic_v2.py \
+            --dataset ../../evals/agentic_acceptance_set.jsonl \
+            --limit 30 \
+            --out ../../evals/agentic_v2_ci_smoke.json
+
   integration-tests:
     name: Integration Tests
     runs-on: ubuntu-latest

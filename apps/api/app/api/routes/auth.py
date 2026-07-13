@@ -412,21 +412,22 @@ async def detect_models(
     current_user: User = Depends(get_current_user),
 ):
     """Retrieve available models from the provider endpoint."""
-    api_key = data.api_key
-    if not api_key or api_key in ("••••••••", "********"):
-        # Resolve from user's current settings
-        settings_dict = current_user.settings or {}
-        if data.provider == "9router":
-            api_key = settings_dict.get("router_key")
-        elif data.provider == "openai":
-            api_key = settings_dict.get("openai_key")
-        elif data.provider == "groq":
-            api_key = settings_dict.get("groq_key")
-        elif data.provider == "gemini":
-            api_key = settings_dict.get("gemini_key")
-        
-        if not api_key:
-            raise HTTPException(status_code=400, detail="API key is missing")
+    api_key = data.api_key.strip()
+    if data.provider != "ollama":
+        if api_key in ("••••••••", "********"):
+            provider_key_name = f"{data.provider if data.provider != '9router' else 'router'}_key"
+            stored_key = current_user.settings.get(provider_key_name, "")
+            if not stored_key or stored_key in ("••••••••", "********"):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Không tìm thấy API key đã lưu. Vui lòng nhập lại API key của bạn."
+                )
+            api_key = stored_key
+        elif not api_key:
+            raise HTTPException(
+                status_code=400,
+                detail="API key is required for model detection",
+            )
 
     base_url = data.base_url
     if data.provider == "9router":
@@ -486,6 +487,7 @@ async def detect_models(
                         models = [m.get("id") for m in res_data["data"] if m.get("id")]
                         return {"models": models}
                 raise HTTPException(status_code=response.status_code, detail="Invalid response from model provider")
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to detect models: {str(e)}")
-

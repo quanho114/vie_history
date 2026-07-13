@@ -216,9 +216,22 @@ class MeilisearchBM25:
                 "quality_score":   chunk.get("quality_score", 0),
                 "token_count":     chunk.get("token_count"),
                 "indexed_at":      datetime.utcnow().isoformat(),
+                "content_hash":    chunk.get("content_hash"),
+                "revision_id":     chunk.get("revision_id"),
+                "embedding_model_id": chunk.get("embedding_model_id"),
+                "embedding_dimension": chunk.get("embedding_dimension"),
+                "embedding_version": chunk.get("embedding_version"),
             }
             index_client = self.client.index(self.index_name)
-            await index_client.add_documents([body])
+            task = await index_client.add_documents([body])
+            result = await self.client.wait_for_task(
+                task.task_uid,
+                timeout_in_ms=30000,
+                raise_for_status=False,
+            )
+            if result.status != "succeeded":
+                logger.error("meili_index_chunk_task_failed", chunk_id=chunk_id, error=result.error)
+                return False
             logger.debug("meili_chunk_indexed", chunk_id=chunk_id)
             return True
         except Exception as exc:
@@ -248,10 +261,23 @@ class MeilisearchBM25:
                     "quality_score":   chunk.get("quality_score", 0),
                     "token_count":     chunk.get("token_count"),
                     "indexed_at":      datetime.utcnow().isoformat(),
+                    "content_hash":    chunk.get("content_hash"),
+                    "revision_id":     chunk.get("revision_id"),
+                    "embedding_model_id": chunk.get("embedding_model_id"),
+                    "embedding_dimension": chunk.get("embedding_dimension"),
+                    "embedding_version": chunk.get("embedding_version"),
                 })
 
             index_client = self.client.index(self.index_name)
-            await index_client.add_documents(documents)
+            task = await index_client.add_documents(documents)
+            result = await self.client.wait_for_task(
+                task.task_uid,
+                timeout_in_ms=30000,
+                raise_for_status=False,
+            )
+            if result.status != "succeeded":
+                logger.error("meili_bulk_index_task_failed", error=result.error)
+                return 0
             logger.info("meili_bulk_index_complete", count=len(documents))
             return len(documents)
         except Exception as exc:
@@ -281,6 +307,39 @@ class MeilisearchBM25:
         except Exception as exc:
             logger.error("meili_remove_by_document_id_error", document_id=document_id, error=str(exc))
             return 0
+
+    async def records_for_document(self, document_id: str) -> list[dict[str, Any]]:
+        """Load every indexed chunk for exact reconciliation."""
+        if not self._initialized:
+            await self.initialize()
+        index_client = self.client.index(self.index_name)
+        records: list[dict[str, Any]] = []
+        offset = 0
+        while True:
+            page = await index_client.get_documents(
+                offset=offset,
+                limit=256,
+                filter=f'document_id = "{document_id}"',
+                fields=[
+                    "chunk_id",
+                    "content_hash",
+                    "revision_id",
+                    "embedding_version",
+                ],
+            )
+            for row in page.results:
+                records.append(
+                    {
+                        "chunk_id": str(row.get("chunk_id")),
+                        "content_hash": row.get("content_hash"),
+                        "revision_id": row.get("revision_id"),
+                        "embedding_version": row.get("embedding_version"),
+                    }
+                )
+            offset += len(page.results)
+            if offset >= page.total or not page.results:
+                break
+        return records
 
     async def refresh_index(self) -> None:
         """Meilisearch handles updates asynchronously, no-op for refresh."""

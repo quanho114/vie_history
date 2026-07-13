@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-07-13T16:43:04.458888+00:00",
+  "scope": {
+    "type": "full_corpus",
+    "expected_documents": 5
+  },
+  "embedding": {
+    "backend": "sentence_transformers",
+    "model_id": "AITeamVN/Vietnamese_Embedding_v2",
+    "dimension": 1024,
+    "normalize": true,
+    "version": "v1",
+    "collection": "historiai_chunks__sentence_transformers__aiteamvn_vietnamese_embedding_v2__d1024__norm1__v1"
+  },
+  "corpus": {
+    "documents": 5,
+    "chunks": 338,
+    "document_ids_sha256": "94fc04b544b5711afd0086d95ed298db4d296c0e4559f4c4154d9381930a48bc",
+    "chunk_ids_sha256": "20517915c28ae5fc59ec47bba500a064f174f8b4eac73916360f0fe122c730d3"
+  },
+  "qdrant": {
+    "collection": "historiai_chunks__sentence_transformers__aiteamvn_vietnamese_embedding_v2__d1024__norm1__v1",
+    "points_count": 338,
+    "dimension": 1024
+  },
+  "bm25": {
+    "documents_count": 338
+  },
+  "max_chunk_tokens": 450,
+  "failed_jobs": [],
+  "ready": true,
+  "results": []
+}

@@ -155,6 +155,53 @@ LLM_ERRORS = Counter(
     registry=_get_registry(),
 )
 
+# ─── Agentic V2 metrics ───────────────────────────────────────────────────────
+
+AGENT_MODE_TOTAL = Counter(
+    "historiai_agent_mode_total",
+    "Agent executions by mode and termination",
+    ["mode", "termination"],
+    registry=_get_registry(),
+)
+
+AGENT_TOOL_CALLS_PER_QUERY = Histogram(
+    "historiai_agent_tool_calls_per_query",
+    "Tool calls per agent query",
+    ["mode"],
+    buckets=(0, 1, 2, 3, 4, 6, 8),
+    registry=_get_registry(),
+)
+
+AGENT_GATE_PASS = Counter(
+    "historiai_agent_gate_total",
+    "Final gate outcomes",
+    ["mode", "result"],
+    registry=_get_registry(),
+)
+
+AGENT_EVIDENCE_GRADE = Counter(
+    "historiai_agent_evidence_grade_total",
+    "CRAG-lite evidence grades",
+    ["mode", "grade"],
+    registry=_get_registry(),
+)
+
+
+def observe_agent_run(metrics: dict) -> None:
+    """Record one agent run from run_metrics dict (best-effort)."""
+    try:
+        mode = str(metrics.get("execution_mode") or metrics.get("executed_mode") or "adaptive")
+        term = str(metrics.get("termination_reason") or "unknown")
+        AGENT_MODE_TOTAL.labels(mode=mode, termination=term[:64]).inc()
+        AGENT_TOOL_CALLS_PER_QUERY.labels(mode=mode).observe(float(metrics.get("tool_call_count") or 0))
+        gate = "pass" if metrics.get("gate_pass") else "fail"
+        AGENT_GATE_PASS.labels(mode=mode, result=gate).inc()
+        grade = str(metrics.get("evidence_grade") or "unknown")
+        AGENT_EVIDENCE_GRADE.labels(mode=mode, grade=grade).inc()
+    except Exception:
+        pass
+
+
 # ─── Agent Safety metrics ─────────────────────────────────────────────────────
 
 AGENT_SESSIONS_ACTIVE = Gauge(
@@ -361,6 +408,42 @@ DOMAIN_LLM_TOTAL = Counter(
 DOMAIN_FALLBACK_TOTAL = Counter(
     "historiai_domain_fallback_total",
     "Total queries classified by domain fallback",
+    registry=_get_registry(),
+)
+
+# ─── Conversation Intent Gateway metrics ───────────────────────────────────
+
+GATEWAY_TOTAL = Counter(
+    "historiai_gateway_total",
+    "Conversation intent gateway classifications",
+    ["intent_family", "answer_policy", "source"],
+    registry=_get_registry(),
+)
+
+GATEWAY_LLM_LATENCY = Histogram(
+    "historiai_gateway_llm_latency_seconds",
+    "LLM conversation classifier latency seconds",
+    registry=_get_registry(),
+)
+
+GATEWAY_FALLBACK_TOTAL = Counter(
+    "historiai_gateway_fallback_total",
+    "Gateway fallback classifications",
+    ["reason"],
+    registry=_get_registry(),
+)
+
+WORKFLOW_TOTAL = Counter(
+    "historiai_workflow_total",
+    "Gateway routed workflows",
+    ["workflow"],
+    registry=_get_registry(),
+)
+
+HISTORY_PIPELINE_TOTAL = Counter(
+    "historiai_history_pipeline_total",
+    "History pipeline complexity modes",
+    ["complexity_mode"],
     registry=_get_registry(),
 )
 

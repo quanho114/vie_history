@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -21,11 +22,11 @@ _MAX_RETRIES = 3
 _BASE_DELAY = 2.0  # seconds
 
 
-def _get_circuit_breaker():
+def _get_circuit_breaker(service: str = "llm"):
     """Get circuit breaker for LLM calls (lazy import)."""
     try:
         from app.services.agent.safety.circuit_breaker import get_circuit_breaker
-        return get_circuit_breaker("llm")
+        return get_circuit_breaker(service)
     except ImportError:
         return None
 
@@ -213,6 +214,15 @@ class OpenAICompatibleClient(BaseLLMClient):
         self.base_url = base_url.rstrip("/")
         self.model = model
 
+    def _circuit_breaker_name(self, resolved_model: str) -> str:
+        """Isolate resilience state per endpoint and model selection."""
+        endpoint = self.base_url.strip().lower()
+        model = resolved_model.strip().lower()
+        endpoint_id = hashlib.sha256(endpoint.encode("utf-8")).hexdigest()[:12]
+        credential_id = hashlib.sha256(self.api_key.encode("utf-8")).hexdigest()[:12]
+        safe_model = re.sub(r"[^a-z0-9._/-]+", "_", model)[:120]
+        return f"llm:{endpoint_id}:{safe_model}:{credential_id}"
+
     async def _resolve_model(self) -> str:
         """Resolve the model name. If set to auto/empty/none, fetch the first available model from the endpoint."""
         if self.model and self.model.strip().lower() not in ("", "auto", "none"):
@@ -261,9 +271,13 @@ class OpenAICompatibleClient(BaseLLMClient):
                         json={
                             "model": resolved_model,
                             "temperature": _get_temperature(kwargs.get("temperature")),
-                            "max_tokens": kwargs.get("max_tokens", 1200),
                             "messages": messages,
                             "stream": True,
+                            **(
+                                {"max_tokens": kwargs["max_tokens"]}
+                                if kwargs.get("max_tokens") is not None
+                                else {}
+                            ),
                         },
                     ) as response:
                         if response.status_code == 429 and attempt < _MAX_RETRIES:
@@ -347,18 +361,20 @@ class OpenAICompatibleClient(BaseLLMClient):
             for attempt in range(_MAX_RETRIES + 1):
                 try:
                     async with httpx.AsyncClient(timeout=timeout_cfg) as client:
+                        request_body = {
+                            "model": resolved_model,
+                            "temperature": _get_temperature(kwargs.get("temperature")),
+                            "messages": messages,
+                        }
+                        if kwargs.get("max_tokens") is not None:
+                            request_body["max_tokens"] = kwargs["max_tokens"]
                         response = await client.post(
                             f"{self.base_url}/chat/completions",
                             headers={
                                 "Authorization": f"Bearer {self.api_key}",
                                 "content-type": "application/json",
                             },
-                            json={
-                                "model": resolved_model,
-                                "temperature": _get_temperature(kwargs.get("temperature")),
-                                "max_tokens": kwargs.get("max_tokens", 1200),
-                                "messages": messages,
-                            },
+                            json=request_body,
                         )
                         if response.status_code == 429 and attempt < _MAX_RETRIES:
                             detail = response.text[:1000]
@@ -430,13 +446,17 @@ class OpenAICompatibleClient(BaseLLMClient):
             raise last_error or RuntimeError("LLM request failed after retries")
 
         # Wrap with circuit breaker if available
-        cb = _get_circuit_breaker()
+        cb = _get_circuit_breaker(self._circuit_breaker_name(resolved_model))
         if cb:
-            async def _fallback() -> str:
-                logger.warning("llm_circuit_breaker_fallback", model=resolved_model)
-                return "[Phản hồi từ bộ nhớ tạm: Dịch vụ LLM tạm thời không khả dụng. Vui lòng thử lại sau.]"
+            try:
+                return await cb.execute(_do_request)
+            except Exception as exc:
+                from app.core.exceptions import LLMInvocationError
 
-            return await cb.execute(_do_request, _fallback)
+                raise LLMInvocationError(
+                    cause_type=type(exc).__name__,
+                    provider="openai-compatible",
+                ) from exc
 
         return await _do_request()
 
@@ -695,4 +715,3 @@ def get_llm_client() -> BaseLLMClient:
 
     # 3. Last fallback: use Mock LLM Client
     return MockLLMClient()
-

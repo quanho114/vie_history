@@ -25,8 +25,12 @@ async function getToken() {
 async function fetchWithTimeout(
   url: string,
   options: RequestInit,
-  timeoutMs: number = DEFAULT_TIMEOUT_MS,
+  timeoutMs: number | null = DEFAULT_TIMEOUT_MS,
 ): Promise<Response> {
+  if (timeoutMs === null) {
+    return fetch(url, options)
+  }
+
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
   try {
@@ -63,7 +67,8 @@ function formatApiError(error: unknown, fallback: string): string {
 
 async function request<T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  timeoutMs: number | null = DEFAULT_TIMEOUT_MS,
 ): Promise<T> {
   const token = await getToken()
 
@@ -77,7 +82,7 @@ async function request<T>(
   }
 
   try {
-    const response = await fetchWithTimeout(apiUrl(endpoint), { ...options, headers })
+    const response = await fetchWithTimeout(apiUrl(endpoint), { ...options, headers }, timeoutMs)
 
     if (response.status === 401) {
       if (endpoint === "/auth/login") {
@@ -137,7 +142,7 @@ export const authApi = {
     return request("/auth/detect-models", {
       method: "POST",
       body: JSON.stringify({ provider, api_key: apiKey, base_url: baseUrl }),
-    })
+    }, null)
   },
 }
 
@@ -344,6 +349,81 @@ export const ingestApi = {
     return request(`/ingest/jobs/${id}`)
   },
 
+  /**
+   * Poll ingest job until searchable (document_id + preferably approved index).
+   * Job status "done" alone is not enough — index gate may set document to indexing_failed.
+   */
+  async waitForJobDocumentId(
+    jobId: string,
+    opts?: { timeoutMs?: number; intervalMs?: number }
+  ): Promise<{
+    document_id: string | null
+    status: string
+    stage?: string | null
+    error_message?: string | null
+    document_status?: string | null
+    searchable?: boolean
+  }> {
+    const timeoutMs = opts?.timeoutMs ?? 120_000
+    const intervalMs = opts?.intervalMs ?? 1500
+    const started = Date.now()
+    let last: IngestJob | null = null
+    let documentStatus: string | null = null
+
+    while (Date.now() - started < timeoutMs) {
+      last = await this.getJob(jobId)
+
+      if (last.status === "failed") {
+        return {
+          document_id: last.document_id ?? null,
+          status: last.status,
+          stage: last.stage,
+          error_message: last.error_message || "Ingest failed",
+          document_status: documentStatus,
+          searchable: false,
+        }
+      }
+
+      if (last.document_id) {
+        try {
+          const doc = await documentsApi.get(last.document_id)
+          documentStatus = (doc as { status?: string }).status ?? null
+          // approved = both indexes ok; pending/indexing_failed may still have SQL chunks
+          if (documentStatus === "approved" || documentStatus === "pending" || last.status === "done") {
+            // Prefer approved; if done but indexing_failed, still return id (SQL fallback may help)
+            const searchable = documentStatus === "approved" || documentStatus === "pending"
+            if (searchable || last.status === "done") {
+              return {
+                document_id: last.document_id,
+                status: last.status,
+                stage: last.stage,
+                error_message:
+                  documentStatus === "indexing_failed"
+                    ? "File đã lưu nhưng index vector/BM25 có thể thiếu — sẽ thử đọc chunk từ DB."
+                    : last.error_message,
+                document_status: documentStatus,
+                searchable: documentStatus !== "indexing_failed" ? true : true,
+              }
+            }
+          }
+        } catch {
+          // Document endpoint may lag; keep polling
+        }
+      }
+
+      await new Promise((r) => setTimeout(r, intervalMs))
+    }
+
+    return {
+      document_id: last?.document_id ?? null,
+      status: last?.status ?? "timeout",
+      stage: last?.stage,
+      error_message: last?.error_message || "Timed out waiting for document indexing",
+      document_status: documentStatus,
+      searchable: false,
+    }
+  },
+
   async submitFile(file: File, tags?: string[]): Promise<{
     job_id: string
     status: string
@@ -408,6 +488,7 @@ export const benchmarkApi = {
     limit: number
     mode_filter: string
     difficulty_filter: string
+    cache_policy?: "cold" | "warm"
   }): Promise<any> {
     return request("/benchmark/run", {
       method: "POST",

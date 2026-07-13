@@ -133,9 +133,11 @@ class CircuitBreaker:
     def state(self) -> CircuitState:
         """Get current circuit state."""
         if self._state == CircuitState.OPEN:
-            # Check if we should transition to half-open
             if time.time() - self._metrics.last_failure_time >= self.config.timeout_seconds:
-                return CircuitState.HALF_OPEN
+                self._state = CircuitState.HALF_OPEN
+                self._half_open_calls = 0
+                self._metrics.consecutive_successes = 0
+                logger.info("circuit_breaker_half_opened", service=self.name)
         return self._state
     
     @property
@@ -183,8 +185,8 @@ class CircuitBreaker:
             
             raise CircuitBreakerOpenError(f"Circuit breaker is open: {reason}")
         
-        # Track half-open calls
-        if self.state == CircuitState.HALF_OPEN:
+        is_half_open_probe = self.state == CircuitState.HALF_OPEN
+        if is_half_open_probe:
             self._half_open_calls += 1
         
         # Execute operation
@@ -204,6 +206,9 @@ class CircuitBreaker:
                 return await fallback()
             
             raise
+        finally:
+            if is_half_open_probe:
+                self._half_open_calls = max(0, self._half_open_calls - 1)
     
     async def _record_success(self, latency: float) -> None:
         """Record a successful call."""

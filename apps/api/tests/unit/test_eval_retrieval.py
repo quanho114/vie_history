@@ -15,6 +15,9 @@ from scripts.eval_retrieval import (
     aggregate_report,
     GoldenQuestion,
     RetrievalResult,
+    build_candidate_binding,
+    report_to_dict,
+    run_retrieval,
 )
 
 
@@ -207,3 +210,115 @@ class TestAggregateReport:
         assert report.total == 0
         assert report.mean_mrr == 0.0
         assert report.hit_rate_at_1 == 0.0
+
+    def test_smoke_report_includes_required_metrics_and_top_chunk_scores(self) -> None:
+        result = RetrievalResult(
+            question="Hiệp định Genève được ký năm nào?",
+            chunks=[
+                {
+                    "chunk_id": "c1",
+                    "document_id": "d1",
+                    "document_title": "Hiệp định Genève 1954",
+                    "content": "Nội dung",
+                    "bm25_score": 0.7,
+                    "vector_score": 0.8,
+                    "rrf_score": 0.6,
+                    "rerank_score": 0.9,
+                }
+            ],
+            elapsed_ms=10,
+            hits=[1],
+            mrr=1.0,
+            mrr_at_10=1.0,
+            document_recall_at_5=1.0,
+        )
+        report = aggregate_report([result], k_values=[1, 3, 5, 10], timestamp="2026-01-01")
+
+        serialized = report_to_dict(report)
+
+        assert serialized["metrics"]["relevant_document_hit_rate_at_5"] == 1.0
+        assert serialized["metrics"]["recall_at_5"] == 1.0
+        assert serialized["metrics"]["mrr_at_10"] == 1.0
+        assert serialized["per_query"][0]["top_chunks"][0]["dense_score"] == 0.8
+        assert serialized["per_query"][0]["top_chunks"][0]["bm25_score"] == 0.7
+
+    def test_candidate_smoke_report_is_bound_to_reconciled_corpus(self) -> None:
+        reconciliation = {
+            "ready": True,
+            "scope": {"type": "full_corpus", "expected_documents": 5},
+            "embedding": {
+                "collection": "candidate",
+                "backend": "sentence_transformers",
+                "model_id": "AITeamVN/Vietnamese_Embedding_v2",
+                "dimension": 1024,
+                "normalize": True,
+                "version": "v1",
+            },
+            "corpus": {
+                "documents": 5,
+                "chunks": 338,
+                "document_ids_sha256": "docs-hash",
+                "chunk_ids_sha256": "chunks-hash",
+            },
+        }
+        target, corpus = build_candidate_binding(reconciliation, "candidate")
+        report = aggregate_report([], k_values=[1, 3, 5, 10], timestamp="2026-01-01")
+
+        serialized = report_to_dict(report, target=target, corpus=corpus)
+
+        assert serialized["target"] == target
+        assert serialized["corpus"] == corpus
+        assert serialized["temporal_gate"] == {
+            "evaluated": 0,
+            "failed": 0,
+            "passed": True,
+        }
+
+    def test_candidate_binding_rejects_a_different_collection(self) -> None:
+        reconciliation = {
+            "ready": True,
+            "scope": {"type": "full_corpus", "expected_documents": 5},
+            "embedding": {"collection": "candidate"},
+            "corpus": {"documents": 5, "chunks": 1},
+        }
+
+        with pytest.raises(ValueError, match="collection"):
+            build_candidate_binding(reconciliation, "other")
+
+
+def test_query_normalization_preserves_rrf_score() -> None:
+    from app.services.retrieval.query_service import QueryService
+
+    normalized = QueryService()._normalize(
+        [
+            {
+                "id": "c1",
+                "content": "content",
+                "rrf_score": 0.42,
+                "rerank_score": 0.55,
+            }
+        ]
+    )
+
+    assert normalized[0]["rrf_score"] == 0.42
+
+
+@pytest.mark.asyncio
+async def test_candidate_vector_search_is_injected_into_smoke_query(monkeypatch) -> None:
+    constructed = {}
+
+    class FakeQueryService:
+        def __init__(self, **kwargs) -> None:
+            constructed.update(kwargs)
+
+        async def hybrid_search(self, *_args, **_kwargs) -> list[dict]:
+            return []
+
+    monkeypatch.setattr("scripts.eval_retrieval.QueryService", FakeQueryService)
+    candidate = object()
+
+    chunks, _elapsed = await run_retrieval("test", vector_search=candidate)
+
+    assert chunks == []
+    assert constructed["vector_search"] is candidate
+    assert constructed["use_hyde"] is False

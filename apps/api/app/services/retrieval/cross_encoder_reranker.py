@@ -368,7 +368,7 @@ class CrossEncoderReranker:
         top_k: int,
     ) -> list[dict[str, Any]]:
         """Fallback when cross-encoder is unavailable."""
-        from app.retrieval.reranker import LexicalReranker
+        from app.services.retrieval.lexical_reranker import LexicalReranker
         reranker = LexicalReranker()
         results = reranker.rerank(query, candidates, top_k=top_k)
         for r in results:

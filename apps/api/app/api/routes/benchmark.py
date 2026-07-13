@@ -22,6 +22,7 @@ class BenchmarkRequest(BaseModel):
     limit: int = Field(default=10, ge=1, le=200)
     mode_filter: Literal["all", "fast", "adaptive"] = "all"
     difficulty_filter: Literal["all", "easy", "medium", "hard"] = "all"
+    cache_policy: Literal["cold", "warm"] = "cold"
 
 @router.get("/runs")
 async def list_runs(current_user: CurrentUser, db: AsyncSession = Depends(get_db)):
@@ -173,6 +174,7 @@ async def start_benchmark(
         "rag_mode": rag_mode_var.get(),
         "chunk_limit": chunk_limit_var.get(),
         "llm_temperature": llm_temperature_var.get(),
+        "benchmark_cache_policy": request.cache_policy,
     }
 
     # Launch background task
@@ -212,6 +214,8 @@ async def stream_benchmark(run_id: str, db: AsyncSession = Depends(get_db)):
                 'expected_mode': row.expected_mode,
                 'actual_mode': row.actual_mode,
                 'latency_ms': row.latency_ms,
+                'tool_call_count': row.tool_call_count,
+                'llm_compose_calls': row.llm_compose_calls,
                 'gate_pass': row.gate_pass,
                 'citation_coverage': row.citation_coverage,
                 'unsupported_critical_count': row.unsupported_critical_count,
@@ -219,7 +223,47 @@ async def stream_benchmark(run_id: str, db: AsyncSession = Depends(get_db)):
                 'ground_truth': row.ground_truth,
                 'error_message': row.error_message,
                 'factual_correctness': row.factual_correctness,
-                'correctness_explanation': row.correctness_explanation
+                'correctness_explanation': row.correctness_explanation,
+                'steps_count': row.steps_count,
+                'replan_count': row.replan_count,
+                'faithfulness': row.faithfulness,
+                'answer_correctness': row.answer_correctness,
+                'citation_precision': row.citation_precision,
+                'internal_weighted_support': row.internal_weighted_support,
+                'internal_unsupported_supporting_count': row.internal_unsupported_supporting_count,
+                'internal_unsupported_contextual_count': row.internal_unsupported_contextual_count,
+                'external_unsupported_supporting_count': row.external_unsupported_supporting_count,
+                'external_unsupported_contextual_count': row.external_unsupported_contextual_count,
+                'external_weighted_support': row.external_weighted_support,
+                'final_benchmark_status': row.final_benchmark_status,
+                'ground_truth_status': row.ground_truth_status,
+                'answer_quality_pass': row.answer_quality_pass,
+                'agent_behavior_pass': row.agent_behavior_pass,
+                'required_fact_total': row.required_fact_total,
+                'required_fact_matched': row.required_fact_matched,
+                'required_fact_coverage': row.required_fact_coverage,
+                'missing_required_facts': row.missing_required_facts,
+                'forbidden_fact_hits': row.forbidden_fact_hits,
+                'external_unsupported_critical_count': row.external_unsupported_critical_count,
+                'external_evaluation_complete': row.external_evaluation_complete,
+                'verifier_false_negative': row.verifier_false_negative,
+                'routing_correct': row.routing_correct,
+                'tool_selection_correct': row.tool_selection_correct,
+                'invalid_tool_call_count': row.invalid_tool_call_count,
+                'unnecessary_tool_call_count': row.unnecessary_tool_call_count,
+                'replan_evidence_gain': row.replan_evidence_gain,
+                'replan_helpful': row.replan_helpful,
+                'repair_unsupported_before': row.repair_unsupported_before,
+                'repair_unsupported_after': row.repair_unsupported_after,
+                'repair_success': row.repair_success,
+                'retrieval_recall_at_5': row.retrieval_recall_at_5,
+                'retrieval_mrr_at_10': row.retrieval_mrr_at_10,
+                'relevant_source_hit': row.relevant_source_hit,
+                'actual_tools': row.actual_tools,
+                'tool_calls': row.tool_calls,
+                'cache_status': row.cache_status,
+                'termination_reason': row.termination_reason,
+                'budget_violated': row.budget_violated,
             })}\n\n"
 
         if run.status != "running":
@@ -228,6 +272,12 @@ async def stream_benchmark(run_id: str, db: AsyncSession = Depends(get_db)):
                 'status': run.status,
                 'summary': {
                     'pass_rate': run.pass_rate,
+                    'internal_gate_pass_rate': run.internal_gate_pass_rate,
+                    'final_benchmark_pass_rate': run.final_benchmark_pass_rate,
+                    'ground_truth_match_rate': run.ground_truth_match_rate,
+                    'false_gate_pass_rate': run.false_gate_pass_rate,
+                    'cold_average_latency_ms': run.cold_average_latency_ms,
+                    'warm_average_latency_ms': run.warm_average_latency_ms,
                     'average_latency_ms': run.average_latency_ms,
                     'average_citation_coverage': run.average_citation_coverage,
                     'total_unsupported_critical': run.total_unsupported_critical
@@ -280,6 +330,12 @@ async def stop_benchmark(
             "status": "aborted",
             "summary": {
                 "pass_rate": run.pass_rate,
+                "internal_gate_pass_rate": run.internal_gate_pass_rate,
+                "final_benchmark_pass_rate": run.final_benchmark_pass_rate,
+                "ground_truth_match_rate": run.ground_truth_match_rate,
+                "false_gate_pass_rate": run.false_gate_pass_rate,
+                "cold_average_latency_ms": run.cold_average_latency_ms,
+                "warm_average_latency_ms": run.warm_average_latency_ms,
                 "average_latency_ms": run.average_latency_ms,
                 "average_citation_coverage": run.average_citation_coverage,
                 "total_unsupported_critical": run.total_unsupported_critical

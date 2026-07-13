@@ -2,8 +2,9 @@
 
 import asyncio
 import re
+from functools import partial
 
-from typing import Any
+from typing import Any, Callable
 
 from app.core.logging import get_logger
 from app.core.config import settings
@@ -11,6 +12,11 @@ from app.services.ingestion.url_validator import URLValidator
 from app.services.ingestion.extractor import ContentExtractor
 from app.services.ingestion.cleaner import ContentCleaner
 from app.services.ingestion.metadata_extractor import MetadataExtractor
+from app.services.ingestion.chunker import (
+    chunk_markdown,
+    embedding_token_offsets,
+    whitespace_token_offsets,
+)
 
 logger = get_logger("ingestion_pipeline")
 
@@ -29,13 +35,28 @@ class IngestionPipeline:
     7. Quality validation
     """
 
-    def __init__(self):
+    def __init__(self, tokenizer: Callable[[str], list[tuple[int, int]]] | None = None):
         self.url_validator = URLValidator()
         self.extractor = ContentExtractor()
         self.cleaner = ContentCleaner()
         self.metadata_extractor = MetadataExtractor()
         from app.services.ingestion.wikipedia_parser import WikipediaParser
         self.wikipedia_parser = WikipediaParser()
+        if tokenizer is not None:
+            self.tokenizer = tokenizer
+            self.tokenizer_identity = (
+                f"{getattr(tokenizer, '__module__', 'unknown')}."
+                f"{getattr(tokenizer, '__qualname__', tokenizer.__class__.__name__)}"
+            )
+        elif settings.EMBEDDING_BACKEND == "hashing":
+            self.tokenizer = whitespace_token_offsets
+            self.tokenizer_identity = "whitespace-v1"
+        else:
+            self.tokenizer = partial(
+                embedding_token_offsets,
+                model_id=settings.EMBEDDING_MODEL_ID,
+            )
+            self.tokenizer_identity = f"huggingface:{settings.EMBEDDING_MODEL_ID}"
 
     async def process_url(self, url: str, tags: list[str] | None = None) -> dict[str, Any]:
         """
@@ -80,6 +101,17 @@ class IngestionPipeline:
             fetched = await self.extractor.fetch(url)
             raw_html = fetched["html"]
 
+            if fetched.get("is_truncated"):
+                return {
+                    "success": False,
+                    "error": "Document response was truncated and cannot pass the quality gate",
+                    "stage": "quality_validation",
+                    "url": url,
+                    "is_truncated": True,
+                    "truncation_reason": fetched.get("truncation_reason"),
+                    "original_size_bytes": fetched.get("original_size_bytes"),
+                }
+
             # Reject oversized HTML immediately — markdownify on >5MB hangs the server
             if len(raw_html.encode("utf-8", errors="replace")) > _MAX_HTML_BYTES:
                 size_mb = len(raw_html) / 1024 / 1024
@@ -114,8 +146,16 @@ class IngestionPipeline:
 
             # Reject if markdown is still too large after cleaning
             if len(markdown) > _MAX_MARKDOWN_CHARS:
-                markdown = markdown[:_MAX_MARKDOWN_CHARS]
-                logger.warning("markdown_truncated", url=url[:100], chars=len(markdown))
+                logger.warning("markdown_too_large_rejected", url=url[:100], chars=len(markdown))
+                return {
+                    "success": False,
+                    "error": "Canonical Markdown exceeds the parsing safety limit",
+                    "stage": "quality_validation",
+                    "url": url,
+                    "is_truncated": True,
+                    "truncation_reason": "canonical_markdown_exceeds_max_chars",
+                    "original_size_bytes": len(markdown.encode("utf-8")),
+                }
 
             # Restructure using LLM or specialize for Wikipedia
             is_wiki = "wikipedia.org" in url or fetched.get("source") == "wikipedia_api"
@@ -161,6 +201,19 @@ class IngestionPipeline:
                 metadata["section_anchor"] = fetched.get("section_anchor")
             if fetched.get("warnings"):
                 metadata["warnings"] = fetched.get("warnings")
+            for field in (
+                "page_id",
+                "revision_id",
+                "revision_timestamp",
+                "retrieved_at",
+                "canonical_url",
+                "raw_html_hash",
+                "is_truncated",
+                "truncation_reason",
+                "original_size_bytes",
+            ):
+                if fetched.get(field) is not None:
+                    metadata[field] = fetched.get(field)
             if tags:
                 metadata["tags"] = list(set(metadata.get("tags", []) + tags))
             stages.append("metadata_extraction")
@@ -193,6 +246,7 @@ class IngestionPipeline:
             "title": source_title,
             "markdown": extracted_text,
             "html": raw_html,
+            "raw_snapshot_html": fetched.get("raw_snapshot_html", raw_html),
             "metadata": metadata,
             "stages": stages,
         }
@@ -202,166 +256,18 @@ class IngestionPipeline:
         markdown: str,
         chunk_size: int | None = None,
         overlap: int | None = None,
+        max_tokens: int | None = None,
+        min_tokens: int | None = None,
     ) -> list[dict[str, Any]]:
-        """
-        Split markdown into chunks for indexing.
-
-        Args:
-            markdown: Markdown text to chunk
-            chunk_size: Target chunk size in tokens
-            overlap: Overlap between chunks
-
-        Returns:
-            List of chunk dicts with content and metadata
-        """
-        chunk_size = chunk_size or settings.CHUNK_SIZE_TOKENS
-        overlap = overlap or settings.CHUNK_OVERLAP_TOKENS
-
-        chunks = []
-        sections = self._split_by_heading(markdown)
-
-        current_chunk = []
-        current_size = 0
-        chunk_index = 0
-
-        for section in sections:
-            section_size = len(section["content"].split())
-            section_title = section.get("title")
-
-            # If single section is too large, split by paragraph
-            if section_size > chunk_size // 4:
-                paragraphs = section["content"].split("\n\n")
-                for para in paragraphs:
-                    para_size = len(para.split())
-
-                    if current_size + para_size > chunk_size and current_chunk:
-                        # Save current chunk
-                        chunks.append({
-                            "index": chunk_index,
-                            "title": current_chunk[0].get("title") if current_chunk else None,
-                            "content": "\n\n".join(c["text"] for c in current_chunk),
-                        })
-                        chunk_index += 1
-
-                        # Start new chunk with overlap
-                        overlap_texts = [c["text"] for c in current_chunk[-2:]]
-                        current_chunk = []
-                        for ot in overlap_texts:
-                            current_chunk.append({
-                                "title": section_title,
-                                "text": ot,
-                            })
-                            current_size = len(ot.split())
-
-                    current_chunk.append({
-                        "title": section_title,
-                        "text": para,
-                    })
-                    current_size += para_size
-            else:
-                # Add section to current chunk
-                if current_size + section_size > chunk_size and current_chunk:
-                    chunks.append({
-                        "index": chunk_index,
-                        "title": current_chunk[0].get("title") if current_chunk else None,
-                        "content": "\n\n".join(c["text"] for c in current_chunk),
-                    })
-                    chunk_index += 1
-
-                    # Overlap
-                    overlap_texts = [c["text"] for c in current_chunk[-2:]]
-                    current_chunk = []
-                    for ot in overlap_texts:
-                        current_chunk.append({
-                            "title": section_title,
-                            "text": ot,
-                        })
-                    current_size = sum(len(t.split()) for t in overlap_texts)
-
-                current_chunk.append({
-                    "title": section_title,
-                    "text": section["content"],
-                })
-                current_size += section_size
-
-        # Save last chunk
-        if current_chunk:
-            chunks.append({
-                "index": chunk_index,
-                "title": current_chunk[0].get("title") if current_chunk else None,
-                "content": "\n\n".join(c["text"] for c in current_chunk),
-            })
-
-        return self._enforce_chunk_bounds(chunks, chunk_size)
-
-    def _enforce_chunk_bounds(
-        self,
-        chunks: list[dict[str, Any]],
-        chunk_size: int,
-    ) -> list[dict[str, Any]]:
-        """Split oversized chunks and merge tiny fragments for retrieval quality."""
-        max_tokens = max(settings.CHUNK_MAX_TOKENS, chunk_size)
-        min_tokens = max(1, settings.CHUNK_MIN_TOKENS)
-        overlap = max(0, settings.CHUNK_OVERLAP_TOKENS)
-
-        normalized: list[dict[str, Any]] = []
-        for chunk in chunks:
-            words = chunk["content"].split()
-            if not words:
-                continue
-            if len(words) <= max_tokens:
-                normalized.append({**chunk, "content": " ".join(words)})
-                continue
-
-            step = max(1, chunk_size - overlap)
-            start = 0
-            while start < len(words):
-                window = words[start : start + chunk_size]
-                if not window:
-                    break
-                normalized.append({
-                    **chunk,
-                    "content": " ".join(window),
-                })
-                if start + chunk_size >= len(words):
-                    break
-                start += step
-
-        merged: list[dict[str, Any]] = []
-        i = 0
-        while i < len(normalized):
-            chunk = {**normalized[i]}
-            tokens = len(chunk["content"].split())
-            if tokens < min_tokens and i + 1 < len(normalized):
-                next_chunk = normalized[i + 1]
-                combined = f"{chunk['content']}\n\n{next_chunk['content']}".strip()
-                if len(combined.split()) <= max_tokens:
-                    merged.append({**chunk, "content": combined})
-                    i += 2
-                    continue
-            if tokens < min_tokens and merged:
-                previous = merged[-1]
-                combined = f"{previous['content']}\n\n{chunk['content']}".strip()
-                if len(combined.split()) <= max_tokens:
-                    previous["content"] = combined
-                    i += 1
-                    continue
-            merged.append(chunk)
-            i += 1
-
-        if len(merged) >= 2 and len(merged[-1]["content"].split()) < min_tokens:
-            tail = merged.pop()
-            combined = f"{merged[-1]['content']}\n\n{tail['content']}".strip()
-            if len(combined.split()) <= max_tokens:
-                merged[-1]["content"] = combined
-            else:
-                merged.append(tail)
-
-        return [
-            {**chunk, "index": index}
-            for index, chunk in enumerate(merged)
-            if chunk["content"].strip()
-        ]
+        """Split Markdown by section using configurable hard token budgets."""
+        return chunk_markdown(
+            markdown,
+            target_tokens=chunk_size if chunk_size is not None else settings.CHUNK_SIZE_TOKENS,
+            max_tokens=max_tokens if max_tokens is not None else settings.CHUNK_MAX_TOKENS,
+            overlap_tokens=overlap if overlap is not None else settings.CHUNK_OVERLAP_TOKENS,
+            min_tokens=min_tokens if min_tokens is not None else settings.CHUNK_MIN_TOKENS,
+            token_offsets=self.tokenizer,
+        )
 
     def _split_by_heading(self, markdown: str) -> list[dict[str, str]]:
         """Split markdown by headings."""

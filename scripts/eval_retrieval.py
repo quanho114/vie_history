@@ -27,11 +27,14 @@ import math
 import sys
 import time
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "apps" / "api"))
+
+from app.services.retrieval.query_service import QueryService
+from app.services.retrieval.vector_search import VectorSearch
 
 
 # ─── Data structures ───────────────────────────────────────────────────────────
@@ -59,6 +62,17 @@ class GoldenQuestion:
                 extracted_terms.add(parts[1].lower().strip())
         return extracted_terms
 
+    @property
+    def expected_source_terms(self) -> set[str]:
+        terms = self.expected_source_contains
+        if isinstance(terms, str):
+            terms = [terms]
+        return {
+            (term.split(":", 1)[1] if ":" in term else term).strip().lower()
+            for term in terms
+            if term.strip()
+        }
+
 
 
 @dataclass
@@ -69,6 +83,11 @@ class RetrievalResult:
     hits: list[int] = field(default_factory=list)
     mrr: float = 0.0
     ndcg: float = 0.0
+    mrr_at_10: float = 0.0
+    document_recall_at_5: float = 0.0
+    expected_chunk_rank: int | None = None
+    temporal_evaluated: bool = False
+    temporal_distractor_dominance: bool = False
 
 
 @dataclass
@@ -83,7 +102,10 @@ class EvalReport:
     avg_latency_ms: float
     total_latency_ms: float
     results: list[RetrievalResult]
-    timestamp: str = field(default_factory=lambda: datetime.utcnow().isoformat())
+    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    relevant_document_hit_rate_at_5: float = 0.0
+    recall_at_5: float = 0.0
+    mrr_at_10: float = 0.0
 
 
 # ─── Metric calculation ───────────────────────────────────────────────────────
@@ -132,6 +154,20 @@ def relevance_labels(
     return labels
 
 
+def _chunk_search_text(chunk: dict) -> str:
+    payload = chunk.get("payload") or {}
+    return " ".join(
+        [
+            str(chunk.get("content", "")),
+            str(chunk.get("document_title", "")),
+            str(chunk.get("section_title", "")),
+            str(chunk.get("source_url", "")),
+            str(payload.get("source_url", "")),
+            str(payload.get("document_title", "")),
+        ]
+    ).lower()
+
+
 def evaluate_single(
     question: GoldenQuestion,
     chunks: list[dict],
@@ -142,7 +178,18 @@ def evaluate_single(
     labels = relevance_labels(chunks, question.expected_terms)
     hit_positions = [i + 1 for i, label in enumerate(labels) if label == 1]
     mrr = (1.0 / hit_positions[0]) if hit_positions else 0.0
+    mrr_at_10 = (1.0 / hit_positions[0]) if hit_positions and hit_positions[0] <= 10 else 0.0
     ndcg = compute_ndcg(labels, k=max(k_values))
+    top_five_text = [_chunk_search_text(chunk) for chunk in chunks[:5]]
+    expected_sources = question.expected_source_terms
+    source_hits = sum(
+        1 for term in expected_sources if any(term in content for content in top_five_text)
+    )
+    document_recall_at_5 = source_hits / len(expected_sources) if expected_sources else 0.0
+
+    required_year = str(question.metadata.get("required_year") or "")
+    distractor_years = [str(year) for year in question.metadata.get("distractor_years", [])]
+    top_year = str(chunks[0].get("year") or (chunks[0].get("payload") or {}).get("year") or "") if chunks else ""
     return RetrievalResult(
         question=question.question,
         chunks=chunks,
@@ -150,6 +197,11 @@ def evaluate_single(
         hits=hit_positions,
         mrr=mrr,
         ndcg=ndcg,
+        mrr_at_10=mrr_at_10,
+        document_recall_at_5=document_recall_at_5,
+        expected_chunk_rank=hit_positions[0] if hit_positions else None,
+        temporal_evaluated=bool(required_year),
+        temporal_distractor_dominance=bool(required_year and top_year in distractor_years),
     )
 
 
@@ -161,10 +213,12 @@ def aggregate_report(
     """Aggregate per-query results into a summary report."""
     n = len(results)
     hit_rates: dict[int, float] = {}
-    mrrs, ndcgs, latencies = [], [], []
+    mrrs, mrrs_at_10, recalls_at_5, ndcgs, latencies = [], [], [], [], []
 
     for r in results:
         mrrs.append(r.mrr)
+        mrrs_at_10.append(r.mrr_at_10)
+        recalls_at_5.append(r.document_recall_at_5)
         ndcgs.append(r.ndcg)
         latencies.append(r.elapsed_ms)
         for k in k_values:
@@ -184,17 +238,24 @@ def aggregate_report(
         total_latency_ms=sum(latencies),
         results=results,
         timestamp=timestamp,
+        relevant_document_hit_rate_at_5=hit_rates.get(5, 0.0) / n if n else 0.0,
+        recall_at_5=sum(recalls_at_5) / n if n else 0.0,
+        mrr_at_10=sum(mrrs_at_10) / n if n else 0.0,
     )
 
 
 # ─── Retrieval pipeline ───────────────────────────────────────────────────────
 
-async def run_retrieval(query: str, top_k: int = 20) -> tuple[list[dict], int]:
+async def run_retrieval(
+    query: str,
+    top_k: int = 20,
+    vector_search: VectorSearch | None = None,
+) -> tuple[list[dict], int]:
     """Run hybrid search and return (chunks, elapsed_ms)."""
-    from app.services.retrieval.query_service import QueryService
     started = time.perf_counter()
     try:
-        service = QueryService()
+        # Retrieval smoke must not invoke Composer/LLM-driven query expansion.
+        service = QueryService(use_hyde=False, vector_search=vector_search)
         chunks = await service.hybrid_search(query, top_k=top_k, skip_rerank=False)
         elapsed_ms = int((time.perf_counter() - started) * 1000)
         return chunks, elapsed_ms
@@ -315,31 +376,123 @@ def parse_args() -> argparse.Namespace:
                    help="Chunks to retrieve per query (default: 20)")
     p.add_argument("--verbose", "-v", action="store_true")
     p.add_argument("--output", "-o", type=Path, default=None)
+    p.add_argument(
+        "--collection",
+        help="Query this existing Qdrant candidate collection directly (local mode only).",
+    )
+    p.add_argument(
+        "--reconciliation-report",
+        type=Path,
+        help="Fresh reconciliation report that binds a candidate collection to its corpus.",
+    )
     p.add_argument("--min-mrr", type=float, default=0.3)
     p.add_argument("--min-hit5", type=float, default=0.5)
     p.add_argument("--skip-init", action="store_true",
                    help="Query running API server instead of importing locally")
     p.add_argument("--api-url", default="http://localhost:8000")
-    return p.parse_args()
+    args = p.parse_args()
+    if args.collection and not args.reconciliation_report:
+        p.error("--collection requires --reconciliation-report")
+    if args.collection and args.skip_init:
+        p.error("--collection is only supported in local mode; the API uses the active alias")
+    return args
 
 
-def report_to_dict(report: EvalReport) -> dict:
-    return {
+def build_candidate_binding(reconciliation: dict, collection: str) -> tuple[dict, dict]:
+    """Return a candidate target only when it matches a ready full-corpus report."""
+    if reconciliation.get("ready") is not True:
+        raise ValueError("reconciliation report is not ready")
+    scope = reconciliation.get("scope") or {}
+    if scope.get("type") != "full_corpus" or scope.get("expected_documents") != 5:
+        raise ValueError("reconciliation report is not the exact full corpus")
+
+    embedding = reconciliation.get("embedding") or {}
+    if embedding.get("collection") != collection:
+        raise ValueError("candidate collection does not match reconciliation report")
+    required_embedding_fields = ("backend", "model_id", "dimension", "normalize", "version")
+    if any(embedding.get(field) in (None, "") for field in required_embedding_fields):
+        raise ValueError("reconciliation report has incomplete embedding identity")
+    if not isinstance(embedding["dimension"], int) or embedding["dimension"] <= 0:
+        raise ValueError("reconciliation report has invalid embedding dimension")
+    if not isinstance(embedding["normalize"], bool):
+        raise ValueError("reconciliation report has invalid embedding normalization")
+
+    corpus = reconciliation.get("corpus") or {}
+    required_corpus_fields = ("documents", "chunks", "document_ids_sha256", "chunk_ids_sha256")
+    if any(corpus.get(field) in (None, "") for field in required_corpus_fields):
+        raise ValueError("reconciliation report has incomplete corpus binding")
+    if corpus["documents"] != 5 or not isinstance(corpus["chunks"], int) or corpus["chunks"] <= 0:
+        raise ValueError("reconciliation report has invalid corpus counts")
+
+    target = {
+        "collection": collection,
+        "embedding": {field: embedding[field] for field in required_embedding_fields},
+    }
+    return target, {field: corpus[field] for field in required_corpus_fields}
+
+
+def report_to_dict(
+    report: EvalReport,
+    *,
+    target: dict | None = None,
+    corpus: dict | None = None,
+) -> dict:
+    serialized = {
         "timestamp": report.timestamp,
         "total": report.total,
         "metrics": {
-            f"hit_rate_at_{k}": getattr(report, f"hit_rate_at_{k}")
-            for k in [1, 3, 5, 10]
+            **{
+                f"hit_rate_at_{k}": getattr(report, f"hit_rate_at_{k}")
+                for k in [1, 3, 5, 10]
+            },
+            "relevant_document_hit_rate_at_5": report.relevant_document_hit_rate_at_5,
+            "recall_at_5": report.recall_at_5,
+            "mrr_at_10": report.mrr_at_10,
         },
         "mean_mrr": report.mean_mrr,
         "mean_ndcg": report.mean_ndcg,
         "avg_latency_ms": report.avg_latency_ms,
         "per_query": [
-            {"question": r.question, "mrr": r.mrr, "ndcg": r.ndcg,
-             "hits": r.hits, "elapsed_ms": r.elapsed_ms}
+            {
+                "question": r.question,
+                "mrr": r.mrr,
+                "mrr_at_10": r.mrr_at_10,
+                "recall_at_5": r.document_recall_at_5,
+                "ndcg": r.ndcg,
+                "hits": r.hits,
+                "expected_chunk_rank": r.expected_chunk_rank,
+                "temporal_distractor_dominance": r.temporal_distractor_dominance,
+                "elapsed_ms": r.elapsed_ms,
+                "top_chunks": [
+                    {
+                        "rank": rank,
+                        "chunk_id": chunk.get("chunk_id") or chunk.get("id"),
+                        "document_id": chunk.get("document_id"),
+                        "document_title": chunk.get("document_title"),
+                        "section_title": chunk.get("section_title"),
+                        "bm25_score": chunk.get("bm25_score", 0.0),
+                        "dense_score": chunk.get("vector_score", chunk.get("dense_score", 0.0)),
+                        "rrf_score": chunk.get("rrf_score", 0.0),
+                        "rerank_score": chunk.get("rerank_score", chunk.get("score", 0.0)),
+                    }
+                    for rank, chunk in enumerate(r.chunks[:5], 1)
+                ],
+            }
             for r in report.results
         ],
     }
+    temporal_results = [result for result in report.results if result.temporal_evaluated]
+    temporal_failures = sum(result.temporal_distractor_dominance for result in temporal_results)
+    serialized["temporal_gate"] = {
+        "evaluated": len(temporal_results),
+        "failed": temporal_failures,
+        "passed": temporal_failures == 0,
+    }
+    if target is not None:
+        serialized["target"] = target
+    if corpus is not None:
+        serialized["corpus"] = corpus
+    return serialized
 
 
 async def run_local(args: argparse.Namespace) -> int:
@@ -353,18 +506,34 @@ async def run_local(args: argparse.Namespace) -> int:
         print("[ERROR] No questions found in dataset", file=sys.stderr)
         return 1
 
+    target = None
+    corpus = None
+    vector_search = None
+    if args.collection:
+        reconciliation = json.loads(args.reconciliation_report.read_text(encoding="utf-8"))
+        target, corpus = build_candidate_binding(reconciliation, args.collection)
+        vector_search = VectorSearch(
+            collection_name=target["collection"],
+            vector_size=target["embedding"]["dimension"],
+            ensure_collection=False,
+        )
+
     print(f"[INFO] Loaded {len(questions)} questions from {dataset_path}")
     results: list[RetrievalResult] = []
 
     for i, q in enumerate(questions, 1):
         print(f"[{i}/{len(questions)}] {q.question[:60]}...", end=" ", flush=True)
-        chunks, elapsed = await run_retrieval(q.question, top_k=args.top_k)
+        chunks, elapsed = await run_retrieval(
+            q.question,
+            top_k=args.top_k,
+            vector_search=vector_search,
+        )
         result = evaluate_single(q, chunks, elapsed, args.k)
         results.append(result)
         hit = "HIT" if result.hits else "MISS"
         print(f"{hit}  MRR={result.mrr:.3f}  NDCG={result.ndcg:.3f}  {elapsed}ms")
 
-    report = aggregate_report(results, args.k, datetime.utcnow().isoformat())
+    report = aggregate_report(results, args.k, datetime.now(timezone.utc).isoformat())
     print(format_report(report, verbose=args.verbose))
 
     passed = quality_gate(report, args.min_mrr, args.min_hit5)
@@ -375,7 +544,11 @@ async def run_local(args: argparse.Namespace) -> int:
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(
-            json.dumps(report_to_dict(report), ensure_ascii=False, indent=2),
+            json.dumps(
+                report_to_dict(report, target=target, corpus=corpus),
+                ensure_ascii=False,
+                indent=2,
+            ),
             encoding="utf-8",
         )
         print(f"[INFO] Report written to {args.output}")
@@ -423,7 +596,7 @@ async def run_remote(args: argparse.Namespace) -> int:
             hit = "HIT" if result.hits else "MISS"
             print(f"{hit}  MRR={result.mrr:.3f}  NDCG={result.ndcg:.3f}  {elapsed}ms")
 
-    report = aggregate_report(results, args.k, datetime.utcnow().isoformat())
+    report = aggregate_report(results, args.k, datetime.now(timezone.utc).isoformat())
     print(format_report(report, verbose=args.verbose))
 
     passed = quality_gate(report, args.min_mrr, args.min_hit5)

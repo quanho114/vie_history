@@ -9,6 +9,8 @@ from sqlalchemy import (
     DateTime,
     Float,
     Integer,
+    BigInteger,
+    Boolean,
     ForeignKey,
     Index,
     func,
@@ -94,6 +96,18 @@ class Document(Base):
     raw_content_path: Mapped[str | None] = mapped_column(Text, nullable=True)
     markdown_content_path: Mapped[str | None] = mapped_column(Text, nullable=True)
     metadata_json: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    page_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    revision_id: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
+    revision_timestamp: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    retrieved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_truncated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    truncation_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    original_size_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    raw_html_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    canonical_text_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    reconciliation_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    reconciliation_report: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    reconciled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_by: Mapped[str | None] = mapped_column(
         UUID(as_uuid=False),
         ForeignKey("users.id", ondelete="SET NULL"),
@@ -140,6 +154,13 @@ class DocumentChunk(Base):
     __table_args__ = (
         Index("idx_chunks_document_id", "document_id"),
         Index("idx_chunks_token_count", "token_count"),
+        UniqueConstraint(
+            "document_id",
+            "revision_id",
+            "chunk_index",
+            "content_hash",
+            name="uq_chunks_revision_index_hash",
+        ),
     )
 
     id: Mapped[str] = mapped_column(
@@ -158,6 +179,18 @@ class DocumentChunk(Base):
     token_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     vector_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     chunk_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    revision_id: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
+    content_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    section_path: Mapped[list[str] | None] = mapped_column(JSONB, nullable=True)
+    paragraph_ids: Mapped[list[str] | None] = mapped_column(ARRAY(String), nullable=True)
+    char_start: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    char_end: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    token_start: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    token_end: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    embedding_model_id: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    embedding_dimension: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    embedding_version: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    embedded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

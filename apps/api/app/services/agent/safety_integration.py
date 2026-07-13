@@ -324,15 +324,10 @@ class SafetyIntegration:
             operation=operation,
             service=f"llm_{model}",
             session_id=session_id,
-            fallback=lambda: self._extractive_fallback(),
             track_tokens=True,
         )
         
         return result, status, token_info
-    
-    async def _extractive_fallback(self) -> str:
-        """Fallback for LLM failures - extractive answer."""
-        return "[Trả lời dạng trích xuất: Không có kết quả tổng hợp. Vui lòng thử câu hỏi cụ thể hơn.]"
     
     # ─── Output Safety ─────────────────────────────────────────────────────────
     
@@ -550,30 +545,15 @@ class SafetyIntegration:
     # ─── A2A Protocol ─────────────────────────────────────────────────────
     
     async def register_agent(self, agent_card) -> None:
-        """Register an agent with A2A protocol."""
-        try:
-            if self._a2a is None:
-                from app.services.agent.a2a import get_a2a_protocol
-                self._a2a = get_a2a_protocol()
-            
-            await self._a2a.register_agent(agent_card)
-        except Exception as e:
-            logger.error("agent_register_error", error=str(e))
-    
+        """No-op: multi-agent A2A protocol was removed from the MVP surface."""
+        logger.info("agent_register_skipped_a2a_removed")
+
     async def discover_agents(
         self,
         capability: str | None = None,
     ) -> list:
-        """Discover agents by capability."""
-        try:
-            if self._a2a is None:
-                from app.services.agent.a2a import get_a2a_protocol
-                self._a2a = get_a2a_protocol()
-            
-            return await self._a2a.discover_agents(capability=capability)
-        except Exception as e:
-            logger.error("agent_discover_error", error=str(e))
-            return []
+        """Return empty list: multi-agent discovery removed from MVP."""
+        return []
 
 
 # ─── Global Instance ─────────────────────────────────────────────────────────

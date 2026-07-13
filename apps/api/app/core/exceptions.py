@@ -71,6 +71,34 @@ class LLMError(HistoriAIException):
     pass
 
 
+class LLMInvocationError(LLMError):
+    """The configured provider failed before returning a usable completion."""
+
+    def __init__(self, *, cause_type: str, provider: str | None = None):
+        super().__init__(
+            message="LLM_INVOCATION_FAILED: Nhà cung cấp mô hình không trả về phản hồi hợp lệ.",
+            details={"cause_type": cause_type, "provider": provider or "unknown"},
+            public_message=(
+                "Không gọi được mô hình AI đã chọn. Vui lòng kiểm tra API key, tên model "
+                "và endpoint của provider rồi thử lại."
+            ),
+        )
+
+
+class LLMOutputRejectedError(LLMError):
+    """The provider responded, but the answer failed grounding requirements."""
+
+    def __init__(self, reason: str):
+        super().__init__(
+            message=f"LLM_OUTPUT_REJECTED: {reason}",
+            details={"reason": reason},
+            public_message=(
+                "Mô hình AI đã trả lời nhưng nội dung không vượt qua kiểm chứng nguồn. "
+                "Vui lòng thử lại hoặc chọn model khác."
+            ),
+        )
+
+
 class LLMAPIKeyMissingError(LLMError):
     """No LLM API key configured."""
 

@@ -71,6 +71,7 @@ class IngestionQueueManager:
         tags: Optional[List[str]] = None,
         file_path: Optional[str] = None,
         content_type: Optional[str] = None,
+        llm_config: Optional[Dict[str, Any]] = None,
     ) -> None:
         """Queue a job for sequential processing."""
         self.job_params[job_id] = {
@@ -78,6 +79,7 @@ class IngestionQueueManager:
             "tags": tags,
             "file_path": file_path,
             "content_type": content_type,
+            "llm_config": llm_config,
         }
         await self.queue.put(job_id)
         logger.info("job_queued", job_id=job_id)
@@ -113,6 +115,7 @@ class IngestionQueueManager:
         tags = params.get("tags")
         file_path_str = params.get("file_path")
         content_type = params.get("content_type")
+        llm_config = params.get("llm_config") or {}
 
         async with async_session() as db:
             # Fetch job details
@@ -136,6 +139,88 @@ class IngestionQueueManager:
                     user_id = fallback_user.id
                 else:
                     user_id = "00000000-0000-0000-0000-000000000000"
+
+            # Query the user settings to get real API keys (resolving any placeholders/masked keys)
+            user_settings = {}
+            if user_id:
+                user_res = await db.execute(select(User).where(User.id == user_id))
+                user_obj = user_res.scalar_one_or_none()
+                if user_obj and user_obj.settings:
+                    user_settings = user_obj.settings
+
+            # Merge parameters with DB settings, resolving masked keys
+            active_provider = (llm_config.get("active_provider") or user_settings.get("active_provider") or "gemini")
+            
+            def get_real_key(config_dict, setting_name):
+                val = config_dict.get(setting_name)
+                if not val or val in ("••••••••", "********"):
+                    val = user_settings.get(setting_name)
+                return val
+
+            gemini_key = get_real_key(llm_config, "gemini_key")
+            gemini_model = llm_config.get("gemini_model") or user_settings.get("gemini_model")
+            groq_key = get_real_key(llm_config, "groq_key")
+            groq_model = llm_config.get("groq_model") or user_settings.get("groq_model")
+            openai_key = get_real_key(llm_config, "openai_key")
+            openai_model = llm_config.get("openai_model") or user_settings.get("openai_model")
+            openai_base_url = llm_config.get("openai_base_url") or user_settings.get("openai_base_url")
+            ollama_url = llm_config.get("ollama_url") or user_settings.get("ollama_url")
+            ollama_model = llm_config.get("ollama_model") or user_settings.get("ollama_model")
+            router_key = get_real_key(llm_config, "router_key")
+            router_model = llm_config.get("router_model") or user_settings.get("router_model")
+            router_url = llm_config.get("router_url") or user_settings.get("router_url")
+            llm_temp = llm_config.get("llm_temperature")
+            if llm_temp is None:
+                llm_temp = user_settings.get("llm_temperature")
+
+            # Set ContextVars
+            from app.core.context import (
+                active_provider_var,
+                gemini_key_var,
+                gemini_model_var,
+                groq_key_var,
+                groq_model_var,
+                openai_key_var,
+                openai_model_var,
+                openai_base_url_var,
+                ollama_url_var,
+                ollama_model_var,
+                router_key_var,
+                router_model_var,
+                router_url_var,
+                llm_temperature_var,
+            )
+            if active_provider:
+                active_provider_var.set(active_provider)
+            if gemini_key:
+                gemini_key_var.set(gemini_key)
+            if gemini_model:
+                gemini_model_var.set(gemini_model)
+            if groq_key:
+                groq_key_var.set(groq_key)
+            if groq_model:
+                groq_model_var.set(groq_model)
+            if openai_key:
+                openai_key_var.set(openai_key)
+            if openai_model:
+                openai_model_var.set(openai_model)
+            if openai_base_url:
+                openai_base_url_var.set(openai_base_url)
+            if ollama_url:
+                ollama_url_var.set(ollama_url)
+            if ollama_model:
+                ollama_model_var.set(ollama_model)
+            if router_key:
+                router_key_var.set(router_key)
+            if router_model:
+                router_model_var.set(router_model)
+            if router_url:
+                router_url_var.set(router_url)
+            if llm_temp is not None:
+                try:
+                    llm_temperature_var.set(float(llm_temp))
+                except (TypeError, ValueError):
+                    pass
 
             # Use IngestService to run the ingestion
             from app.services.ingestion.service import IngestService

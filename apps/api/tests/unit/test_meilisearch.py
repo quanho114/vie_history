@@ -11,6 +11,9 @@ def mock_meili_client():
         # Setup async methods
         mock_instance.get_index = AsyncMock()
         mock_instance.create_index = AsyncMock()
+        mock_instance.wait_for_task = AsyncMock(
+            return_value=MagicMock(status="succeeded", error=None)
+        )
         
         # Index client mock
         mock_index = MagicMock()
@@ -18,7 +21,9 @@ def mock_meili_client():
         mock_index.update_searchable_attributes = AsyncMock()
         mock_index.update_synonyms = AsyncMock()
         mock_index.search = AsyncMock()
-        mock_index.add_documents = AsyncMock()
+        mock_index.add_documents = AsyncMock(
+            return_value=MagicMock(task_uid=42)
+        )
         mock_index.delete_document = AsyncMock()
         mock_index.delete_documents_by_filter = AsyncMock()
         mock_index.get_stats = AsyncMock()
@@ -109,3 +114,21 @@ async def test_index_chunks(mock_meili_client):
     count = await service.index_chunks(chunks)
     assert count == 2
     mock_meili_client.index.return_value.add_documents.assert_called_once()
+    mock_meili_client.wait_for_task.assert_awaited_once_with(
+        42,
+        timeout_in_ms=30000,
+        raise_for_status=False,
+    )
+
+
+@pytest.mark.asyncio
+async def test_index_chunks_rejects_failed_bulk_task(mock_meili_client):
+    service = MeilisearchBM25()
+    mock_meili_client.wait_for_task.return_value = MagicMock(
+        status="failed",
+        error={"message": "bad document"},
+    )
+
+    count = await service.index_chunks([{"id": "chunk_1", "content": "c1"}])
+
+    assert count == 0

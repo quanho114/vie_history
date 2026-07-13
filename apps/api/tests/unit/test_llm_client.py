@@ -1,5 +1,7 @@
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
+from app.core.exceptions import LLMInvocationError
+from app.services.agent.safety.circuit_breaker import CircuitBreakerOpenError
 from app.services.llm.client import OpenAICompatibleClient
 
 @pytest.mark.asyncio
@@ -147,3 +149,94 @@ async def test_openai_compatible_qwen_stream_requests_no_think_mode():
 
     assert tokens == ["OK", ""]
     assert captured_payload["messages"][-1]["content"].endswith("/no_think")
+
+
+@pytest.mark.asyncio
+async def test_generate_isolates_circuit_breakers_by_endpoint_and_model():
+    breaker_names = []
+
+    class SuccessfulBreaker:
+        async def execute(self, operation, fallback=None):
+            return "ok"
+
+    def get_breaker(name):
+        breaker_names.append(name)
+        return SuccessfulBreaker()
+
+    first = OpenAICompatibleClient(
+        api_key="test-key",
+        base_url="http://localhost:20128/v1",
+        model="model-a",
+    )
+    second = OpenAICompatibleClient(
+        api_key="test-key",
+        base_url="http://localhost:20128/v1",
+        model="model-b",
+    )
+    third = OpenAICompatibleClient(
+        api_key="test-key",
+        base_url="http://localhost:30128/v1",
+        model="model-a",
+    )
+
+    with patch("app.services.llm.client._get_circuit_breaker", side_effect=get_breaker):
+        assert await first.generate("hello") == "ok"
+        assert await second.generate("hello") == "ok"
+        assert await third.generate("hello") == "ok"
+
+    assert len(breaker_names) == 3
+    assert len(set(breaker_names)) == 3
+    assert "model-a" in breaker_names[0]
+    assert "model-b" in breaker_names[1]
+
+
+@pytest.mark.asyncio
+async def test_generate_isolates_circuit_breakers_by_api_key():
+    breaker_names = []
+
+    class SuccessfulBreaker:
+        async def execute(self, operation, fallback=None):
+            return "ok"
+
+    def get_breaker(name):
+        breaker_names.append(name)
+        return SuccessfulBreaker()
+
+    first = OpenAICompatibleClient(
+        api_key="first-user-key",
+        base_url="http://localhost:20128/v1",
+        model="shared-model",
+    )
+    second = OpenAICompatibleClient(
+        api_key="second-user-key",
+        base_url="http://localhost:20128/v1",
+        model="shared-model",
+    )
+
+    with patch("app.services.llm.client._get_circuit_breaker", side_effect=get_breaker):
+        assert await first.generate("hello") == "ok"
+        assert await second.generate("hello") == "ok"
+
+    assert len(breaker_names) == 2
+    assert breaker_names[0] != breaker_names[1]
+    assert "first-user-key" not in breaker_names[0]
+    assert "second-user-key" not in breaker_names[1]
+
+
+@pytest.mark.asyncio
+async def test_generate_raises_typed_error_when_circuit_is_open():
+    class OpenBreaker:
+        async def execute(self, operation, fallback=None):
+            raise CircuitBreakerOpenError("circuit is open")
+
+    client = OpenAICompatibleClient(
+        api_key="test-key",
+        base_url="http://localhost:20128/v1",
+        model="model-a",
+    )
+
+    with patch("app.services.llm.client._get_circuit_breaker", return_value=OpenBreaker()):
+        with pytest.raises(LLMInvocationError) as exc_info:
+            await client.generate("hello")
+
+    assert exc_info.value.details["cause_type"] == "CircuitBreakerOpenError"

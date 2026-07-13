@@ -4,8 +4,10 @@ For Wikipedia URLs, uses the Wikipedia REST API to get clean, structured content
 For other pages, uses httpx + trafilatura with readability-lxml fallback.
 """
 
+import hashlib
 import json
 import re
+from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import unquote, urlparse
 
@@ -16,6 +18,8 @@ from app.core.config import settings
 from app.core.logging import get_logger
 
 logger = get_logger("content_extractor")
+
+WIKIPEDIA_MAX_RESPONSE_BYTES = 5 * 1024 * 1024
 
 # Wikipedia API endpoint pattern
 _WIKI_VI_PATTERN = re.compile(
@@ -86,7 +90,7 @@ class ContentExtractor:
         """Use Wikipedia REST API to get clean article HTML.
 
         Returns full article HTML without navigation boilerplate.
-        Falls back to generic fetcher if the API call fails.
+        Wikipedia provenance is mandatory, so API failures fail closed.
         """
         from urllib.parse import quote
 
@@ -103,12 +107,25 @@ class ContentExtractor:
             ) as client:
                 resp = await client.get(api_url)
                 resp.raise_for_status()
-                # Limit to 5MB to avoid blocking on huge articles
                 content = await resp.aread()
-                if len(content) > 5 * 1024 * 1024:
-                    content = content[:5 * 1024 * 1024]
-                raw_html = content.decode("utf-8", errors="replace")
-                raw_html = self._sanitize_wikipedia_html(raw_html)
+                original_size_bytes = len(content)
+                is_truncated = original_size_bytes > WIKIPEDIA_MAX_RESPONSE_BYTES
+                raw_html_hash = hashlib.sha256(content).hexdigest()
+                decoded_html = content[:WIKIPEDIA_MAX_RESPONSE_BYTES].decode(
+                    "utf-8", errors="replace"
+                )
+                page_id_match = re.search(
+                    r'<meta[^>]+property=["\']mw:pageId["\'][^>]+content=["\'](\d+)["\']',
+                    decoded_html,
+                    re.IGNORECASE,
+                )
+                raw_html = decoded_html
+                if not is_truncated:
+                    raw_html = self._sanitize_wikipedia_html(raw_html)
+
+            revision_id = resp.headers.get("content-revision-id")
+            revision_timestamp = resp.headers.get("last-modified")
+            canonical_url = resp.headers.get("content-location") or original_url
 
             mode = "full_page"
             section_title = None
@@ -127,6 +144,7 @@ class ContentExtractor:
 
             return {
                 "html": raw_html,
+                "raw_snapshot_html": decoded_html,
                 "text": "",
                 "title": title,
                 "author": "Wikipedia",
@@ -138,14 +156,24 @@ class ContentExtractor:
                 "section_title": section_title,
                 "section_anchor": section_anchor,
                 "warnings": warnings,
+                "is_truncated": is_truncated,
+                "truncation_reason": "response_exceeds_max_bytes" if is_truncated else None,
+                "original_size_bytes": original_size_bytes,
+                "page_id": page_id_match.group(1) if page_id_match else None,
+                "revision_id": revision_id,
+                "revision_timestamp": revision_timestamp,
+                "retrieved_at": datetime.now(timezone.utc).isoformat(),
+                "canonical_url": canonical_url,
+                "raw_html_hash": raw_html_hash,
             }
 
         except Exception as exc:
-            logger.warning(
+            logger.error(
                 "wikipedia_api_failed", title=title[:60], error=str(exc)
             )
-            # Fall back to generic fetcher
-            return await self._fetch_generic(original_url)
+            raise ValueError(
+                f"Wikipedia provenance fetch failed for {original_url}: {exc}"
+            ) from exc
 
     def _sanitize_wikipedia_html(self, html: str) -> str:
         """Remove Wikipedia chrome, infoboxes, navboxes, and citation widgets before markdownify."""

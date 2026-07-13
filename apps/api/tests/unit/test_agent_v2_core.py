@@ -33,8 +33,9 @@ def test_public_result_adapter_preserves_api_contract() -> None:
     assert result.citations[0]["document_id"] == "doc-1"
 
 
-def test_cache_key_is_namespaced_by_architecture() -> None:
-    assert architecture_cache_key("abc", "v1") != architecture_cache_key("abc", "v2")
+def test_cache_key_is_namespaced_under_v2() -> None:
+    assert architecture_cache_key("abc") == "historiai:v2:abc"
+    assert architecture_cache_key("abc", "v1") == "historiai:v2:abc"
 
 
 def test_deep_mode_falls_back_with_explicit_metadata() -> None:
@@ -61,19 +62,31 @@ def test_evidence_builder_deduplicates_and_hashes_content() -> None:
             "tool_name": "hybrid_search",
             "status": "success",
             "data": [
-                {"document_id": "doc-1", "chunk_id": "chunk-1", "content": "Noi dung goc"},
-                {"document_id": "doc-1", "chunk_id": "chunk-1", "content": "Noi dung goc"},
+                {
+                    "document_id": "doc-1",
+                    "chunk_id": "chunk-1",
+                    "content": "Noi dung goc cau hoi 1 du thong tin",
+                    "score": 0.9,
+                    "rerank_score": 0.85,
+                },
+                {
+                    "document_id": "doc-1",
+                    "chunk_id": "chunk-1",
+                    "content": "Noi dung goc cau hoi 1 du thong tin",
+                    "score": 0.9,
+                    "rerank_score": 0.85,
+                },
             ],
             "duration_ms": 1,
             "error_code": None,
         }
     ]
 
-    update = build_evidence_ledger(tool_results, [], ["cau hoi 1"])
+    update = build_evidence_ledger(tool_results, [], ["cau hoi 1"], query="cau hoi 1")
 
     assert len(update["evidence_ledger"]) == 1
     assert len(update["evidence_ledger"][0]["content_hash"]) == 64
-    assert update["covered_questions"] == ["cau hoi 1"]
+    assert "evidence_grade" in update
 
 
 @pytest.mark.asyncio
@@ -106,6 +119,46 @@ def test_evaluator_blocks_unsupported_critical_claim() -> None:
 
     assert claims[0]["status"] == "unsupported"
     assert result["unsupported_critical_count"] == 1
+
+
+def test_evaluator_tracks_unsupported_claims_by_severity() -> None:
+    claims = [
+        {"text": "Ngày 13/3/1954 chiến dịch bắt đầu.", "importance": "critical", "citation_keys": ["S1"]},
+        {"text": "Bối cảnh không có trong nguồn.", "importance": "contextual", "citation_keys": ["S1"]},
+    ]
+    evidence = [{"citation_key": "S1", "evidence_id": "e1", "content": "Chiến dịch bắt đầu ngày 13/3/1954.", "content_hash": "x"}]
+
+    verified, result = evaluate_claims(claims, evidence, mode="full")
+
+    assert verified[0]["issue_type"] is None
+    assert verified[1]["suggested_action"] == "remove"
+    assert result["unsupported_contextual_count"] == 1
+    assert result["unsupported_critical_count"] == 0
+    assert should_publish(result) is False
+
+
+def test_evaluator_rejects_supported_claims_when_evidence_is_off_topic() -> None:
+    claims, result = evaluate_claims(
+        [
+            {
+                "text": "Tù binh Pháp được đưa về hậu phương sau Điện Biên Phủ.",
+                "importance": "critical",
+                "citation_keys": ["S1"],
+            }
+        ],
+        [
+            {
+                "citation_key": "S1",
+                "evidence_id": "e1",
+                "content": "Tù binh Pháp được đưa về hậu phương sau Điện Biên Phủ năm 1954.",
+                "content_hash": "x",
+            }
+        ],
+        query="Phân tích vai trò vừa đánh vừa đàm 1968-1973?",
+    )
+
+    assert claims[0]["status"] == "supported"
+    assert result["query_relevance_score"] < 0.25
     assert should_publish(result) is False
 
 
@@ -180,3 +233,13 @@ async def test_workflow_reverifies_after_local_repair() -> None:
     assert result["repair_attempts"] == 1
     assert "Claim sai" not in result["final_answer"]
     assert result["termination_reason"] == "post_repair_quality_gate_passed"
+
+
+def test_factory_returns_v2_runner() -> None:
+    from app.agents.factory import architecture_version, get_agent_graph
+    from app.agents.v2.workflow import AdaptiveGraphRunner
+
+    assert architecture_version() == "v2"
+    graph = get_agent_graph()
+    assert isinstance(graph, AdaptiveGraphRunner)
+    assert hasattr(graph, "ainvoke")

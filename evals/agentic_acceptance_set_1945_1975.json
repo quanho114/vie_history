@@ -1,0 +1,3396 @@
+{
+  "version": "2.1",
+  "title": "HistoriAI Agentic Acceptance — Việt Nam 1945–1975",
+  "total": 200,
+  "description": "200 câu hỏi–đáp tham chiếu chất lượng cao, đa dạng intent (factual/causal/compare/timeline), scope cố định 1945–1975. Dùng cho acceptance agentic RAG, smoke và chấm groundedness.",
+  "fields": [
+    "id",
+    "query",
+    "ground_truth",
+    "mode",
+    "intent",
+    "difficulty",
+    "era",
+    "category",
+    "key_entities",
+    "scope",
+    "source"
+  ],
+  "stats": {
+    "mode": {
+      "adaptive": 76,
+      "fast": 124
+    },
+    "intent": {
+      "causal": 36,
+      "factual": 139,
+      "compare": 13,
+      "timeline": 12
+    },
+    "difficulty": {
+      "medium": 75,
+      "hard": 29,
+      "easy": 96
+    }
+  },
+  "questions": [
+    {
+      "id": "acc_001",
+      "query": "Nạn đói 1945 ảnh hưởng như thế nào đến Cách mạng tháng Tám?",
+      "ground_truth": "Nạn đói 1945 làm trầm trọng mâu thuẫn xã hội, suy yếu uy tín chính quyền thuộc địa–phát xít, tạo điều kiện quần chúng ủng hộ Việt Minh và thúc đẩy tổng khởi nghĩa tháng 8/1945.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1945",
+      "category": "causal",
+      "key_entities": [
+        "nạn đói 1945",
+        "Cách mạng tháng Tám",
+        "Việt Minh"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_002",
+      "query": "Chính phủ lâm thời Việt Nam Dân chủ Cộng hòa được thành lập trong bối cảnh nào?",
+      "ground_truth": "Chính phủ lâm thời được thành lập sau thắng lợi Cách mạng tháng Tám 1945, khi Việt Minh giành chính quyền và chuẩn bị tuyên bố độc lập.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1945",
+      "category": "political",
+      "key_entities": [
+        "Chính phủ lâm thời",
+        "1945"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_003",
+      "query": "Vì sao đàm phán Việt–Pháp năm 1946 thất bại dẫn đến chiến tranh?",
+      "ground_truth": "Pháp muốn khôi phục quyền thống trị; các thỏa thuận 6/3 và 14/9 không giải quyết triệt để chủ quyền và thống nhất; xung đột quân sự leo thang, đặc biệt tại Hà Nội, dẫn tới toàn quốc kháng chiến 19/12/1946.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1946",
+      "category": "causal",
+      "key_entities": [
+        "1946",
+        "Pháp",
+        "Hà Nội"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_004",
+      "query": "Chiến dịch Việt Bắc thu–đông 1947 có ý nghĩa gì?",
+      "ground_truth": "Chiến dịch Việt Bắc 1947 đập tan cuộc tấn công quy mô lớn của Pháp lên căn cứ địa Việt Bắc, bảo vệ cơ quan đầu não kháng chiến và khẳng định khả năng đánh lâu dài.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1947",
+      "category": "military",
+      "key_entities": [
+        "Việt Bắc",
+        "1947"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_005",
+      "query": "Chiến dịch Biên giới 1950 mở ra cục diện gì cho kháng chiến?",
+      "ground_truth": "Chiến thắng Biên giới 1950 giúp khai thông đường sang Trung Quốc, phá thế bao vây, mở rộng căn cứ và chuyển kháng chiến sang giai đoạn mới có lợi hơn.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1950",
+      "category": "military",
+      "key_entities": [
+        "Biên giới 1950"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_006",
+      "query": "Pháp thành lập Quốc gia Việt Nam (Bảo Đại) nhằm mục đích gì?",
+      "ground_truth": "Pháp dựng chính quyền Bảo Đại/Quốc gia Việt Nam để tạo giải pháp chính trị thân Pháp, chia rẽ lực lượng Việt Nam và hợp pháp hóa sự hiện diện của Pháp.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1949-1954",
+      "category": "political",
+      "key_entities": [
+        "Bảo Đại",
+        "Quốc gia Việt Nam"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_007",
+      "query": "Kế hoạch Nava (Navarre) của Pháp nhằm mục tiêu gì?",
+      "ground_truth": "Kế hoạch Nava nhằm xây dựng lực lượng mạnh, chuyển sang tiến công chiến lược, giành lại thế chủ động và kết thúc chiến tranh trong thế có lợi cho Pháp.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1953-1954",
+      "category": "military",
+      "key_entities": [
+        "Kế hoạch Nava"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_008",
+      "query": "Tại sao Pháp chọn Điện Biên Phủ làm tập đoàn cứ điểm?",
+      "ground_truth": "Pháp muốn lập tập đoàn cứ điểm kiểm soát Tây Bắc, chặn liên lạc Đông–Xuân, thu hút và tiêu diệt bộ đội chủ lực Việt Nam trong một trận quyết định theo kế hoạch Nava.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1953-1954",
+      "category": "military",
+      "key_entities": [
+        "Điện Biên Phủ",
+        "Nava"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_009",
+      "query": "Chiến thuật 'đánh chắc, tiến chắc' ở Điện Biên Phủ nghĩa là gì?",
+      "ground_truth": "Là phương châm chuyển từ phương án đánh nhanh sang bao vây, tiến công từng bước chắc chắn, kết hợp lửa pháo–công sự–xung phong, tiêu diệt dần từng phân khu của địch.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "military",
+      "key_entities": [
+        "đánh chắc tiến chắc",
+        "Điện Biên Phủ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_010",
+      "query": "Vì sao chiến thắng Điện Biên Phủ có ý nghĩa quyết định với cuộc kháng chiến chống Pháp?",
+      "ground_truth": "Thắng lợi Điện Biên Phủ đập tan cố gắng quân sự lớn nhất của Pháp, buộc Pháp phải đàm phán và ký Hiệp định Genève 1954, kết thúc chiến tranh xâm lược ở Đông Dương theo hướng công nhận độc lập của các quốc gia trong khu vực.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "causal",
+      "key_entities": [
+        "Điện Biên Phủ",
+        "Genève 1954"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_011",
+      "query": "Chiến thắng Điện Biên Phủ tác động thế nào đến Hội nghị Genève 1954?",
+      "ground_truth": "Thắng lợi quân sự tạo thế mạnh cho phái đoàn Việt Nam Dân chủ Cộng hòa tại bàn đàm phán, thúc đẩy Pháp và các bên đi đến ký kết Hiệp định Genève về chấm dứt chiến tranh ở Đông Dương.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "causal",
+      "key_entities": [
+        "Điện Biên Phủ",
+        "Genève"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_012",
+      "query": "Vĩ tuyến 17 trong Hiệp định Genève 1954 có ý nghĩa gì?",
+      "ground_truth": "Vĩ tuyến 17 được dùng làm ranh giới quân sự tạm thời chia Việt Nam thành hai miền để tập kết lực lượng, không phải biên giới chính trị vĩnh viễn theo tinh thần hiệp định.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "treaty",
+      "key_entities": [
+        "vĩ tuyến 17",
+        "Genève"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_013",
+      "query": "Những nội dung chính của Hiệp định Genève 1954 về Việt Nam là gì?",
+      "ground_truth": "Các bên ngừng bắn; phân chia tập kết quân sự tạm thời ở vĩ tuyến 17; cấm đưa thêm quân và vũ khí; dự kiến tổng tuyển cử thống nhất; Pháp rút quân theo lộ trình.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "treaty",
+      "key_entities": [
+        "Genève 1954"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_014",
+      "query": "Vì sao tổng tuyển cử thống nhất 1956 không được thực hiện?",
+      "ground_truth": "Chính quyền Sài Gòn (có sự ủng hộ của Mỹ) từ chối tổng tuyển cử; căng thẳng Chiến tranh Lạnh và âm mưu chia cắt lâu dài làm hiệp định không được thi hành đầy đủ.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1956",
+      "category": "causal",
+      "key_entities": [
+        "tổng tuyển cử 1956",
+        "Genève",
+        "Sài Gòn",
+        "Mỹ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_015",
+      "query": "Đường Hồ Chí Minh (đường Trường Sơn) dùng để làm gì trong chiến tranh?",
+      "ground_truth": "Đường Hồ Chí Minh/Trường Sơn là hệ thống đường vận tải chiến lược từ Bắc vào Nam, tiếp tế người và hàng cho chiến trường miền Nam.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1959-1975",
+      "category": "military",
+      "key_entities": [
+        "đường Hồ Chí Minh",
+        "Trường Sơn"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_016",
+      "query": "Chiến lược 'chiến tranh đặc biệt' của Mỹ–Diệm là gì?",
+      "ground_truth": "Chiến tranh đặc biệt dùng cố vấn, viện trợ, kỹ thuật Mỹ kết hợp quân đội Sài Gòn và ấp chiến lược để chống cách mạng miền Nam mà chưa đổ bộ bộ binh Mỹ quy mô lớn.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1961-1965",
+      "category": "military",
+      "key_entities": [
+        "chiến tranh đặc biệt",
+        "ấp chiến lược"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_017",
+      "query": "Nghị quyết Vịnh Bắc Bộ của Quốc hội Mỹ cho phép điều gì?",
+      "ground_truth": "Nghị quyết Vịnh Bắc Bộ (1964) tạo cơ sở pháp lý để Tổng thống Mỹ mở rộng can thiệp quân sự ở Việt Nam mà không cần tuyên chiến chính thức.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1964",
+      "category": "political",
+      "key_entities": [
+        "Nghị quyết Vịnh Bắc Bộ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_018",
+      "query": "Trận Ấp Bắc (1963) cho thấy điều gì về 'chiến tranh đặc biệt'?",
+      "ground_truth": "Trận Ấp Bắc cho thấy lực lượng cách mạng có thể đánh bại đơn vị Sài Gòn được trang bị và cố vấn Mỹ, đánh dấu phá sản bước đầu của chiến tranh đặc biệt.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1963",
+      "category": "military",
+      "key_entities": [
+        "Ấp Bắc",
+        "1963"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_019",
+      "query": "Vì sao Mỹ–Diệm thất bại trong chiến tranh đặc biệt?",
+      "ground_truth": "Chính sách ấp chiến lược và đàn áp mất lòng dân; lực lượng cách mạng bám địa bàn; tinh thần chiến đấu và sự ủng hộ của miền Bắc; hạn chế của quân Sài Gòn dù có viện trợ Mỹ.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1961-1965",
+      "category": "causal",
+      "key_entities": [
+        "chiến tranh đặc biệt",
+        "Mỹ",
+        "Diệm"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_020",
+      "query": "Tết Mậu Thân 1968 tác động như thế nào đến dư luận Mỹ?",
+      "ground_truth": "Dù quân sự phức tạp, Mậu Thân gây chấn động dư luận Mỹ, làm lung lay niềm tin 'sắp thắng', thúc đẩy phản chiến và điều chỉnh chính sách của Washington.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1968",
+      "category": "causal",
+      "key_entities": [
+        "Mậu Thân 1968",
+        "Mỹ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_021",
+      "query": "Vì sao gọi 12 ngày đêm cuối 1972 là 'Điện Biên Phủ trên không'?",
+      "ground_truth": "Vì quân và dân miền Bắc đánh bại cuộc tập kích đường không chiến lược bằng B-52 của Mỹ, tạo thế buộc Mỹ quay lại ký Hiệp định Paris 1973.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1972",
+      "category": "causal",
+      "key_entities": [
+        "B-52",
+        "1972",
+        "Hiệp định Paris"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_022",
+      "query": "Chính sách 'Việt Nam hóa chiến tranh' của Nixon là gì?",
+      "ground_truth": "Việt Nam hóa chiến tranh nhằm giảm dần bộ binh Mỹ, tăng vai trò quân Sài Gòn, tiếp tục viện trợ và dùng không quân–ngoại giao để rút Mỹ khỏi chiến tranh trong thế có lợi.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1969-1973",
+      "category": "political",
+      "key_entities": [
+        "Việt Nam hóa chiến tranh",
+        "Nixon"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_023",
+      "query": "Những nội dung chính của Hiệp định Paris 1973 là gì?",
+      "ground_truth": "Mỹ và các bên ngừng bắn; Mỹ rút quân và tháo gỡ mìn; tôn trọng độc lập, chủ quyền Việt Nam; công nhận thực tế hai chính quyền và các lực lượng ở miền Nam; thống nhất từng bước bằng hòa bình.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1973",
+      "category": "treaty",
+      "key_entities": [
+        "Hiệp định Paris 1973"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_024",
+      "query": "So sánh Hiệp định Genève 1954 và Hiệp định Paris 1973 về vấn đề thống nhất Việt Nam?",
+      "ground_truth": "Genève 1954 đặt lộ trình tổng tuyển cử thống nhất sau tập kết quân sự tạm thời; Paris 1973 khẳng định thống nhất là việc của người Việt Nam, tiến hành từng bước hòa bình, không qua tuyển cử quốc tế như 1956 và phản ánh bối cảnh Mỹ rút quân sau chiến tranh cục bộ.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1954-1973",
+      "category": "compare",
+      "key_entities": [
+        "Genève 1954",
+        "Paris 1973"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_025",
+      "query": "Vì sao chọn Buôn Ma Thuột làm đột phá Tây Nguyên 1975?",
+      "ground_truth": "Buôn Ma Thuột là vị trí then chốt nhưng phòng thủ sơ hở hơn; đánh chiếm tạo sụp đổ phòng tuyến Tây Nguyên, chia cắt chiến lược quân Sài Gòn.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1975",
+      "category": "causal",
+      "key_entities": [
+        "Buôn Ma Thuột",
+        "1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_026",
+      "query": "So sánh chiến dịch Điện Biên Phủ 1954 và Chiến dịch Hồ Chí Minh 1975?",
+      "ground_truth": "Điện Biên Phủ 1954 là trận quyết chiến chiến lược kết thúc kháng chiến chống Pháp; Chiến dịch Hồ Chí Minh 1975 là tổng tiến công chiến lược kết thúc chiến tranh chống Mỹ–chính quyền Sài Gòn, giải phóng hoàn toàn miền Nam. Cả hai đều là đòn then chốt nhưng khác đối tượng, quy mô và bối cảnh quốc tế.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1954-1975",
+      "category": "compare",
+      "key_entities": [
+        "Điện Biên Phủ",
+        "Chiến dịch Hồ Chí Minh"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_027",
+      "query": "Ý nghĩa lịch sử của ngày 30/4/1975 là gì?",
+      "ground_truth": "Đánh dấu kết thúc chiến tranh kéo dài, hoàn thành thống nhất đất nước về mặt chiến tranh, mở ra thời kỳ cả nước độc lập, thống nhất đi lên xây dựng đất nước.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1975",
+      "category": "causal",
+      "key_entities": [
+        "30/4/1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_028",
+      "query": "So sánh chiến tranh đặc biệt và chiến tranh cục bộ của Mỹ ở Việt Nam?",
+      "ground_truth": "Chiến tranh đặc biệt (khoảng 1961–1965) dựa vào quân Sài Gòn, cố vấn và ấp chiến lược; chiến tranh cục bộ (từ 1965) có bộ binh Mỹ ồ ạt tham chiến trực tiếp, kết hợp ném bom miền Bắc. Cùng mục tiêu chống cách mạng miền Nam nhưng quy mô can thiệp Mỹ khác nhau.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1961-1968",
+      "category": "compare",
+      "key_entities": [
+        "chiến tranh đặc biệt",
+        "chiến tranh cục bộ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_029",
+      "query": "So sánh vai trò của mặt trận quân sự và mặt trận ngoại giao trong kháng chiến chống Mỹ?",
+      "ground_truth": "Mặt trận quân sự tạo thế và lực; mặt trận ngoại giao (Paris) chuyển thắng lợi chiến trường thành thỏa thuận chính trị, buộc Mỹ rút quân. Hai mặt trận phối hợp trong chiến lược vừa đánh vừa đàm.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1968-1973",
+      "category": "compare",
+      "key_entities": [
+        "Paris",
+        "chiến trường"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_030",
+      "query": "Phân tích nguyên nhân Mỹ thất bại trong chiến tranh Việt Nam?",
+      "ground_truth": "Sai lầm chiến lược chính trị–quân sự; không giành được lòng dân; tinh thần và nghệ thuật chiến tranh nhân dân Việt Nam; hậu phương miền Bắc và quốc tế ủng hộ; khủng hoảng nội bộ và phong trào phản chiến tại Mỹ.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1954-1975",
+      "category": "causal",
+      "key_entities": [
+        "Mỹ",
+        "chiến tranh Việt Nam"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_031",
+      "query": "Vì sao đường Trường Sơn quan trọng với cuộc kháng chiến chống Mỹ?",
+      "ground_truth": "Trường Sơn bảo đảm tiếp tế chiến lược Bắc–Nam, duy trì sức chiến đấu lâu dài của lực lượng cách mạng miền Nam bất chấp ném bom phong tỏa của Mỹ.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1959-1975",
+      "category": "causal",
+      "key_entities": [
+        "Trường Sơn"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_032",
+      "query": "Phong trào phản chiến Mỹ ảnh hưởng thế nào đến chiến tranh Việt Nam?",
+      "ground_truth": "Phản chiến gia tăng áp lực chính trị nội bộ Mỹ, hạn chế tự do leo thang, thúc đẩy thương lượng và rút quân.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1965-1973",
+      "category": "causal",
+      "key_entities": [
+        "phản chiến",
+        "Mỹ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_033",
+      "query": "Phong trào 'tất cả cho tiền tuyến' ở miền Bắc thể hiện điều gì?",
+      "ground_truth": "Thể hiện sự huy động toàn dân, toàn diện cho kháng chiến: sản xuất, giao thông, phòng không nhân dân, chi viện miền Nam.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1965-1975",
+      "category": "social",
+      "key_entities": [
+        "miền Bắc",
+        "chi viện"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_034",
+      "query": "Chính sách cải cách ruộng đất miền Bắc nhằm mục tiêu gì?",
+      "ground_truth": "Xóa bỏ chế độ sở hữu phong kiến ruộng đất, đưa ruộng cho nông dân, củng cố khối liên minh công–nông và chính quyền cách mạng (có sai lầm cần sửa chữa sau đó).",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1953-1956",
+      "category": "social",
+      "key_entities": [
+        "cải cách ruộng đất"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_035",
+      "query": "Liệt kê các mốc chính từ Cách mạng tháng Tám đến toàn quốc kháng chiến 1946?",
+      "ground_truth": "8/1945: tổng khởi nghĩa; 2/9/1945: Tuyên ngôn Độc lập; 6/3/1946: Hiệp định Sơ bộ; 14/9/1946: Tạm ước; 19/12/1946: toàn quốc kháng chiến.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "medium",
+      "era": "1945-1946",
+      "category": "timeline",
+      "key_entities": [
+        "1945",
+        "1946"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_036",
+      "query": "Trình tự các giai đoạn chính của kháng chiến chống Pháp 1945-1954?",
+      "ground_truth": "Xây dựng lực lượng và giữ vững chính quyền (1945–1946); toàn quốc kháng chiến và phòng ngự (1946–1949); đẩy mạnh và biên giới 1950; tiến công chiến lược kết thúc bằng Điện Biên Phủ và Genève 1954.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "hard",
+      "era": "1945-1954",
+      "category": "timeline",
+      "key_entities": [
+        "kháng chiến chống Pháp"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_037",
+      "query": "Các mốc quân sự chính của Mỹ ở Việt Nam từ 1965 đến 1973?",
+      "ground_truth": "1965: đổ bộ bộ binh và Rolling Thunder; 1968: Mậu Thân; 1969: Việt Nam hóa; 1972: ném bom B-52; 1973: Hiệp định Paris và rút quân.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "medium",
+      "era": "1965-1973",
+      "category": "timeline",
+      "key_entities": [
+        "1965",
+        "1968",
+        "1973"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_038",
+      "query": "Diễn biến chính mùa Xuân 1975 theo thứ tự?",
+      "ground_truth": "3/1975: Buôn Ma Thuột và Tây Nguyên; 3/1975: Huế–Đà Nẵng; 4/1975: Chiến dịch Hồ Chí Minh; 30/4/1975: giải phóng Sài Gòn.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "medium",
+      "era": "1975",
+      "category": "timeline",
+      "key_entities": [
+        "Xuân 1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_039",
+      "query": "Niên biểu ngắn về Điện Biên Phủ 1954?",
+      "ground_truth": "13/3/1954 mở màn; tiến công từng đợt phân khu Him Lam, Độc Lập, Hồng Cúm…; 7/5/1954 toàn thắng; sau đó Hiệp định Genève.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "timeline",
+      "key_entities": [
+        "Điện Biên Phủ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_040",
+      "query": "Hội nghị Bandung 1955 có ý nghĩa gì với Việt Nam Dân chủ Cộng hòa?",
+      "ground_truth": "Bandung nâng cao vị thế các nước Á–Phi mới độc lập; Việt Nam Dân chủ Cộng hòa tranh thủ đoàn kết quốc tế và chính nghĩa chống chủ nghĩa thực dân–đế quốc.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1955",
+      "category": "diplomatic",
+      "key_entities": [
+        "Bandung",
+        "1955"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_041",
+      "query": "Chiến dịch Hồ Chí Minh năm 1975 có phải là trận Điện Biên Phủ 1954 không?",
+      "ground_truth": "Không. Điện Biên Phủ là 1954 chống Pháp; Chiến dịch Hồ Chí Minh là 1975 giải phóng Sài Gòn, kết thúc chiến tranh chống Mỹ–chính quyền Sài Gòn.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954-1975",
+      "category": "factoid",
+      "key_entities": [
+        "Chiến dịch Hồ Chí Minh",
+        "Điện Biên Phủ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_042",
+      "query": "Hiệp định Paris 1973 có chấm dứt ngay chính quyền Sài Gòn không?",
+      "ground_truth": "Không. Hiệp định Paris buộc Mỹ rút quân và ngừng bắn, nhưng chính quyền Việt Nam Cộng hòa vẫn tồn tại đến 30/4/1975.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1973-1975",
+      "category": "factoid",
+      "key_entities": [
+        "Paris 1973",
+        "Sài Gòn"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_043",
+      "query": "Vĩ tuyến 17 có phải biên giới quốc gia vĩnh viễn theo Genève không?",
+      "ground_truth": "Không. Đó là giới tuyến quân sự tạm thời để tập kết, không phải biên giới chính trị vĩnh viễn.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "treaty",
+      "key_entities": [
+        "vĩ tuyến 17"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_044",
+      "query": "So sánh vai trò hậu phương miền Bắc và tiền tuyến miền Nam 1954-1975?",
+      "ground_truth": "Miền Bắc là hậu phương lớn: xây dựng CNXH, chi viện sức người sức của; miền Nam là tiền tuyến lớn đánh Mỹ và chính quyền Sài Gòn. Hai miền gắn bó chiến lược thống nhất.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1954-1975",
+      "category": "compare",
+      "key_entities": [
+        "miền Bắc",
+        "miền Nam"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_045",
+      "query": "Kế hoạch 'Hậu quả' / rút quân Mỹ ảnh hưởng tinh thần quân Sài Gòn thế nào?",
+      "ground_truth": "Việc Mỹ rút làm lung lay chỗ dựa quân sự–chính trị của chính quyền Sài Gòn, dù vẫn còn viện trợ một thời gian.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1973",
+      "category": "causal",
+      "key_entities": [
+        "rút quân Mỹ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_046",
+      "query": "Kết quả cuối cùng của 30 năm chiến tranh (1945-1975) với Việt Nam là gì?",
+      "ground_truth": "Giành độc lập, thống nhất đất nước, kết thúc ách thống trị thực dân–đế quốc và chia cắt.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1945-1975",
+      "category": "causal",
+      "key_entities": [
+        "thống nhất",
+        "độc lập"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "query": "Phân tích mối quan hệ giữa thắng lợi Điện Biên Phủ và việc Pháp phải ký Genève?",
+      "ground_truth": "Thắng lợi Điện Biên Phủ 7/5/1954 đập tan nỗ lực quân sự lớn của Pháp, tạo thế mạnh trên bàn đàm phán, thúc đẩy ký Hiệp định Genève 1954 chấm dứt chiến tranh Đông Dương.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1954",
+      "category": "causal",
+      "key_entities": [
+        "Điện Biên Phủ",
+        "Genève"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_047"
+    },
+    {
+      "query": "Vì sao Mỹ triển khai chiến tranh cục bộ năm 1965 thay cho chiến tranh đặc biệt?",
+      "ground_truth": "Chiến tranh đặc biệt thất bại (Đồng khởi, Ấp Bắc, khủng hoảng chính trị Sài Gòn); Mỹ lo sụp đổ miền Nam nên đổ bộ binh, mở Rolling Thunder, chuyển sang chiến tranh cục bộ.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1965",
+      "category": "causal",
+      "key_entities": [
+        "chiến tranh cục bộ",
+        "chiến tranh đặc biệt",
+        "1965"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_048"
+    },
+    {
+      "query": "So sánh mục tiêu của Kế hoạch Nava và chiến lược Việt Nam hóa chiến tranh?",
+      "ground_truth": "Nava (1953–54) nhằm giành thắng lợi quân sự quyết định cho Pháp; Việt Nam hóa (từ 1969) nhằm giảm bộ binh Mỹ, giao vai trò cho quân Sài Gòn để Mỹ rút trong thế có lợi. Khác bối cảnh và chủ thể nhưng cùng tìm lối thoát chiến lược.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1953-1973",
+      "category": "compare",
+      "key_entities": [
+        "Nava",
+        "Việt Nam hóa"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_049"
+    },
+    {
+      "query": "Diễn biến chính từ Buôn Ma Thuột đến 30/4/1975?",
+      "ground_truth": "3/1975 đánh Buôn Ma Thuột, Tây Nguyên sụp; 3/1975 giải phóng Huế–Đà Nẵng; cuối 4/1975 Chiến dịch Hồ Chí Minh; 30/4/1975 giải phóng Sài Gòn.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "medium",
+      "era": "1975",
+      "category": "timeline",
+      "key_entities": [
+        "Buôn Ma Thuột",
+        "30/4/1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_050"
+    },
+    {
+      "query": "Tết Mậu Thân 1968 khác các chiến dịch trước đó ở miền Nam chỗ nào?",
+      "ground_truth": "Mậu Thân đồng loạt tiến công nhiều đô thị, đánh vào trung tâm chính trị–quân sự, tạo cú sốc chiến lược–tâm lý quốc tế, không chỉ các trận nông thôn hay tìm diệt thông thường.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1968",
+      "category": "compare",
+      "key_entities": [
+        "Mậu Thân 1968"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_051"
+    },
+    {
+      "query": "Vì sao đường mòn Hồ Chí Minh bị Mỹ tập trung đánh phá nhưng không bị cắt hẳn?",
+      "ground_truth": "Hệ thống đường đa trục, ngụy trang, sửa chữa liên tục, thanh niên xung phong–bộ đội Trường Sơn, phân tán kho và ban đêm vận tải; địa hình rừng núi phức tạp.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1965-1975",
+      "category": "causal",
+      "key_entities": [
+        "đường Hồ Chí Minh"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_052"
+    },
+    {
+      "query": "Phân tích vai trò vừa đánh vừa đàm 1968-1973?",
+      "ground_truth": "Đánh tạo thế, đàm tranh thủ chính trị; Mậu Thân và các chiến dịch 1972 tạo sức ép; Paris 1973 chốt việc Mỹ rút quân. Hai mặt trận bổ sung cho chiến lược giành thắng lợi từng bước.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1968-1973",
+      "category": "causal",
+      "key_entities": [
+        "Paris",
+        "vừa đánh vừa đàm"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_053"
+    },
+    {
+      "query": "So sánh hậu phương miền Bắc thời chống Pháp và chống Mỹ?",
+      "ground_truth": "Chống Pháp: hậu phương căn cứ Việt Bắc và vùng tự do, điều kiện khó, viện trợ quốc tế muộn hơn. Chống Mỹ: miền Bắc là nhà nước, vừa xây dựng CNXH vừa chi viện lớn, đồng thời chịu ném bom phá hoại.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1945-1975",
+      "category": "compare",
+      "key_entities": [
+        "hậu phương",
+        "miền Bắc"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_054"
+    },
+    {
+      "query": "Trình tự các hình thái chiến tranh Mỹ áp dụng ở miền Nam 1961-1973?",
+      "ground_truth": "Chiến tranh đặc biệt (khoảng 1961–1965) → chiến tranh cục bộ (1965–1968) → Việt Nam hóa chiến tranh (1969–1973) kết hợp đàm phán Paris.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "medium",
+      "era": "1961-1973",
+      "category": "timeline",
+      "key_entities": [
+        "chiến tranh đặc biệt",
+        "chiến tranh cục bộ",
+        "Việt Nam hóa"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_055"
+    },
+    {
+      "query": "Vì sao chính quyền Ngô Đình Diệm sụp đổ năm 1963?",
+      "ground_truth": "Đàn áp tôn giáo–chính trị, mất lòng dân, khủng hoảng Phật giáo 1963, mâu thuẫn nội bộ quân đội Sài Gòn và thay đổi tính toán của Mỹ dẫn tới đảo chính 11/1963.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1963",
+      "category": "causal",
+      "key_entities": [
+        "Ngô Đình Diệm",
+        "1963"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_056"
+    },
+    {
+      "query": "So sánh vai trò của Võ Nguyên Giáp trong 1954 và Bộ Chỉ huy chiến dịch 1975?",
+      "ground_truth": "Năm 1954 Giáp trực tiếp Tổng Tư lệnh Điện Biên Phủ; năm 1975 chiến dịch do Bộ Chính trị–Quân ủy Trung ương lãnh đạo, Văn Tiến Dũng và các chỉ huy mặt trận tổ chức thực hiện trên chiến trường, Giáp vẫn là lãnh đạo quân sự cấp cao.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1954-1975",
+      "category": "compare",
+      "key_entities": [
+        "Võ Nguyên Giáp",
+        "1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_057"
+    },
+    {
+      "query": "Những mốc ngoại giao chính 1954-1973 gắn với chiến tranh Việt Nam?",
+      "ground_truth": "1954 Genève; 1968 mở đàm phán Paris; 1973 ký Hiệp định Paris. Các mốc phản ánh chuyển từ kết thúc chiến tranh Pháp sang ép Mỹ rút quân.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "medium",
+      "era": "1954-1973",
+      "category": "timeline",
+      "key_entities": [
+        "Genève",
+        "Paris"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_058"
+    },
+    {
+      "query": "Phân tích tính chất nhân dân của kháng chiến chống Pháp 1946-1954?",
+      "ground_truth": "Toàn dân, toàn diện, lâu dài: dân công, du kích, mặt trận chính trị–văn hóa, hậu phương nông thôn, kết hợp vũ trang và chính trị dưới sự lãnh đạo của Đảng.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1946-1954",
+      "category": "causal",
+      "key_entities": [
+        "kháng chiến chống Pháp"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_059"
+    },
+    {
+      "query": "Vì sao Mỹ ném bom miền Bắc song song đổ quân miền Nam?",
+      "ground_truth": "Mỹ muốn phá tiềm lực chi viện, uy hiếp ý chí miền Bắc, hỗ trợ chiến trường miền Nam và đàm phán theo hướng có lợi; Rolling Thunder là công cụ chiến lược đó.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1965-1968",
+      "category": "causal",
+      "key_entities": [
+        "Rolling Thunder",
+        "miền Bắc"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_060"
+    },
+    {
+      "query": "So sánh lực lượng tham chiến tại Điện Biên Phủ và Khe Sanh?",
+      "ground_truth": "Điện Biên Phủ 1954: chủ yếu Việt Nam–Pháp (và phụ lực). Khe Sanh 1968: Việt Nam–Mỹ trong chiến tranh cục bộ, hỏa lực Mỹ mạnh hơn nhiều, bối cảnh và mục tiêu chiến lược khác.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1954-1968",
+      "category": "compare",
+      "key_entities": [
+        "Điện Biên Phủ",
+        "Khe Sanh"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_061"
+    },
+    {
+      "query": "Các bước sụp đổ của Việt Nam Cộng hòa mùa Xuân 1975?",
+      "ground_truth": "Mất Tây Nguyên sau Buôn Ma Thuột; mất Huế–Đà Nẵng; phòng tuyến phía Nam lung lay; Chiến dịch Hồ Chí Minh; 30/4 Dương Văn Minh đầu hàng.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "medium",
+      "era": "1975",
+      "category": "timeline",
+      "key_entities": [
+        "1975",
+        "Việt Nam Cộng hòa"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_062"
+    },
+    {
+      "query": "Vai trò quốc tế với Việt Nam Dân chủ Cộng hòa 1950-1954 thay đổi ra sao?",
+      "ground_truth": "Sau 1950 được Trung Quốc–Liên Xô công nhận và viện trợ, phá thế cô lập, tăng khả năng tác chiến quy mô lớn hướng tới Điện Biên Phủ.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1950-1954",
+      "category": "causal",
+      "key_entities": [
+        "1950",
+        "viện trợ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_063"
+    },
+    {
+      "query": "So sánh Đồng khởi 1960 và Mậu Thân 1968 về địa bàn và mục tiêu?",
+      "ground_truth": "Đồng khởi bùng nổ chủ yếu nông thôn Nam Bộ, phá kìm kẹp; Mậu Thân đánh đô thị–cơ quan đầu não trên diện rộng, tạo cú sốc chiến lược. Khác quy mô và tầng mục tiêu.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1960-1968",
+      "category": "compare",
+      "key_entities": [
+        "Đồng khởi",
+        "Mậu Thân"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_064"
+    },
+    {
+      "query": "Phân tích hậu quả của việc không tổng tuyển cử 1956?",
+      "ground_truth": "Kéo dài chia cắt; chính quyền Sài Gòn củng cố với Mỹ; cách mạng miền Nam chuyển hướng đấu tranh; mâu thuẫn tích tụ dẫn tới chiến tranh quy mô lớn sau này.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1956",
+      "category": "causal",
+      "key_entities": [
+        "1956",
+        "tổng tuyển cử"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_065"
+    },
+    {
+      "query": "Diễn biến chính Hội nghị Paris từ 1968 đến 1973?",
+      "ground_truth": "1968 mở đàm phán công khai; đàm phán kéo dài giằng co; 1972 đàm phán có tiến triển gắn chiến trường; 12/1972 ném bom B-52; 27/1/1973 ký hiệp định.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "medium",
+      "era": "1968-1973",
+      "category": "timeline",
+      "key_entities": [
+        "Paris",
+        "1973"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_066"
+    },
+    {
+      "query": "Vì sao Chiến dịch Hồ Chí Minh cần thần tốc trước mùa mưa 1975?",
+      "ground_truth": "Tránh kéo dài vào mùa mưa làm giảm tốc độ cơ động–hỏa lực; tận dụng thời cơ quân Sài Gòn rối loạn sau Tây Nguyên và Huế–Đà Nẵng; kết thúc chiến tranh nhanh.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1975",
+      "category": "causal",
+      "key_entities": [
+        "Chiến dịch Hồ Chí Minh",
+        "1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_067"
+    },
+    {
+      "query": "So sánh viện trợ Mỹ cho Pháp trước 1954 và viện trợ Mỹ cho Sài Gòn sau 1954?",
+      "ground_truth": "Trước 1954 Mỹ viện trợ Pháp đánh Đông Dương; sau 1954 Mỹ trực tiếp dựng và nuôi chính quyền–quân đội Sài Gòn, tiến tới tham chiến trực tiếp. Mức độ dính líu tăng dần.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "hard",
+      "era": "1950-1975",
+      "category": "compare",
+      "key_entities": [
+        "Mỹ",
+        "Pháp",
+        "Sài Gòn"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_068"
+    },
+    {
+      "query": "Những tầng lớp xã hội nào là lực lượng chính của Cách mạng tháng Tám?",
+      "ground_truth": "Công nhân, nông dân, tiểu tư sản, trí thức yêu nước và các tầng lớp lao động thành thị–nông thôn dưới sự lãnh đạo của Việt Minh/Đảng.",
+      "mode": "adaptive",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1945",
+      "category": "social",
+      "key_entities": [
+        "Cách mạng tháng Tám"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_069"
+    },
+    {
+      "query": "Phân tích tính chính nghĩa của kháng chiến chống Mỹ cứu nước?",
+      "ground_truth": "Bảo vệ độc lập, thống nhất, chống can thiệp đế quốc; phù hợp quyền tự quyết dân tộc; được đông đảo nhân dân và nhiều lực lượng tiến bộ quốc tế ủng hộ.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1954-1975",
+      "category": "causal",
+      "key_entities": [
+        "chống Mỹ cứu nước"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_070"
+    },
+    {
+      "query": "Trình tự chiến lược 'đánh Mỹ' và 'đánh ngụy' trong giai đoạn cuối chiến tranh?",
+      "ground_truth": "Kết hợp làm suy yếu Mỹ (buộc rút) rồi tập trung đòn chiến lược vào quân Sài Gòn khi mất chỗ dựa, đỉnh điểm Xuân 1975.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "hard",
+      "era": "1969-1975",
+      "category": "timeline",
+      "key_entities": [
+        "Mỹ",
+        "Sài Gòn",
+        "1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_071"
+    },
+    {
+      "query": "Vì sao ấp chiến lược bị coi là thất bại?",
+      "ground_truth": "Ép dân, mất lòng người; cách mạng bám dân phá kìm; không tách được lực lượng cách mạng khỏi nông thôn như tính toán của Mỹ–Diệm.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1961-1965",
+      "category": "causal",
+      "key_entities": [
+        "ấp chiến lược"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_072"
+    },
+    {
+      "query": "So sánh ý nghĩa 2/9/1945 và 30/4/1975?",
+      "ground_truth": "2/9/1945 tuyên bố độc lập, khai sinh nước VNDCCH; 30/4/1975 kết thúc chiến tranh, giải phóng hoàn toàn miền Nam, tạo điều kiện thống nhất cả nước. Cả hai là mốc trục của tiến trình độc lập–thống nhất.",
+      "mode": "adaptive",
+      "intent": "compare",
+      "difficulty": "medium",
+      "era": "1945-1975",
+      "category": "compare",
+      "key_entities": [
+        "2/9/1945",
+        "30/4/1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_073"
+    },
+    {
+      "query": "Diễn biến chính cuộc kháng chiến chống Pháp sau chiến thắng Biên giới 1950?",
+      "ground_truth": "Tăng viện trợ và quy mô tác chiến; các chiến dịch Hòa Bình, Tây Bắc, Thượng Lào; Pháp lập kế hoạch Nava; 1954 Điện Biên Phủ và Genève.",
+      "mode": "adaptive",
+      "intent": "timeline",
+      "difficulty": "medium",
+      "era": "1950-1954",
+      "category": "timeline",
+      "key_entities": [
+        "Biên giới 1950",
+        "Điện Biên Phủ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_074"
+    },
+    {
+      "query": "Phân tích vai trò của mặt trận chính trị–binh vận trong chiến tranh nhân dân 1945-1975?",
+      "ground_truth": "Làm lung lay quân địch, tranh thủ nhân sĩ, phân hóa chính quyền tay sai, phối hợp vũ trang; là bộ phận của chiến tranh toàn dân toàn diện.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "medium",
+      "era": "1945-1975",
+      "category": "causal",
+      "key_entities": [
+        "binh vận",
+        "chính trị"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_075"
+    },
+    {
+      "query": "Vì sao Mỹ không thể thắng bằng ưu thế hỏa lực?",
+      "ground_truth": "Chiến tranh cách mạng dựa vào dân và chính nghĩa; địa bàn phức tạp; hạn chế chính trị quốc tế và nội bộ Mỹ; đối phương chấp nhận đánh lâu dài và phân tán–tập trung linh hoạt.",
+      "mode": "adaptive",
+      "intent": "causal",
+      "difficulty": "hard",
+      "era": "1965-1973",
+      "category": "causal",
+      "key_entities": [
+        "hỏa lực Mỹ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975",
+      "id": "acc_076"
+    },
+    {
+      "id": "acc_077",
+      "query": "Cách mạng tháng Tám 1945 nổ ra vào tháng nào?",
+      "ground_truth": "Cách mạng tháng Tám 1945 nổ ra vào tháng 8/1945; tổng khởi nghĩa lan rộng từ giữa tháng 8, Hà Nội giành chính quyền ngày 19/8/1945.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1945",
+      "category": "event",
+      "key_entities": [
+        "Cách mạng tháng Tám",
+        "1945"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_078",
+      "query": "Ngày 19/8/1945 gắn với sự kiện gì ở Hà Nội?",
+      "ground_truth": "Ngày 19/8/1945, nhân dân Hà Nội tổng khởi nghĩa giành chính quyền trong Cách mạng tháng Tám.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1945",
+      "category": "event",
+      "key_entities": [
+        "Hà Nội",
+        "19/8/1945"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_079",
+      "query": "Bản Tuyên ngôn Độc lập do ai đọc và vào ngày nào?",
+      "ground_truth": "Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập ngày 2/9/1945 tại Quảng trường Ba Đình, Hà Nội, khai sinh nước Việt Nam Dân chủ Cộng hòa.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1945",
+      "category": "person",
+      "key_entities": [
+        "Hồ Chí Minh",
+        "Tuyên ngôn Độc lập",
+        "2/9/1945"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_080",
+      "query": "Nước Việt Nam Dân chủ Cộng hòa được tuyên bố thành lập năm nào?",
+      "ground_truth": "Nước Việt Nam Dân chủ Cộng hòa được tuyên bố thành lập năm 1945 (2/9/1945).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1945",
+      "category": "event",
+      "key_entities": [
+        "Việt Nam Dân chủ Cộng hòa",
+        "1945"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_081",
+      "query": "Nạn đói năm 1945 xảy ra chủ yếu ở miền nào của Việt Nam?",
+      "ground_truth": "Nạn đói năm Ất Dậu 1945 xảy ra nghiêm trọng chủ yếu ở Bắc Bộ và Bắc Trung Bộ Việt Nam.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1945",
+      "category": "social",
+      "key_entities": [
+        "nạn đói 1945",
+        "Bắc Bộ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_082",
+      "query": "Việt Minh được thành lập nhằm mục tiêu gì trong giai đoạn trước 1945?",
+      "ground_truth": "Việt Minh (Việt Nam Độc lập Đồng minh) được thành lập để tập hợp lực lượng chống phát xít Nhật và thực dân Pháp, giành độc lập dân tộc.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1941-1945",
+      "category": "organization",
+      "key_entities": [
+        "Việt Minh"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_083",
+      "query": "Quân đội Trung Hoa Dân quốc vào miền Bắc Việt Nam cuối 1945 với danh nghĩa gì?",
+      "ground_truth": "Quân Trung Hoa Dân quốc vào miền Bắc để giải giáp quân Nhật theo thỏa thuận Đồng minh sau Chiến tranh thế giới thứ hai.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1945",
+      "category": "military",
+      "key_entities": [
+        "Trung Hoa Dân quốc",
+        "giải giáp Nhật"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_084",
+      "query": "Anh vào miền Nam Việt Nam cuối 1945 nhằm mục đích gì?",
+      "ground_truth": "Anh vào miền Nam để giải giáp quân Nhật theo phân công Đồng minh; trên thực tế tạo điều kiện Pháp trở lại Nam Bộ.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1945",
+      "category": "military",
+      "key_entities": [
+        "Anh",
+        "Nam Bộ",
+        "1945"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_085",
+      "query": "Hiệp định Preliminary (Sơ bộ) 6/3/1946 ký giữa ai?",
+      "ground_truth": "Hiệp định Sơ bộ 6/3/1946 ký giữa đại diện Chính phủ Việt Nam Dân chủ Cộng hòa và Pháp.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1946",
+      "category": "treaty",
+      "key_entities": [
+        "Hiệp định 6/3/1946",
+        "Pháp"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_086",
+      "query": "Tạm ước 14/9/1946 liên quan đến vấn đề gì?",
+      "ground_truth": "Tạm ước 14/9/1946 là thỏa thuận Việt–Pháp nhằm hoãn xung đột, giải quyết một số vấn đề quân sự–chính trị sau Hiệp định Sơ bộ 6/3.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1946",
+      "category": "treaty",
+      "key_entities": [
+        "Tạm ước 14/9/1946"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_087",
+      "query": "Toàn quốc kháng chiến chống Pháp bắt đầu vào ngày nào?",
+      "ground_truth": "Toàn quốc kháng chiến chống thực dân Pháp bùng nổ đêm 19/12/1946.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1946",
+      "category": "event",
+      "key_entities": [
+        "19/12/1946",
+        "toàn quốc kháng chiến"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_088",
+      "query": "Lời kêu gọi toàn quốc kháng chiến 1946 do ai phát động?",
+      "ground_truth": "Chủ tịch Hồ Chí Minh phát động lời kêu gọi toàn quốc kháng chiến (12/1946).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1946",
+      "category": "person",
+      "key_entities": [
+        "Hồ Chí Minh",
+        "toàn quốc kháng chiến"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_089",
+      "query": "Đường số 4 gắn với chiến thắng biên giới nào năm 1950?",
+      "ground_truth": "Chiến dịch Biên giới thu–đông 1950 (Lea / Cao–Bắc–Lạng) gắn với các trục giao thông biên giới, trong đó có khu vực đường số 4.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1950",
+      "category": "military",
+      "key_entities": [
+        "Biên giới 1950",
+        "đường 4"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_090",
+      "query": "Đại hội Đảng lần thứ II họp năm nào và ở đâu (bối cảnh kháng chiến)?",
+      "ground_truth": "Đại hội Đảng lần thứ II họp năm 1951 (tại Việt Bắc) trong kháng chiến chống Pháp.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1951",
+      "category": "political",
+      "key_entities": [
+        "Đại hội II",
+        "1951"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_091",
+      "query": "Tổng Quân ủy / Quân đội nhân dân Việt Nam trong kháng chiến chống Pháp do ai giữ vai trò chỉ huy tối cao nổi bật?",
+      "ground_truth": "Đại tướng Võ Nguyên Giáp giữ vai trò chỉ huy quân sự chủ chốt của Quân đội nhân dân Việt Nam trong kháng chiến chống Pháp.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1946-1954",
+      "category": "person",
+      "key_entities": [
+        "Võ Nguyên Giáp"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_092",
+      "query": "Chiến dịch Hòa Bình 1951-1952 diễn ra trong bối cảnh nào?",
+      "ground_truth": "Chiến dịch Hòa Bình là các cuộc giao tranh lớn giữa quân ta và Pháp quanh khu vực Hòa Bình khi Pháp cố kiểm soát và cắt liên lạc vùng tự do.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1951-1952",
+      "category": "military",
+      "key_entities": [
+        "Hòa Bình"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_093",
+      "query": "Chiến dịch Tây Bắc 1952 có mục tiêu chính gì?",
+      "ground_truth": "Chiến dịch Tây Bắc 1952 nhằm tiêu diệt sinh lực địch, giải phóng một phần Tây Bắc, mở rộng căn cứ và tạo thế chiến lược.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1952",
+      "category": "military",
+      "key_entities": [
+        "Tây Bắc",
+        "1952"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_094",
+      "query": "Chiến dịch Thượng Lào 1953 liên quan đến hướng tiến công nào?",
+      "ground_truth": "Chiến dịch Thượng Lào 1953 là hoạt động phối hợp trên hướng Lào, góp phần phân tán lực lượng Pháp và tạo thế cho các chiến dịch sau.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "hard",
+      "era": "1953",
+      "category": "military",
+      "key_entities": [
+        "Thượng Lào",
+        "1953"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_095",
+      "query": "Chiến dịch Điện Biên Phủ bắt đầu vào ngày nào năm 1954?",
+      "ground_truth": "Chiến dịch Điện Biên Phủ bắt đầu ngày 13/3/1954.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "military",
+      "key_entities": [
+        "Điện Biên Phủ",
+        "13/3/1954"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_096",
+      "query": "Chiến dịch Điện Biên Phủ kết thúc vào ngày nào?",
+      "ground_truth": "Chiến dịch Điện Biên Phủ kết thúc ngày 7/5/1954 với thắng lợi của Quân đội nhân dân Việt Nam.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "military",
+      "key_entities": [
+        "Điện Biên Phủ",
+        "7/5/1954"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_097",
+      "query": "Ai là Tổng Tư lệnh chỉ huy chiến dịch Điện Biên Phủ phía Việt Nam?",
+      "ground_truth": "Đại tướng Võ Nguyên Giáp là Tổng Tư lệnh chỉ huy chiến dịch Điện Biên Phủ.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "person",
+      "key_entities": [
+        "Võ Nguyên Giáp",
+        "Điện Biên Phủ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_098",
+      "query": "Tập đoàn cứ điểm Điện Biên Phủ của Pháp do tướng nào chỉ huy?",
+      "ground_truth": "Tập đoàn cứ điểm Điện Biên Phủ do tướng Christian de Castries chỉ huy (phía Pháp).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "person",
+      "key_entities": [
+        "de Castries",
+        "Điện Biên Phủ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_099",
+      "query": "Hiệp định Genève về Đông Dương được ký năm nào?",
+      "ground_truth": "Hiệp định Genève về chấm dứt chiến tranh ở Đông Dương được ký năm 1954.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "treaty",
+      "key_entities": [
+        "Hiệp định Genève",
+        "1954"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_100",
+      "query": "Theo Hiệp định Genève 1954, tổng tuyển cử thống nhất Việt Nam dự kiến khi nào?",
+      "ground_truth": "Hiệp định Genève 1954 dự kiến tổng tuyển cử thống nhất trên toàn quốc vào tháng 7/1956.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "treaty",
+      "key_entities": [
+        "tổng tuyển cử",
+        "1956",
+        "Genève"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_101",
+      "query": "Phái đoàn Việt Nam Dân chủ Cộng hòa tại Genève 1954 do ai đứng đầu?",
+      "ground_truth": "Phái đoàn Việt Nam Dân chủ Cộng hòa do đồng chí Phạm Văn Đồng đứng đầu.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "person",
+      "key_entities": [
+        "Phạm Văn Đồng",
+        "Genève"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_102",
+      "query": "Chính quyền Ngô Đình Diệm được Mỹ ủng hộ ở miền Nam từ giai đoạn nào?",
+      "ground_truth": "Sau 1954, Mỹ ngày càng ủng hộ Ngô Đình Diệm xây dựng chính quyền chống cộng ở miền Nam Việt Nam.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954-1963",
+      "category": "political",
+      "key_entities": [
+        "Ngô Đình Diệm",
+        "Mỹ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_103",
+      "query": "Trưng cầu dân ý 1955 ở miền Nam dẫn đến kết quả gì?",
+      "ground_truth": "Trưng cầu dân ý 1955 phế truất Bảo Đại, đưa Ngô Đình Diệm lên làm Quốc trưởng/lãnh đạo chính quyền Sài Gòn (Việt Nam Cộng hòa sau đó).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1955",
+      "category": "political",
+      "key_entities": [
+        "trưng cầu dân ý 1955",
+        "Ngô Đình Diệm",
+        "Bảo Đại"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_104",
+      "query": "Việt Nam Cộng hòa được tuyên bố thành lập năm nào?",
+      "ground_truth": "Việt Nam Cộng hòa (chính quyền Sài Gòn) được tuyên bố thành lập năm 1955 (dưới thời Ngô Đình Diệm).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1955",
+      "category": "political",
+      "key_entities": [
+        "Việt Nam Cộng hòa",
+        "1955"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_105",
+      "query": "Cải cách ruộng đất ở miền Bắc diễn ra chủ yếu trong các năm nào?",
+      "ground_truth": "Cải cách ruộng đất ở miền Bắc được tiến hành mạnh trong các năm giữa thập niên 1950 (khoảng 1953–1956, cao điểm sau hòa bình lập lại).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1953-1956",
+      "category": "social",
+      "key_entities": [
+        "cải cách ruộng đất",
+        "miền Bắc"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_106",
+      "query": "Phong trào Đồng khởi 1959-1960 nổ ra ở đâu?",
+      "ground_truth": "Phong trào Đồng khởi nổ ra mạnh ở Nam Bộ, tiêu biểu là Bến Tre (1959–1960), chống chính sách áp bức của chính quyền Diệm.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1959-1960",
+      "category": "event",
+      "key_entities": [
+        "Đồng khởi",
+        "Bến Tre"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_107",
+      "query": "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam thành lập năm nào?",
+      "ground_truth": "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam thành lập năm 1960.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1960",
+      "category": "organization",
+      "key_entities": [
+        "Mặt trận Dân tộc Giải phóng",
+        "1960"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_108",
+      "query": "Luật 10/59 của chính quyền Diệm nhằm mục đích gì?",
+      "ground_truth": "Luật 10/59 (1959) siết trừng trị những người bị coi là cộng sản và đối lập, tăng đàn áp chính trị ở miền Nam.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1959",
+      "category": "political",
+      "key_entities": [
+        "Luật 10/59",
+        "Ngô Đình Diệm"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_109",
+      "query": "Ấp chiến lược là chính sách gì của chính quyền Sài Gòn?",
+      "ground_truth": "Ấp chiến lược là chính sách dồn dân, kiểm soát nông thôn, cô lập lực lượng cách mạng khỏi nhân dân.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1961-1963",
+      "category": "political",
+      "key_entities": [
+        "ấp chiến lược"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_110",
+      "query": "Sự kiện Nhật Bản–Nha Trang không đúng. Sự kiện Vịnh Bắc Bộ xảy ra năm nào?",
+      "ground_truth": "Sự kiện Vịnh Bắc Bộ xảy ra năm 1964 và được Mỹ dùng làm cớ leo thang chiến tranh.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1964",
+      "category": "event",
+      "key_entities": [
+        "Vịnh Bắc Bộ",
+        "1964"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_111",
+      "query": "Chiến dịch Rolling Thunder là gì?",
+      "ground_truth": "Rolling Thunder là chiến dịch ném bom phá hoại miền Bắc Việt Nam của Mỹ kéo dài từ 1965 đến 1968.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1965-1968",
+      "category": "military",
+      "key_entities": [
+        "Rolling Thunder"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_112",
+      "query": "Mỹ bắt đầu đưa bộ binh ồ ạt vào miền Nam Việt Nam năm nào?",
+      "ground_truth": "Mỹ đưa bộ binh vào miền Nam ồ ạt từ năm 1965, mở đầu chiến tranh cục bộ.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1965",
+      "category": "military",
+      "key_entities": [
+        "1965",
+        "bộ binh Mỹ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_113",
+      "query": "Đảo chính lật đổ Ngô Đình Diệm xảy ra năm nào?",
+      "ground_truth": "Đảo chính lật đổ và sát hại Ngô Đình Diệm xảy ra tháng 11/1963.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1963",
+      "category": "political",
+      "key_entities": [
+        "Ngô Đình Diệm",
+        "1963"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_114",
+      "query": "Chiến tranh cục bộ của Mỹ ở Việt Nam diễn ra chủ yếu giai đoạn nào?",
+      "ground_truth": "Chiến tranh cục bộ với sự tham gia ồ ạt của bộ binh Mỹ diễn ra chủ yếu từ 1965 đến 1968.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1965-1968",
+      "category": "military",
+      "key_entities": [
+        "chiến tranh cục bộ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_115",
+      "query": "Tết Mậu Thân 1968 nổ ra vào dịp nào?",
+      "ground_truth": "Tổng tiến công và nổi dậy Tết Mậu Thân nổ ra dịp Tết Nguyên đán năm 1968.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1968",
+      "category": "military",
+      "key_entities": [
+        "Tết Mậu Thân",
+        "1968"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_116",
+      "query": "Tổng thống Mỹ nào quyết định không ra tái tranh cử sau Mậu Thân 1968?",
+      "ground_truth": "Tổng thống Lyndon B. Johnson tuyên bố không ra tái tranh cử năm 1968 sau khủng hoảng chính trị–xã hội gắn với chiến tranh Việt Nam.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1968",
+      "category": "person",
+      "key_entities": [
+        "Johnson",
+        "1968"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_117",
+      "query": "Trận Khe Sanh 1968 có đặc điểm gì?",
+      "ground_truth": "Khe Sanh là cuộc bao vây, giao tranh ác liệt quanh căn cứ Mỹ ở Quảng Trị đầu năm 1968, thu hút chú ý dư luận quốc tế song song với Tết Mậu Thân.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1968",
+      "category": "military",
+      "key_entities": [
+        "Khe Sanh",
+        "1968"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_118",
+      "query": "Hội nghị Paris về Việt Nam bắt đầu đàm phán công khai từ năm nào?",
+      "ground_truth": "Đàm phán Paris về Việt Nam bắt đầu công khai từ năm 1968.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1968",
+      "category": "treaty",
+      "key_entities": [
+        "Hội nghị Paris",
+        "1968"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_119",
+      "query": "Chiến dịch Điện Biên Phủ trên không (12/1972) ném bom vào đâu?",
+      "ground_truth": "Chiến dịch Linebacker II / Điện Biên Phủ trên không (12/1972) tập trung ném bom B-52 vào Hà Nội, Hải Phòng và một số mục tiêu miền Bắc.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1972",
+      "category": "military",
+      "key_entities": [
+        "Linebacker II",
+        "Hà Nội",
+        "1972"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_120",
+      "query": "Hiệp định Paris về Việt Nam được ký ngày nào?",
+      "ground_truth": "Hiệp định Paris được ký ngày 27/1/1973.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1973",
+      "category": "treaty",
+      "key_entities": [
+        "Hiệp định Paris",
+        "27/1/1973"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_121",
+      "query": "Ai là cố vấn đặc biệt, trưởng đoàn đàm phán nổi bật của Việt Nam Dân chủ Cộng hòa tại Paris?",
+      "ground_truth": "Đồng chí Lê Đức Thọ là cố vấn đặc biệt, nhân vật then chốt trong đàm phán Paris phía Việt Nam Dân chủ Cộng hòa (cùng các trưởng đoàn ngoại giao).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1968-1973",
+      "category": "person",
+      "key_entities": [
+        "Lê Đức Thọ",
+        "Paris"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_122",
+      "query": "Henry Kissinger giữ vai trò gì trong đàm phán Paris?",
+      "ground_truth": "Henry Kissinger là cố vấn an ninh quốc gia Mỹ, người đàm phán chủ chốt phía Mỹ tại Hội nghị Paris.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1968-1973",
+      "category": "person",
+      "key_entities": [
+        "Kissinger",
+        "Paris"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_123",
+      "query": "Sau Hiệp định Paris 1973, Mỹ có rút hết quân khỏi Việt Nam không?",
+      "ground_truth": "Theo hiệp định, Mỹ rút quân đội và quân đồng minh khỏi miền Nam Việt Nam trong thời hạn quy định năm 1973.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1973",
+      "category": "military",
+      "key_entities": [
+        "Hiệp định Paris",
+        "rút quân Mỹ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_124",
+      "query": "Chiến dịch Tây Nguyên 1975 mở đầu bằng đòn đánh vào đâu?",
+      "ground_truth": "Đòn then chốt mở màn ở Buôn Ma Thuột (Tây Nguyên) tháng 3/1975.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1975",
+      "category": "military",
+      "key_entities": [
+        "Buôn Ma Thuột",
+        "Tây Nguyên",
+        "1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_125",
+      "query": "Chiến dịch Huế–Đà Nẵng 1975 diễn ra trong tháng nào?",
+      "ground_truth": "Chiến dịch giải phóng Huế–Đà Nẵng diễn ra tháng 3/1975.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1975",
+      "category": "military",
+      "key_entities": [
+        "Huế",
+        "Đà Nẵng",
+        "1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_126",
+      "query": "Chiến dịch Hồ Chí Minh bắt đầu khi nào?",
+      "ground_truth": "Chiến dịch Hồ Chí Minh (tổng tiến công giải phóng Sài Gòn–Gia Định) bắt đầu cuối tháng 4/1975 (26/4/1975 theo nhiều tài liệu mốc mở đầu chính thức của chiến dịch quyết định).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1975",
+      "category": "military",
+      "key_entities": [
+        "Chiến dịch Hồ Chí Minh",
+        "1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_127",
+      "query": "Ngày 30/4/1975 gắn với sự kiện gì?",
+      "ground_truth": "Ngày 30/4/1975, Sài Gòn được giải phóng, chính quyền Việt Nam Cộng hòa sụp đổ, kết thúc chiến tranh, thống nhất đất nước về mặt chiến tranh.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1975",
+      "category": "event",
+      "key_entities": [
+        "30/4/1975",
+        "Sài Gòn"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_128",
+      "query": "Xe tăng nào nổi tiếng húc cổng Dinh Độc Lập ngày 30/4/1975?",
+      "ground_truth": "Xe tăng T-54 số hiệu 843 (và 390 trong đoàn xe) được gắn với hình ảnh húc cổng Dinh Độc Lập trưa 30/4/1975.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1975",
+      "category": "military",
+      "key_entities": [
+        "xe tăng 843",
+        "Dinh Độc Lập"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_129",
+      "query": "Tổng thống cuối cùng của Việt Nam Cộng hòa trước 30/4/1975 là ai?",
+      "ground_truth": "Dương Văn Minh là tổng thống cuối cùng của Việt Nam Cộng hòa, tuyên bố bàn giao/đầu hàng ngày 30/4/1975.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1975",
+      "category": "person",
+      "key_entities": [
+        "Dương Văn Minh",
+        "1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_130",
+      "query": "Hồ Chí Minh giữ chức vụ gì khi đọc Tuyên ngôn Độc lập 1945?",
+      "ground_truth": "Hồ Chí Minh với tư cách Chủ tịch Chính phủ lâm thời / lãnh tụ cách mạng đọc Tuyên ngôn Độc lập, trở thành Chủ tịch nước Việt Nam Dân chủ Cộng hòa.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1945",
+      "category": "person",
+      "key_entities": [
+        "Hồ Chí Minh"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_131",
+      "query": "Võ Nguyên Giáp được phong Đại tướng năm nào?",
+      "ground_truth": "Võ Nguyên Giáp được phong quân hàm Đại tướng năm 1948.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1948",
+      "category": "person",
+      "key_entities": [
+        "Võ Nguyên Giáp",
+        "1948"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_132",
+      "query": "Nguyễn Thị Định nổi bật với vai trò gì trong Đồng khởi?",
+      "ground_truth": "Nguyễn Thị Định là nữ tướng, lãnh đạo tiêu biểu của phong trào Đồng khởi Bến Tre và cách mạng miền Nam.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1960",
+      "category": "person",
+      "key_entities": [
+        "Nguyễn Thị Định",
+        "Bến Tre"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_133",
+      "query": "Trần Văn Trà giữ vai trò gì trong các chiến dịch miền Nam?",
+      "ground_truth": "Trần Văn Trà là tướng lĩnh chủ chốt của lực lượng vũ trang cách mạng miền Nam, tham gia chỉ huy nhiều chiến dịch quan trọng, gồm giai đoạn 1975.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "hard",
+      "era": "1960-1975",
+      "category": "person",
+      "key_entities": [
+        "Trần Văn Trà"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_134",
+      "query": "Lê Duẩn giữ vị trí then chốt nào trong Đảng giai đoạn chống Mỹ?",
+      "ground_truth": "Lê Duẩn là Tổng Bí thư (sau 1960 giữ vai trò lãnh đạo then chốt của Đảng) định hướng chiến lược cách mạng miền Nam và kháng chiến chống Mỹ.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1960-1975",
+      "category": "person",
+      "key_entities": [
+        "Lê Duẩn"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_135",
+      "query": "Ngô Đình Nhu là ai trong chính quyền Sài Gòn?",
+      "ground_truth": "Ngô Đình Nhu là em và cố vấn chính trị tối cao của Tổng thống Ngô Đình Diệm, ảnh hưởng lớn đến chính sách miền Nam trước 1963.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1955-1963",
+      "category": "person",
+      "key_entities": [
+        "Ngô Đình Nhu",
+        "Ngô Đình Diệm"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_136",
+      "query": "Nguyễn Văn Thiệu giữ chức vụ gì ở Việt Nam Cộng hòa?",
+      "ground_truth": "Nguyễn Văn Thiệu là Tổng thống Việt Nam Cộng hòa trong giai đoạn dài của chiến tranh chống Mỹ, trước khi rời Sài Gòn năm 1975.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1967-1975",
+      "category": "person",
+      "key_entities": [
+        "Nguyễn Văn Thiệu"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_137",
+      "query": "Phạm Văn Đồng giữ chức vụ gì ở Việt Nam Dân chủ Cộng hòa?",
+      "ground_truth": "Phạm Văn Đồng là Thủ tướng Chính phủ Việt Nam Dân chủ Cộng hòa trong thời kỳ dài, đồng thời là nhà ngoại giao quan trọng (Genève 1954).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1955-1975",
+      "category": "person",
+      "key_entities": [
+        "Phạm Văn Đồng"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_138",
+      "query": "Căn cứ địa Việt Bắc có vai trò gì trong kháng chiến chống Pháp?",
+      "ground_truth": "Việt Bắc là thủ đô kháng chiến, nơi đặt cơ quan đầu não Đảng, Chính phủ và nhiều cơ quan trung ương trong kháng chiến chống Pháp.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1946-1954",
+      "category": "place",
+      "key_entities": [
+        "Việt Bắc"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_139",
+      "query": "Điện Biên Phủ thuộc khu vực địa lý nào của Việt Nam?",
+      "ground_truth": "Điện Biên Phủ nằm ở Tây Bắc Việt Nam (tỉnh Lai Châu trước đây, nay thuộc tỉnh Điện Biên).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "place",
+      "key_entities": [
+        "Điện Biên Phủ",
+        "Tây Bắc"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_140",
+      "query": "Chiến trường Trị–Thiên gắn với giai đoạn nào của chiến tranh chống Mỹ?",
+      "ground_truth": "Trị–Thiên (Quảng Trị–Thừa Thiên) là hướng chiến lược quan trọng, nổi bật trong các năm 1968, 1972 và 1975.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1968-1975",
+      "category": "place",
+      "key_entities": [
+        "Quảng Trị",
+        "Trị Thiên"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_141",
+      "query": "Thành cổ Quảng Trị 1972 nổi tiếng vì điều gì?",
+      "ground_truth": "Thành cổ Quảng Trị là nơi diễn ra trận chiến cực kỳ ác liệt năm 1972, biểu tượng ý chí chiến đấu của quân giải phóng.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1972",
+      "category": "military",
+      "key_entities": [
+        "Thành cổ Quảng Trị",
+        "1972"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_142",
+      "query": "Sài Gòn–Gia Định trong kế hoạch 1975 là mục tiêu gì?",
+      "ground_truth": "Sài Gòn–Gia Định là trung tâm đầu não chính quyền Việt Nam Cộng hòa, mục tiêu then chốt của Chiến dịch Hồ Chí Minh.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1975",
+      "category": "place",
+      "key_entities": [
+        "Sài Gòn",
+        "Chiến dịch Hồ Chí Minh"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_143",
+      "query": "Thanh niên xung phong có vai trò gì trên đường Trường Sơn?",
+      "ground_truth": "Thanh niên xung phong mở đường, sửa đường, bảo đảm giao thông, tải đạn, khắc phục bom mìn trên tuyến lửa Trường Sơn.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1965-1975",
+      "category": "social",
+      "key_entities": [
+        "thanh niên xung phong",
+        "Trường Sơn"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_144",
+      "query": "Hiệp định Genève có quy định di cư tự do giữa hai miền không?",
+      "ground_truth": "Có. Trong thời gian tập kết, dân thường được tự do di chuyển giữa hai miền theo quy định của hiệp định.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "treaty",
+      "key_entities": [
+        "Genève",
+        "di cư"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_145",
+      "query": "Cuộc di cư 1954-1955 thường được gọi gắn với con số khoảng bao nhiêu người từ Bắc vào Nam?",
+      "ground_truth": "Khoảng gần một triệu người di cư từ Bắc vào Nam sau 1954 (con số phổ biến trong sử liệu).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1954-1955",
+      "category": "social",
+      "key_entities": [
+        "di cư 1954"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_146",
+      "query": "Hiệp định Genève ký năm nào?",
+      "ground_truth": "Năm 1954.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "factoid",
+      "key_entities": [
+        "Genève"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_147",
+      "query": "Tết Mậu Thân xảy ra năm nào?",
+      "ground_truth": "Năm 1968.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1968",
+      "category": "factoid",
+      "key_entities": [
+        "Mậu Thân"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_148",
+      "query": "Hiệp định Paris ký năm nào?",
+      "ground_truth": "Năm 1973.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1973",
+      "category": "factoid",
+      "key_entities": [
+        "Paris"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_149",
+      "query": "Sài Gòn giải phóng năm nào?",
+      "ground_truth": "Năm 1975.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1975",
+      "category": "factoid",
+      "key_entities": [
+        "30/4/1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_150",
+      "query": "Toàn quốc kháng chiến chống Pháp bắt đầu năm nào?",
+      "ground_truth": "Năm 1946.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1946",
+      "category": "factoid",
+      "key_entities": [
+        "1946"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_151",
+      "query": "Cách mạng tháng Tám thành công năm nào?",
+      "ground_truth": "Năm 1945.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1945",
+      "category": "factoid",
+      "key_entities": [
+        "1945"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_152",
+      "query": "Chiến dịch Biên giới Việt Nam–Trung Quốc (thu–đông) thắng lợi năm nào?",
+      "ground_truth": "Năm 1950.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1950",
+      "category": "factoid",
+      "key_entities": [
+        "1950"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_153",
+      "query": "Mặt trận Dân tộc Giải phóng miền Nam ra đời năm nào?",
+      "ground_truth": "Năm 1960.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1960",
+      "category": "factoid",
+      "key_entities": [
+        "1960"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_154",
+      "query": "Mỹ ném bom Rolling Thunder bắt đầu năm nào?",
+      "ground_truth": "Năm 1965.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1965",
+      "category": "factoid",
+      "key_entities": [
+        "Rolling Thunder"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_155",
+      "query": "Ngô Đình Diệm bị đảo chính năm nào?",
+      "ground_truth": "Năm 1963.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1963",
+      "category": "factoid",
+      "key_entities": [
+        "1963"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_156",
+      "query": "Hội nghị Genève 1954 có những cường quốc nào tham gia chính?",
+      "ground_truth": "Có Liên Xô, Mỹ, Anh, Pháp, Cộng hòa Nhân dân Trung Hoa và các bên Đông Dương tham gia/ liên quan hội nghị.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1954",
+      "category": "diplomatic",
+      "key_entities": [
+        "Genève",
+        "Liên Xô",
+        "Trung Quốc",
+        "Mỹ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_157",
+      "query": "Việt Nam Dân chủ Cộng hòa nhận được viện trợ quốc tế chủ yếu từ đâu trong kháng chiến chống Mỹ?",
+      "ground_truth": "Viện trợ quan trọng từ Liên Xô, Trung Quốc và các nước xã hội chủ nghĩa khác (vũ khí, hàng, đào tạo).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "medium",
+      "era": "1954-1975",
+      "category": "diplomatic",
+      "key_entities": [
+        "Liên Xô",
+        "Trung Quốc"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_158",
+      "query": "SEATO liên quan thế nào đến Đông Dương sau 1954?",
+      "ground_truth": "SEATO (Tổ chức Hiệp ước Đông Nam Á) do Mỹ chủ trì, được dùng để bao vây ảnh hưởng cộng sản và gắn với chính sách can thiệp ở Đông Dương/miền Nam Việt Nam.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "hard",
+      "era": "1954-1960s",
+      "category": "diplomatic",
+      "key_entities": [
+        "SEATO"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_159",
+      "query": "Khởi nghĩa giành chính quyền ở Huế trong Cách mạng tháng Tám diễn ra khoảng thời gian nào?",
+      "ground_truth": "Khoảng 23/8/1945, nhân dân Huế giành chính quyền trong cao trào Cách mạng tháng Tám.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1945",
+      "category": "event",
+      "key_entities": [
+        "Huế",
+        "1945"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_160",
+      "query": "Sài Gòn giành chính quyền trong Cách mạng tháng Tám vào khoảng ngày nào?",
+      "ground_truth": "Khoảng 25/8/1945, Sài Gòn–Chợ Lớn–Gia Định giành chính quyền.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1945",
+      "category": "event",
+      "key_entities": [
+        "Sài Gòn",
+        "1945"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_161",
+      "query": "Chính phủ liên hiệp kháng chiến 1946 có ý nghĩa gì?",
+      "ground_truth": "Mở rộng khối đại đoàn kết, tranh thủ thời gian hòa hoãn với Pháp và củng cố lực lượng trước khi chiến tranh lan rộng.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1946",
+      "category": "political",
+      "key_entities": [
+        "chính phủ liên hiệp",
+        "1946"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_162",
+      "query": "Trận Hà Nội 60 ngày đêm 1946-1947 nhằm mục đích gì?",
+      "ground_truth": "Giam chân địch, bảo vệ rút lui cơ quan và lực lượng, chuyển vào kháng chiến lâu dài.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1946-1947",
+      "category": "military",
+      "key_entities": [
+        "Hà Nội",
+        "60 ngày đêm"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_163",
+      "query": "Chiến thắng sông Lô–chiến dịch Việt Bắc liên quan năm nào?",
+      "ground_truth": "Các trận then chốt gắn với thu–đông 1947 khi Pháp tấn công Việt Bắc.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1947",
+      "category": "military",
+      "key_entities": [
+        "sông Lô",
+        "Việt Bắc"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_164",
+      "query": "Năm 1950, quan hệ ngoại giao Việt Nam Dân chủ Cộng hòa–Trung Quốc–Liên Xô có điểm gì đáng chú ý?",
+      "ground_truth": "Năm 1950, Trung Quốc và Liên Xô công nhận và thiết lập quan hệ với Việt Nam Dân chủ Cộng hòa, mở nguồn viện trợ quan trọng.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1950",
+      "category": "diplomatic",
+      "key_entities": [
+        "1950",
+        "Trung Quốc",
+        "Liên Xô"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_165",
+      "query": "Trận Vĩnh Yên 1951 là gì?",
+      "ground_truth": "Một trận đánh lớn trong nỗ lực tiến công của quân ta và phản công của Pháp ở đồng bằng Bắc Bộ đầu thập niên 1950.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1951",
+      "category": "military",
+      "key_entities": [
+        "Vĩnh Yên"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_166",
+      "query": "Chiến dịch Điện Biên Phủ có mấy đợt tiến công chính theo sử liệu phổ biến?",
+      "ground_truth": "Thường chia 3 đợt tiến công chính (tháng 3–5/1954).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "military",
+      "key_entities": [
+        "Điện Biên Phủ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_167",
+      "query": "Him Lam là cứ điểm mở màn Điện Biên Phủ có đúng không?",
+      "ground_truth": "Đúng. Him Lam là mục tiêu then chốt bị tấn công trong ngày mở màn 13/3/1954.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "military",
+      "key_entities": [
+        "Him Lam"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_168",
+      "query": "Sau 1954, thủ đô của Việt Nam Dân chủ Cộng hòa là đâu?",
+      "ground_truth": "Hà Nội là thủ đô của Việt Nam Dân chủ Cộng hòa.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954-1975",
+      "category": "place",
+      "key_entities": [
+        "Hà Nội"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_169",
+      "query": "Thủ đô của Việt Nam Cộng hòa là đâu?",
+      "ground_truth": "Sài Gòn là thủ đô/trung tâm chính trị của Việt Nam Cộng hòa.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1955-1975",
+      "category": "place",
+      "key_entities": [
+        "Sài Gòn"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_170",
+      "query": "Phong trào 'Đồng khởi' có làm lung lay ấp chiến lược không?",
+      "ground_truth": "Đồng khởi và đấu tranh sau đó góp phần phá thế kìm kẹp, làm thất bại nhiều ấp chiến lược.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1960-1963",
+      "category": "event",
+      "key_entities": [
+        "Đồng khởi",
+        "ấp chiến lược"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_171",
+      "query": "Chiến dịch Plây Me 1965 gắn với giai đoạn nào?",
+      "ground_truth": "Gắn với giai đoạn Mỹ đổ quân và các trận then chốt Tây Nguyên 1965.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1965",
+      "category": "military",
+      "key_entities": [
+        "Plây Me",
+        "1965"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_172",
+      "query": "Trận Ia Drang 1965 có ý nghĩa gì?",
+      "ground_truth": "Là một trong những trận đánh lớn đầu tiên giữa bộ đội chủ lực và quân Mỹ, cho thấy tính chất ác liệt của chiến tranh cục bộ.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1965",
+      "category": "military",
+      "key_entities": [
+        "Ia Drang"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_173",
+      "query": "Tổng tiến công 1968 có tấn công vào Điện Biên Phủ không?",
+      "ground_truth": "Không. Tổng tiến công Tết Mậu Thân 1968 chủ yếu nhắm đô thị miền Nam, không phải Điện Biên Phủ 1954.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1968",
+      "category": "factoid",
+      "key_entities": [
+        "Mậu Thân"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_174",
+      "query": "Việt Nam hóa chiến tranh bắt đầu mạnh dưới thời tổng thống Mỹ nào?",
+      "ground_truth": "Dưới thời Richard Nixon (từ 1969).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1969",
+      "category": "political",
+      "key_entities": [
+        "Nixon",
+        "Việt Nam hóa"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_175",
+      "query": "Chiến dịch Lam Sơn 719 năm 1971 nhằm vào đâu?",
+      "ground_truth": "Quân Sài Gòn–Mỹ tiến công sang Nam Lào nhằm cắt đường Hồ Chí Minh, nhưng thất bại nặng.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1971",
+      "category": "military",
+      "key_entities": [
+        "Lam Sơn 719",
+        "1971"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_176",
+      "query": "Năm 1972, chiến dịch Nguyễn Huệ (Xuân–Hè) có đặc điểm gì?",
+      "ground_truth": "Là cuộc tiến công chiến lược lớn của ta năm 1972, tạo thế mới trên chiến trường và thúc đẩy đàm phán.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1972",
+      "category": "military",
+      "key_entities": [
+        "Nguyễn Huệ 1972"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_177",
+      "query": "Hà Nội được mệnh danh 'thủ đô của lương tri loài người' gắn với bối cảnh nào?",
+      "ground_truth": "Gắn với tinh thần đoàn kết quốc tế và chính nghĩa chống đế quốc trong kháng chiến, đặc biệt thời kỳ chống Mỹ.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1965-1975",
+      "category": "social",
+      "key_entities": [
+        "Hà Nội"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_178",
+      "query": "Ngày Thương binh–Liệt sĩ 27/7 bắt nguồn từ khi nào?",
+      "ground_truth": "Ngày 27/7 được chọn để tôn vinh thương binh liệt sĩ từ thời kháng chiến chống Pháp (1947).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1947",
+      "category": "social",
+      "key_entities": [
+        "27/7"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_179",
+      "query": "Chiến dịch Hồ Chí Minh còn được gọi là chiến dịch giải phóng gì?",
+      "ground_truth": "Chiến dịch giải phóng Sài Gòn–Gia Định.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1975",
+      "category": "military",
+      "key_entities": [
+        "Sài Gòn",
+        "1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_180",
+      "query": "Lực lượng biệt động Sài Gòn nổi bật trong sự kiện nào năm 1968?",
+      "ground_truth": "Tấn công/nổi dậy tại Sài Gòn trong Tết Mậu Thân 1968, gồm các mục tiêu đầu não.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1968",
+      "category": "military",
+      "key_entities": [
+        "biệt động Sài Gòn",
+        "1968"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_181",
+      "query": "Hiệp định Paris có hiệu lực về rút quân Mỹ trong bao lâu theo thỏa thuận?",
+      "ground_truth": "Mỹ rút quân trong 60 ngày sau khi ký hiệp định (theo điều khoản rút quân).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1973",
+      "category": "treaty",
+      "key_entities": [
+        "Paris",
+        "60 ngày"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_182",
+      "query": "Chính phủ Cách mạng lâm thời Cộng hòa miền Nam Việt Nam ra đời năm nào?",
+      "ground_truth": "Năm 1969.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1969",
+      "category": "political",
+      "key_entities": [
+        "Chính phủ Cách mạng lâm thời",
+        "1969"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_183",
+      "query": "Ai chỉ huy tập đoàn cứ điểm Điện Biên Phủ phía Pháp?",
+      "ground_truth": "Tướng Christian de Castries.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "person",
+      "key_entities": [
+        "de Castries"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_184",
+      "query": "Pháp thất thủ Điện Biên Phủ năm nào?",
+      "ground_truth": "Năm 1954.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "factoid",
+      "key_entities": [
+        "1954"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_185",
+      "query": "Hà Nội giải phóng hoàn toàn sau 1954 có đúng không?",
+      "ground_truth": "Sau 1954, Pháp rút theo hiệp định; Hà Nội là thủ đô miền Bắc đã thuộc quyền kiểm soát của Việt Nam Dân chủ Cộng hòa.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "place",
+      "key_entities": [
+        "Hà Nội"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_186",
+      "query": "Chiến dịch Hà Nội–Hải Phòng 1954 liên quan rút quân Pháp?",
+      "ground_truth": "Quá trình tiếp quản và tập kết sau Genève gắn với việc Pháp rút khỏi các thành phố theo hiệp định.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "military",
+      "key_entities": [
+        "Hà Nội",
+        "Hải Phòng"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_187",
+      "query": "Mỹ viện trợ cho Pháp trong chiến tranh Đông Dương nhằm mục đích gì?",
+      "ground_truth": "Mỹ viện trợ để Pháp duy trì chiến tranh chống phong trào giải phóng, trong bối cảnh Chiến tranh Lạnh.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1950-1954",
+      "category": "diplomatic",
+      "key_entities": [
+        "Mỹ",
+        "Pháp"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_188",
+      "query": "Năm 1961, Mỹ–Diệm triển khai mạnh chính sách gì ở nông thôn?",
+      "ground_truth": "Ấp chiến lược.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1961",
+      "category": "political",
+      "key_entities": [
+        "ấp chiến lược"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_189",
+      "query": "Sự kiện nhà thờ Đức Bà/Sài Gòn không phải mốc 1975. Mốc 30/4/1975 là gì?",
+      "ground_truth": "Giải phóng Sài Gòn, kết thúc chiến tranh.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1975",
+      "category": "event",
+      "key_entities": [
+        "30/4/1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_190",
+      "query": "Quân tình nguyện Việt Nam ở Lào–Campuchia giai đoạn chống Mỹ có vai trò gì?",
+      "ground_truth": "Phối hợp chiến trường Đông Dương, bảo vệ hành lang Trường Sơn và hỗ trợ cách mạng các nước láng giềng theo bối cảnh chiến tranh khu vực.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1960s-1975",
+      "category": "military",
+      "key_entities": [
+        "Lào",
+        "Campuchia",
+        "Trường Sơn"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_191",
+      "query": "Hiệp định Genève có áp dụng cho Lào và Campuchia không?",
+      "ground_truth": "Có. Genève 1954 liên quan chấm dứt chiến tranh và lập lại hòa bình ở Đông Dương, gồm Việt Nam, Lào, Campuchia.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "treaty",
+      "key_entities": [
+        "Genève",
+        "Lào",
+        "Campuchia"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_192",
+      "query": "Vai trò của dân công hỏa tuyến trong Điện Biên Phủ là gì?",
+      "ground_truth": "Dân công vận chuyển lương thực, vũ khí, kéo pháo, bảo đảm hậu cần cho chiến dịch trong điều kiện địa hình–hỏa lực khắc nghiệt.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "social",
+      "key_entities": [
+        "dân công",
+        "Điện Biên Phủ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_193",
+      "query": "Kéo pháo vào Điện Biên Phủ thể hiện điều gì?",
+      "ground_truth": "Ý chí, tổ chức và sáng tạo của bộ đội–dân công, tạo ưu thế hỏa lực bất ngờ cho chiến dịch.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1954",
+      "category": "military",
+      "key_entities": [
+        "pháo",
+        "Điện Biên Phủ"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_194",
+      "query": "Năm 1968, bàn đàm phán Paris ban đầu có bao nhiêu bên chính thức theo công thức phổ biến?",
+      "ground_truth": "Công thức bàn đàm phán nhiều bên (gồm Mỹ, Việt Nam Dân chủ Cộng hòa, Việt Nam Cộng hòa và Mặt trận/Chính phủ Cách mạng miền Nam theo tiến trình đàm phán).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1968",
+      "category": "diplomatic",
+      "key_entities": [
+        "Paris"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_195",
+      "query": "Chiến dịch Linebacker I khác Linebacker II ở điểm nào (khái quát)?",
+      "ground_truth": "Linebacker I gắn leo thang 1972; Linebacker II (12/1972) là tập kích B-52 dữ dội cuối năm nhằm ép đàm phán.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1972",
+      "category": "military",
+      "key_entities": [
+        "Linebacker"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_196",
+      "query": "Sau 1973, chiến tranh ở miền Nam có hoàn toàn kết thúc không?",
+      "ground_truth": "Chưa. Xung đột giữa các lực lượng ở miền Nam vẫn tiếp diễn đến 1975.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1973-1975",
+      "category": "event",
+      "key_entities": [
+        "1973",
+        "1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_197",
+      "query": "Chiến dịch Tây Nguyên 1975 do ai giữ vai trò chỉ huy mặt trận nổi bật?",
+      "ground_truth": "Các tướng lĩnh như Văn Tiến Dũng (Tổng Tham mưu trưởng, chỉ đạo chiến lược) và chỉ huy mặt trận Tây Nguyên (gồm anh hùng quân sự như Hoàng Minh Thảo ở cấp mặt trận theo sử liệu).",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1975",
+      "category": "person",
+      "key_entities": [
+        "Tây Nguyên",
+        "1975"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_198",
+      "query": "Văn Tiến Dũng có tác phẩm hồi ký nổi tiếng về 1975 tên gì (phổ biến)?",
+      "ground_truth": "Hồi ký 'Đại thắng mùa Xuân' gắn với tên tuổi Đại tướng Văn Tiến Dũng.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1975",
+      "category": "person",
+      "key_entities": [
+        "Văn Tiến Dũng"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_199",
+      "query": "Ngày toàn dân tộc hưởng ứng lời kêu gọi kháng chiến 1946 mang ý nghĩa gì?",
+      "ground_truth": "Thể hiện quyết tâm cả nước thống nhất ý chí, không chịu làm nô lệ, bước vào kháng chiến lâu dài.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1946",
+      "category": "social",
+      "key_entities": [
+        "1946"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    },
+    {
+      "id": "acc_200",
+      "query": "Chính sách bình định nông thôn của Mỹ–Sài Gòn nhằm mục tiêu gì?",
+      "ground_truth": "Kiểm soát dân cư, cô lập cách mạng, giành 'ruộng đất–dân cư–ấp' về phía chính quyền Sài Gòn.",
+      "mode": "fast",
+      "intent": "factual",
+      "difficulty": "easy",
+      "era": "1960s",
+      "category": "political",
+      "key_entities": [
+        "bình định"
+      ],
+      "notes": "",
+      "scope": "1945-1975",
+      "source": "curated_v2_1945_1975"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-"""AgentOrchestrator — thin facade over LangGraph agent_graph.
+"""AgentOrchestrator — thin facade over the V2 AdaptiveGraphRunner.
 
-All pipeline logic lives in agent_graph.py. This class:
+Pipeline logic lives in agents/v2. This class:
 1. Serializes external inputs (db, session) into graph state
 2. Applies safety, caching, and metrics as orthogonal concerns
 3. Provides the answer() and answer_stream() interfaces expected by routes
@@ -20,36 +20,6 @@ from app.core.logging import get_logger
 from app.core.config import settings
 
 logger = get_logger("agent_orchestrator")
-
-
-STATIC_GREETING_ANSWER = (
-    "Xin chào! Mình là HistoriAI, trợ lý Agentic RAG hỗ trợ tra cứu lịch sử Việt Nam từ tư liệu nguồn. "
-    "Mình có thể giúp bạn hỏi đáp lịch sử, đối chiếu nguồn và xem trace kiểm chứng citation. "
-    "Bạn muốn tìm hiểu về sự kiện hay nhân vật nào hôm nay?"
-)
-
-STATIC_OUT_OF_SCOPE_ANSWER = (
-    "Mình có thể hỗ trợ bạn tra cứu và phân tích lịch sử Việt Nam qua các thời kỳ. Ví dụ:\n"
-    "• Tóm tắt các sự kiện lịch sử\n"
-    "• Giải thích nguyên nhân và kết quả của các cuộc kháng chiến\n"
-    "• Lập dòng thời gian sự kiện, niên biểu các triều đại\n"
-    "• So sánh các nhân vật hoặc giai đoạn lịch sử\n"
-    "• Trả lời câu hỏi dựa trên kho tài liệu lịch sử của hệ thống\n\n"
-    "Ngoài lĩnh vực lịch sử Việt Nam, mình có thể không đưa ra được câu trả lời đáng tin cậy. Bạn muốn hỏi mình câu hỏi nào về lịch sử Việt Nam không?"
-)
-
-STATIC_CAPABILITY_ANSWER = (
-    "Mình là **HistoriAI** — trợ lý nghiên cứu Lịch sử Việt Nam giai đoạn 1945–1975, "
-    "được xây dựng trên nền tảng Agentic RAG.\n\n"
-    "Mình có thể hỗ trợ bạn trong việc nghiên cứu và tìm hiểu lịch sử Việt Nam, bao gồm:\n\n"
-    "* **Tra cứu tư liệu nguồn**: Tìm đoạn tài liệu liên quan trong kho lịch sử.\n"
-    "* **Hỏi đáp Agentic RAG**: Lập kế hoạch, truy xuất bằng chứng và tổng hợp câu trả lời.\n"
-    "* **Kiểm chứng citation**: Tách claim, đối chiếu nguồn và hiển thị trace kiểm chứng.\n\n"
-    "**Ví dụ bạn có thể hỏi mình:**\n"
-    "* *\"Nguyên nhân và ý nghĩa của Chiến thắng Điện Biên Phủ là gì?\"*\n"
-    "* *\"Tóm tắt diễn biến Chiến dịch Hồ Chí Minh 1975.\"*\n"
-    "* *\"Chiến thắng Điện Biên Phủ diễn ra năm nào và nguồn nào xác nhận?\"*"
-)
 
 
 @dataclass
@@ -74,54 +44,72 @@ def _build_initial_state(
     filters: dict | None,
     execution_mode: str,
 ) -> dict[str, Any]:
-    """Build the initial AgentState dict for agent_graph."""
-    requested_mode = "deep" if execution_mode == "deep_research" else "adaptive"
-    deep_enabled = settings.ENABLE_DEEP_RESEARCH
-    executed_mode = "deep" if requested_mode == "deep" and deep_enabled else "adaptive"
+    """Build the initial AgentState dict for the V2 adaptive graph.
+
+    Frozen modes: Fast (gateway), Adaptive, Deep (experimental).
+    Greeting/out-of-scope are Gateway Policy — not execution modes.
+    """
+    from app.agents.v2.budgets import normalize_execution_mode
+    from app.agents.v2.deep_research import resolve_deep_mode
+    from app.agents.v2.subgoals import decompose_subgoals
+
+    raw = normalize_execution_mode(execution_mode)
+    # Classifier may still emit agentic/fast_rag — normalize first
+    if raw == "fast":
+        # Fast path should not reach the adaptive graph; keep adaptive if forced
+        requested = "adaptive"
+        deep_meta = {"requested_mode": "adaptive", "executed_mode": "adaptive", "fallback_reason": None}
+    elif raw == "deep":
+        deep_meta = resolve_deep_mode("deep", enabled=settings.ENABLE_DEEP_RESEARCH)
+        requested = deep_meta["executed_mode"]
+    else:
+        requested = "adaptive"
+        deep_meta = {"requested_mode": "adaptive", "executed_mode": "adaptive", "fallback_reason": None}
+
+    executed = deep_meta["executed_mode"]
+    if executed == "deep":
+        from app.agents.v2.deep_research import prepare_deep_state
+
+        deep_state = prepare_deep_state(query)
+        research_questions = deep_state["research_questions"]
+        information_gaps = deep_state["information_gaps"]
+    else:
+        research_questions = decompose_subgoals(query)
+        information_gaps = list(research_questions)
+
     return {
         "query": query,
         "original_query": query,
         "active_query": query,
         "session_id": session_id,
         "filters": filters,
-        "execution_mode": executed_mode,
-        "requested_mode": requested_mode,
-        "executed_mode": executed_mode,
-        "fallback_reason": (
-            "deep_research_disabled"
-            if requested_mode == "deep" and not deep_enabled
-            else None
-        ),
-        "plan": [],
-        "current_step": 0,
-        "retrieved_chunks": [],
-        "timeline_events": [],
-        "graph_entities": [],
-        "reasoning_steps": [],
-        "critic_feedback": None,
-        "replanning_required": False,
-        "replanning_count": 0,
+        "execution_mode": executed,
+        "requested_mode": deep_meta.get("requested_mode") or requested,
+        "executed_mode": executed,
+        "fallback_reason": deep_meta.get("fallback_reason"),
+        "research_questions": research_questions,
+        "covered_questions": [],
+        "information_gaps": information_gaps,
+        "research_round": 0,
+        "tool_call_count": 0,
+        "tool_call_history": [],
+        "evidence_snapshots": [],
+        "repair_history": [],
+        "repair_attempts": 0,
+        "corrective_hop_used": False,
+        "evidence_ledger": [],
+        "evidence_conflicts": [],
         "answer": None,
         "citations": [],
         "draft_answer": None,
         "claims": [],
         "verification_result": None,
         "unsupported_claims": [],
-        "claim_support_rate": 0.0,
-        "critic_result": None,
-        "retry_count": 0,
         "final_quality_gate": None,
-        "planner_result": None,
-        "selected_tools": [],
-        "subquestions": [],
-        "evidence": [],
-        "draft_knowledge": [],
         "agent_trace": [],
-        "retrieval_queries": [],
-        "timeline_queries": [],
-        "graph_slugs": [],
-        "web_search_performed": False,
-        "world_model_analysis": None,
+        "trace": [],
+        "llm_compose_calls": 0,
+        "llm_repair_calls": 0,
     }
 
 
@@ -130,29 +118,20 @@ def _build_initial_state(
 
 class AgentOrchestrator:
     """
-    Thin orchestrator: safety + caching + agent_graph.
+    Thin orchestrator: safety + caching + V2 AdaptiveGraphRunner.
 
-    All actual pipeline logic is delegated to agent_graph.py.
+    Pipeline logic is delegated to agents/v2.
     This class only handles cross-cutting concerns:
     - Safety (input validation, output filtering)
     - Caching (fast-path cache lookup)
     - Metrics (Prometheus)
-    - Graceful degradation (simple fallback when agent_graph fails)
+    - Graceful degradation (simple fallback when the graph fails)
     """
 
     def __init__(self, enable_safety: bool = True, **kwargs) -> None:
         self.enable_safety = enable_safety
-        
-        from app.services.agent.classifier import IntentClassifier
-        from app.services.agent.planner import TaskPlanner
-        from app.services.agent.verifier import Verifier
-        from app.services.agent.response_builder import ResponseBuilder
-        
-        self.classifier = kwargs.get("classifier") or IntentClassifier()
-        self.planner = kwargs.get("planner") or TaskPlanner()
+        # Optional injected retriever (tests / DI); V2 graph uses QueryService by default.
         self.retriever = kwargs.get("retriever")
-        self.verifier = kwargs.get("verifier") or Verifier(min_evidence=1)
-        self.response_builder = kwargs.get("response_builder") or ResponseBuilder()
 
     async def _stream_static_text(self, text: str, delay: float = 0.01) -> AsyncIterator[dict]:
         """Stream a static text string in small chunks to preserve newlines and spaces."""
@@ -161,6 +140,68 @@ class AgentOrchestrator:
         for i in range(0, len(text), chunk_size):
             yield {"type": "token", "token": text[i : i + chunk_size]}
             await asyncio.sleep(delay)
+
+    async def _generate_direct_llm(self, query: str, intent: str) -> str:
+        """Generate gateway replies through the selected provider; never use static text."""
+        from app.core.context import active_provider_var
+        from app.core.exceptions import LLMError, LLMInvocationError
+        from app.services.llm.client import get_llm_client
+
+        instructions = {
+            "greeting": (
+                "Chào lại tự nhiên trong 2-4 câu. Giới thiệu ngắn rằng bạn là HistoriAI, "
+                "chuyên hỗ trợ tìm hiểu lịch sử Việt Nam 1945-1975 có nguồn, rồi hỏi người dùng muốn tìm hiểu gì."
+            ),
+            "capability": (
+                "Giới thiệu ngắn khả năng của HistoriAI: tra cứu có nguồn, giải thích nhân quả, "
+                "so sánh và niên biểu. Gợi ý 2-3 câu hỏi, giọng gần gũi, không viết như brochure."
+            ),
+            "out_of_scope": (
+                "Từ chối khéo vì câu hỏi ngoài phạm vi lịch sử Việt Nam 1945-1975, "
+                "sau đó gợi ý 2-3 hướng hỏi phù hợp. Ngắn gọn và tự nhiên."
+            ),
+            "general": (
+                "Trả lời thẳng, hữu ích và tự nhiên theo đúng nhu cầu người dùng; không ép câu trả lời "
+                "về lịch sử Việt Nam. Nếu câu hỏi thuộc sức khỏe, pháp lý hoặc tài chính, nói rõ đây là "
+                "thông tin chung và khuyên gặp chuyên gia khi có dấu hiệu nghiêm trọng."
+            ),
+        }
+        prompt = f'Người dùng viết: "{query}"\n\n{instructions[intent]}'
+        system = "Bạn là HistoriAI. Trả lời tiếng Việt tự nhiên, ấm áp, súc tích và không sáo rỗng."
+        minimum_chars = {"greeting": 80, "capability": 180, "out_of_scope": 80, "general": 80}[intent]
+        try:
+            client = get_llm_client()
+            answer = ""
+            for attempt in (1, 2):
+                retry_note = (
+                    "\n\nLần trả lời trước bị cụt. Hãy viết lại đầy đủ, kết thúc trọn câu."
+                    if attempt > 1
+                    else ""
+                )
+                text = await client.generate(
+                    prompt + retry_note,
+                    system=system,
+                )
+                answer = (text or "").strip()
+                if len(answer) >= minimum_chars:
+                    return answer
+                logger.warning(
+                    "direct_llm_completion_too_short",
+                    intent=intent,
+                    chars=len(answer),
+                    attempt=attempt,
+                )
+            from app.core.exceptions import LLMOutputRejectedError
+
+            raise LLMOutputRejectedError("incomplete_completion")
+        except LLMError:
+            raise
+        except Exception as exc:
+            provider = active_provider_var.get() or settings.LLM_PROVIDER
+            raise LLMInvocationError(
+                cause_type=type(exc).__name__,
+                provider=str(provider),
+            ) from exc
 
     # ─── Safety helpers ───────────────────────────────────────────────────────
 
@@ -267,13 +308,25 @@ class AgentOrchestrator:
         subsequent requests can retry the real pipeline instead of receiving
         a stale error from Redis.
         """
+        from app.core.context import benchmark_cache_policy_var
+
+        if benchmark_cache_policy_var.get() == "cold":
+            return
         answer = result.get("answer", "")
+        if not str(answer or "").strip():
+            logger.info("cache_skip_empty_answer", query=query[:60])
+            return
         normalized_answer = answer.lower()
         if any(marker.lower() in normalized_answer for marker in self._CACHE_POISON_MARKERS):
             logger.info("cache_skip_fallback_answer", query=query[:60])
             return
         if self._requires_fresh_web_fallback(query):
             logger.info("cache_skip_web_fallback_query", query=query[:60])
+            return
+        # Only cache answers that passed Final Gate (or gateway policy)
+        gate = (result.get("trace") or {}).get("final_quality_gate") or result.get("final_quality_gate")
+        if isinstance(gate, dict) and gate.get("pass") is False:
+            logger.info("cache_skip_gate_fail", query=query[:60])
             return
         try:
             from app.services.cache import get_query_cache
@@ -292,7 +345,13 @@ class AgentOrchestrator:
         filters: dict | None,
     ) -> dict | None:
         """Look up a cached result, evicting stale poisoned entries."""
-        if settings.APP_ENV == "testing" or os.environ.get("EVAL_BYPASS_CACHE") == "true":
+        from app.core.context import benchmark_cache_policy_var
+
+        if (
+            settings.APP_ENV == "testing"
+            or os.environ.get("EVAL_BYPASS_CACHE") == "true"
+            or benchmark_cache_policy_var.get() == "cold"
+        ):
             return None
         if self._requires_fresh_web_fallback(query):
             logger.info("cache_bypass_web_fallback_query", query=query[:60])
@@ -302,8 +361,15 @@ class AgentOrchestrator:
             cached = await get_query_cache().get(query, filters)
             if cached is None:
                 return None
-            # Evict poisoned cache entry and return None so the pipeline re-runs
+            # Evict poisoned / empty cache entry and return None so the pipeline re-runs
             answer = cached.get("answer", "")
+            if not str(answer or "").strip():
+                logger.info("cache_evict_empty_entry", query=query[:60])
+                try:
+                    await get_query_cache().delete(query, filters)
+                except Exception:
+                    pass
+                return None
             normalized_answer = answer.lower()
             if any(marker.lower() in normalized_answer for marker in self._CACHE_POISON_MARKERS):
                 logger.info("cache_evict_poisoned_entry", query=query[:60])
@@ -332,12 +398,11 @@ class AgentOrchestrator:
     # ─── Graph Execution ────────────────────────────────────────────────────
 
     async def _run_agent_graph(self, initial_state: dict[str, Any], thread_id: str = "default-thread") -> dict[str, Any]:
-        """Execute the LangGraph agent_graph pipeline."""
+        """Execute the V2 AdaptiveGraphRunner pipeline."""
         from app.agents.factory import get_agent_graph
 
         agent_graph = get_agent_graph()
-        architecture = "v2" if settings.AGENT_ARCH_V2 else "v1"
-        config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": f"historiai:{architecture}"}}
+        config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": "historiai:v2"}}
         return await agent_graph.ainvoke(initial_state, config=config)
 
     async def _stream_agent_graph(
@@ -345,14 +410,77 @@ class AgentOrchestrator:
         initial_state: dict[str, Any],
         thread_id: str = "default-thread",
     ) -> AsyncIterator[dict]:
-        """Stream the LangGraph agent_graph pipeline."""
+        """Stream the V2 AdaptiveGraphRunner pipeline."""
         from app.agents.factory import get_agent_graph
 
         agent_graph = get_agent_graph()
-        architecture = "v2" if settings.AGENT_ARCH_V2 else "v1"
-        config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": f"historiai:{architecture}"}}
+        config = {"configurable": {"thread_id": thread_id, "checkpoint_ns": "historiai:v2"}}
         async for chunk in agent_graph.astream(initial_state, config=config):
             yield chunk
+
+    @staticmethod
+    def _citations_from_chunks(chunks: list[dict[str, Any]], limit: int = 8) -> list[dict[str, Any]]:
+        citations: list[dict[str, Any]] = []
+        for chunk in chunks[:limit]:
+            title = chunk.get("document_title") or "Wikipedia"
+            if title == "Unknown":
+                title = "Wikipedia"
+            citations.append(
+                {
+                    "document_id": chunk.get("document_id", ""),
+                    "document_title": title,
+                    "source_url": chunk.get("source_url", ""),
+                    "chunk_id": chunk.get("chunk_id", ""),
+                    "section_title": chunk.get("section_title", ""),
+                    "excerpt": str(chunk.get("content") or "")[:120] + "...",
+                    "score": chunk.get("score", chunk.get("rerank_score", 0.9)),
+                }
+            )
+        return citations
+
+    async def _run_fast_rag(
+        self,
+        query: str,
+        filters: dict | None,
+    ) -> tuple[str, list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+        """Fast mode: 1× hybrid → grade → compose → light verify → gate/extractive/abstain."""
+        from app.agents.v2.fast_path import run_fast_grounded
+
+        state = await run_fast_grounded(query, filters=filters)
+        answer = str(state.get("answer") or state.get("final_answer") or "")
+        citations = list(state.get("citations") or [])
+        focused = list(state.get("retrieved_chunks") or state.get("evidence_ledger") or [])
+        # Map structured trace into legacy agent_trace shape for the UI
+        agent_trace = []
+        for event in state.get("trace") or []:
+            name = event.get("event") or event.get("agent") or "System"
+            agent_trace.append(
+                {
+                    "agent": {
+                        "route": "Orchestrator Gateway",
+                        "retrieve": "Retrieval Agent",
+                        "grade": "Evidence Grade",
+                        "compose": "Reasoning Agent",
+                        "verify": "Citation Verifier",
+                        "gate": "Final Answer Gate",
+                    }.get(str(name), str(name)),
+                    "action": str(event.get("details") or event.get("action") or name),
+                    "status": "success",
+                    "event": name,
+                    "details": event.get("details"),
+                }
+            )
+        meta = {
+            "run_metrics": state.get("run_metrics") or {},
+            "termination_reason": state.get("termination_reason"),
+            "verification_result": state.get("verification_result"),
+            "final_quality_gate": state.get("final_quality_gate"),
+            "evidence_grade": state.get("evidence_grade"),
+            "used_llm": bool(state.get("used_llm")),
+            "llm_called": bool(state.get("llm_called"))
+            or int((state.get("run_metrics") or {}).get("llm_compose_calls") or 0) > 0,
+        }
+        return answer, citations, focused, agent_trace, meta
 
     # ─── Simple Fallback (minimal — only when agent_graph fails) ───────────────
 
@@ -426,19 +554,6 @@ class AgentOrchestrator:
         session_id: str | None = None,
     ) -> AgentResult:
         """Execute the agent pipeline and return a structured result."""
-        if not settings.AGENT_ARCH_V2:
-            from app.agents.factory import create_legacy_orchestrator
-
-            legacy_orchestrator = create_legacy_orchestrator(enable_safety=self.enable_safety)
-            return await legacy_orchestrator.answer(
-                query=query,
-                db=db,
-                mode=mode,
-                filters=filters,
-                return_chunks=return_chunks,
-                session_id=session_id,
-            )
-
         started = perf_counter()
 
         # Safety: Input
@@ -453,356 +568,449 @@ class AgentOrchestrator:
                 safety_info=safety_info,
             )
 
-        # Cache fast path
-        cached = await self._cache_get(query, filters)
-        if cached:
-            logger.info("agent_answer_cached", query=query[:50])
-            return AgentResult(
-                answer=cached["answer"],
-                citations=cached.get("citations", []),
-                mode=cached.get("mode", mode or "factual"),
-                trace={**cached.get("trace", {}), "cache_hit": True},
-                intent=cached.get("intent", ""),
-                chunks=None,
-            )
-
-        # Domain Guardrail check (Fast-path reject)
-        from app.agents.domain_classifier import _classifier, DomainDecision
         from app.core.credentials import CredentialValidator
         from app.core.exceptions import ServiceUnavailableError
 
         validator = CredentialValidator()
         llm_checked = False
 
-        domain_res = _classifier.classify_rules(query)
-        if domain_res is None:
-            # Ambiguous: Need LLM domain classification, verify key first
-            await validator.ensure_llm_available()
-            llm_checked = True
-            domain_res = await _classifier.classify_llm(query)
-
-        if domain_res.decision == DomainDecision.UNKNOWN:
-            raise ServiceUnavailableError("LLM (Domain Classifier)")
-
-        if domain_res.decision == DomainDecision.OUT_OF_SCOPE:
-            if domain_res.reason.startswith("Mình chưa hiểu rõ"):
-                answer_text = domain_res.reason
-            else:
-                from app.services.agent.workflows.out_of_scope import OutOfScopeWorkflow
-                workflow = OutOfScopeWorkflow()
-                wf_res = await workflow.execute(query)
-                answer_text = wf_res["answer"]
-            
-            result = AgentResult(
-                answer=answer_text,
-                citations=[],
-                mode="direct_llm",
-                trace={
-                    "workflow": "early_route_out_of_scope",
-                    "cache_hit": False,
-                    "reason": domain_res.reason,
-                    "agent_trace": [
-                        {
-                            "agent": "Domain Guardrail",
-                            "action": f"Phát hiện truy vấn ngoài phạm vi (out_of_scope). Lý do: {domain_res.reason}",
-                            "status": "success",
-                        }
-                    ],
-                },
-                intent="out_of_scope",
-                chunks=[],
+        # ── Conversation Intent Gateway (primary path) ─────────────────────
+        if getattr(settings, "ENABLE_CONVERSATION_GATEWAY", False):
+            from app.agents.conversation_gateway.classify import classify_chat
+            from app.agents.conversation_gateway.context_resolver import load_session_context
+            from app.agents.conversation_gateway.handlers.contextual import handle_contextual
+            from app.agents.conversation_gateway.handlers.direct import handle_direct
+            from app.agents.conversation_gateway.handlers.reverify import handle_reverify
+            from app.agents.conversation_gateway.handlers.transform import handle_transform
+            from app.agents.conversation_gateway.observability import (
+                record_gateway,
+                record_history_pipeline,
             )
-            await self._cache_set(query, filters, {
-                "answer": result.answer,
-                "citations": result.citations,
-                "mode": result.mode,
-                "trace": result.trace,
-                "intent": result.intent,
-            })
-            return result
+            from app.agents.conversation_gateway.router import route_chat
 
+            session_ctx = await load_session_context(session_id, db, filters=filters)
+            classification = await classify_chat(query, session_ctx)
+            workflow = route_chat(classification)
+            record_gateway(classification, workflow)
+            raw_query = query
+            effective = classification.resolved_query or query
 
-        # Complexity classification (0 LLM cost)
-        execution_mode, intent = self._classify_complexity(query)
-        logger.info(
-            "complexity_routed",
-            mode=execution_mode,
-            intent=intent,
-            query=query[:60],
-        )
+            # Ensure retrieval is scoped to the attached document when present.
+            if session_ctx.has_attachment and session_ctx.attached_document_id:
+                filters = dict(filters or {})
+                filters.setdefault("document_id", session_ctx.attached_document_id)
+                if session_ctx.attached_document_title:
+                    filters.setdefault("document_title", session_ctx.attached_document_title)
 
-        # Early routing for greetings, out of scope, and capability queries
-        if intent in ("greeting", "out_of_scope", "capability"):
+            # Only literal standalone turns may share answer results. A rewritten
+            # query was derived from conversation state even if classification is wrong.
+            # Direct replies must not reuse a historical RAG cache entry with the
+            # same text (for example a previously misclassified capability query).
+            cacheable_gateway = (
+                classification.context_relation == "standalone"
+                and effective == raw_query
+                and workflow == "history_pipeline"
+            )
+            if cacheable_gateway:
+                cached = await self._cache_get(effective, filters)
+                if cached:
+                    logger.info("agent_answer_cached", query=effective[:50])
+                    return AgentResult(
+                        answer=cached["answer"],
+                        citations=cached.get("citations", []),
+                        mode=cached.get("mode", mode or "factual"),
+                        trace={
+                            "workflow": "answer_cache_hit",
+                            "cache_hit": True,
+                            "cache_scope": "shared",
+                            "agent_trace": [
+                                {
+                                    "agent": "Cache",
+                                    "action": "answer_cache_hit",
+                                    "status": "success",
+                                }
+                            ],
+                        },
+                        intent=cached.get("intent", ""),
+                        chunks=None,
+                    )
+
+            async def _llm_generate(prompt: str, system: str | None = None, **kwargs: Any) -> str:
+                from app.services.llm.client import get_llm_client
+
+                client = get_llm_client()
+                return (await client.generate(prompt, system=system or "", **kwargs) or "").strip()
+
+            if workflow in {
+                "direct_response",
+                "scope_response",
+                "safe_refusal",
+                "ask_clarification",
+            }:
+                if workflow in {"direct_response", "scope_response"}:
+                    if not llm_checked and classification.task_type not in {
+                        "acknowledgement",
+                        "thanks",
+                        "stop",
+                    }:
+                        await validator.ensure_llm_available()
+                        llm_checked = True
+                handler_res = await handle_direct(
+                    query,
+                    classification,
+                    workflow,
+                    generate_direct_llm=self._generate_direct_llm
+                    if workflow in {"direct_response", "scope_response"}
+                    else None,
+                )
+                result = AgentResult(
+                    answer=handler_res.answer,
+                    citations=handler_res.citations,
+                    mode=handler_res.mode,
+                    trace=handler_res.trace,
+                    intent=handler_res.intent or classification.task_type,
+                    chunks=[],
+                    safety_info=safety_info,
+                )
+                if cacheable_gateway:
+                    await self._cache_set(
+                        effective,
+                        filters,
+                        {
+                            "answer": result.answer,
+                            "citations": result.citations,
+                            "mode": result.mode,
+                            "trace": result.trace,
+                            "intent": result.intent,
+                        },
+                    )
+                return result
+
+            if workflow == "transform_previous_answer":
+                if not llm_checked:
+                    await validator.ensure_llm_available()
+                    llm_checked = True
+                handler_res = await handle_transform(
+                    query, classification, session_ctx, llm_generate=_llm_generate
+                )
+                return AgentResult(
+                    answer=handler_res.answer,
+                    citations=handler_res.citations,
+                    mode=handler_res.mode,
+                    trace=handler_res.trace,
+                    intent=handler_res.intent,
+                    chunks=[],
+                    safety_info=safety_info,
+                )
+
+            if workflow == "reverify_previous_answer":
+                if not llm_checked:
+                    await validator.ensure_llm_available()
+                    llm_checked = True
+
+                async def _bounded_retrieve(q: str) -> list[dict[str, Any]]:
+                    from app.services.retrieval.query_service import QueryService
+
+                    return await QueryService().hybrid_search(query=q, top_k=4, filters=filters)
+
+                handler_res = await handle_reverify(
+                    query,
+                    classification,
+                    session_ctx,
+                    llm_generate=_llm_generate,
+                    bounded_retrieve=_bounded_retrieve,
+                )
+                return AgentResult(
+                    answer=handler_res.answer,
+                    citations=handler_res.citations,
+                    mode=handler_res.mode,
+                    trace=handler_res.trace,
+                    intent=handler_res.intent,
+                    chunks=[],
+                    safety_info=safety_info,
+                )
+
+            if workflow == "contextual_answer":
+                if not llm_checked:
+                    await validator.ensure_llm_available()
+                    llm_checked = True
+                handler_res = await handle_contextual(
+                    query, classification, session_ctx, llm_generate=_llm_generate
+                )
+                if handler_res is not None:
+                    return AgentResult(
+                        answer=handler_res.answer,
+                        citations=handler_res.citations,
+                        mode=handler_res.mode,
+                        trace=handler_res.trace,
+                        intent=handler_res.intent,
+                        chunks=[],
+                        safety_info=safety_info,
+                    )
+                workflow = "history_pipeline"
+                effective = classification.resolved_query or query
+
+            # history_pipeline
             if not llm_checked:
                 await validator.ensure_llm_available()
                 llm_checked = True
-            try:
-                from app.services.llm.client import get_llm_client
-                llm = get_llm_client()
-                if intent == "greeting":
-                    prompt = (
-                        f"Người dùng nói: \"{query}\"\n\n"
-                        f"Đây là câu chào hỏi hoặc câu hỏi xã giao không liên quan đến lịch sử cụ thể.\n"
-                        f"Hãy trả lời thân thiện, ngắn gọn (2-3 câu), giới thiệu bản thân bạn tên là HistoriAI — "
-                        f"trợ lý nghiên cứu lịch sử Việt Nam qua các thời kỳ (đặc biệt là 1945-1975) dựa trên công nghệ Agentic RAG. "
-                        f"Mời người dùng đặt câu hỏi lịch sử."
-                    )
-                    system = "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử Việt Nam thân thiện, lịch sự."
-                    answer_text = await llm.generate(prompt, system=system, max_tokens=300)
-                elif intent == "capability":
-                    prompt = (
-                        f"Người dùng hỏi về khả năng hoặc danh tính của bạn: \"{query}\"\n\n"
-                        f"Hãy giới thiệu bản thân là HistoriAI — trợ lý nghiên cứu lịch sử Việt Nam (1945–1975) "
-                        f"được xây dựng trên nền tảng Agentic RAG.\n"
-                        f"Mô tả các khả năng của bạn một cách tự nhiên, hấp dẫn, dễ đọc (sử dụng gạch đầu dòng ngắn gọn nếu cần):\n"
-                        f"- Tra cứu tài liệu lịch sử gốc chính xác từ kho dữ liệu đã nạp.\n"
-                        f"- Hỏi đáp lịch sử có kiểm chứng: Lập luận chặt chẽ bám sát dữ liệu nguồn.\n"
-                        f"- Kiểm chứng nguồn trích dẫn: Trích dẫn rõ ràng, hiển thị trực quan các nguồn minh chứng.\n\n"
-                        f"Hãy viết câu trả lời sinh động, tự nhiên, mang phong cách đối thoại thân thiện và tuyệt vời."
-                    )
-                    system = "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử Việt Nam, tự giới thiệu năng lực của mình một cách sinh động, tự nhiên."
-                    answer_text = await llm.generate(prompt, system=system, max_tokens=400)
-                else:
-                    prompt = (
-                        f"Người dùng hỏi: \"{query}\"\n\n"
-                        f"Câu hỏi này nằm ngoài phạm vi lịch sử Việt Nam.\n"
-                        f"Hãy từ chối một cách lịch sự, giải thích rõ phạm vi chuyên môn của mình (lịch sử Việt Nam qua các thời kỳ), "
-                        f"và mời họ hỏi câu hỏi thuộc phạm vi này."
-                    )
-                    system = "Bạn là HistoriAI, trợ lý chỉ trả lời về lịch sử Việt Nam."
-                    answer_text = await llm.generate(prompt, system=system, max_tokens=300)
-
-                if "[Phản hồi từ bộ nhớ tạm:" in answer_text:
-                    if intent == "greeting":
-                        answer_text = STATIC_GREETING_ANSWER
-                    elif intent == "capability":
-                        answer_text = STATIC_CAPABILITY_ANSWER
-                    else:
-                        answer_text = STATIC_OUT_OF_SCOPE_ANSWER
-            except Exception as exc:
-                logger.exception("early_routing_llm_failed_using_static")
-                if intent == "greeting":
-                    answer_text = STATIC_GREETING_ANSWER
-                elif intent == "capability":
-                    answer_text = STATIC_CAPABILITY_ANSWER
-                else:
-                    answer_text = STATIC_OUT_OF_SCOPE_ANSWER
-
-            result = AgentResult(
-                answer=answer_text,
-                citations=[],
-                mode="direct_llm",
-                trace={
-                    "workflow": f"early_route_{intent}",
-                    "cache_hit": False,
-                    "agent_trace": [
-                        {
-                            "agent": "Orchestrator Gateway",
-                            "action": f"Phát hiện truy vấn {intent}. Phân luồng trả lời trực tiếp.",
-                            "status": "success",
-                        }
-                    ],
-                },
-                intent=intent,
-                chunks=[],
-            )
-            # Cache the result
-            await self._cache_set(query, filters, {
-                "answer": result.answer,
-                "citations": result.citations,
-                "mode": result.mode,
-                "trace": result.trace,
-                "intent": result.intent,
-            })
-            return result
-
-        # RAG pipeline requires LLM verification
-        if not llm_checked:
-            await validator.ensure_llm_available()
-            llm_checked = True
-
-        # Direct Fast RAG path (avoiding LangGraph overhead completely)
-        if execution_mode == "fast_rag":
-            from app.services.retrieval.query_service import QueryService
-            service = QueryService()
-            retrieved = await service.hybrid_search(query, top_k=6, filters=filters)
-            
-            from app.agents.agent_graph import _focus_chunks_for_query
-            focused_chunks = _focus_chunks_for_query(query, retrieved)
-            
-            context_blocks = []
-            for idx, chunk in enumerate(focused_chunks[:8], 1):
-                context_blocks.append(f" [Nguồn {idx}] VĂN BẢN: {chunk.get('content', '')} (Nguồn: {chunk.get('source_url', 'Wiki')})")
-            context = "\n".join(context_blocks[:20])
-            
-            from app.agents.complexity_classifier import TOKEN_BUDGET
-            max_tokens = TOKEN_BUDGET.get("fast_rag", 450)
-            
-            from app.services.llm.client import get_llm_client
-            llm = get_llm_client()
-            
-            from app.agents.agent_graph import _is_date_factoid, _infer_question_type, _is_event_list_query
-            query_lower = query.lower()
-            
-            if _is_date_factoid(query_lower):
-                template_instruction = (
-                    "HƯỚNG DẪN TRÌNH BÀY (Factoid mốc thời gian):\n"
-                    "- Trả lời trực tiếp bằng 1-2 câu ngắn.\n"
-                    "- Nêu đúng mốc năm/ngày nếu nguồn có thông tin.\n"
-                    "- Mỗi câu có thông tin lịch sử cụ thể phải có citation nguồn dạng [S1], [S2].\n"
-                    "- Không mở rộng thành bối cảnh, diễn biến, ý nghĩa hoặc niên biểu nếu người dùng chỉ hỏi mốc thời gian."
-                )
-                max_tokens = min(max_tokens, 220)
-            elif any(k in query_lower for k in ["tiểu sử", "ai là", "thân thế", "sự nghiệp", "cuộc đời", "đóng góp", "vai trò của", "tướng", "lãnh đạo", "nhân vật"]):
-                template_instruction = (
-                    "HƯỚNG DẪN TRÌNH BÀY (Nhân vật lịch sử):\n"
-                    "- Ở đầu câu trả lời, bắt đầu bằng một blockquote tóm tắt ngắn gọn: `> **Tóm tắt:** [Tóm tắt ngắn gọn 1-2 câu về vai trò lớn nhất của nhân vật và thời kỳ hoạt động].`\n"
-                    "- Hãy chia thành các mục rõ ràng sau:\n"
-                    "  ## Tiểu sử & Thân thế\n"
-                    "  ## Vai trò & Đóng góp lịch sử (Liệt kê các mốc hoạt động dạng gạch đầu dòng, sử dụng `- **[Thời gian]:**` nếu có niên biểu)\n"
-                    "  ## Đánh giá lịch sử\n"
-                    "- Kết thúc bằng phần takeaways: `### Điểm cần ghi nhớ` chứa 2-3 gạch đầu dòng tóm tắt thông điệp quan trọng nhất."
-                )
-            elif _is_event_list_query(query_lower):
-                template_instruction = (
-                    "HƯỚNG DẪN TRÌNH BÀY (Liệt kê sự kiện đúng trọng tâm):\n"
-                    "- Nếu câu hỏi dùng cách nói mở như `có những gì`, `gồm những gì`, `gồm những nội dung gì`, `nội dung chính`, hãy hiểu là người dùng muốn danh sách các điểm/sự kiện/nội dung chính, không phải bài phân tích nguyên nhân.\n"
-                    "- Trả lời trực tiếp các sự kiện/mốc chính của đúng chủ thể được hỏi; không mở rộng sang chiến dịch, hiệp định hoặc kế hoạch khác.\n"
-                    "- Bắt đầu bằng một câu tóm tắt ngắn dạng blockquote: `> **Tóm tắt:** ...`.\n"
-                    "- Sau đó dùng tiêu đề `## Các nội dung chính` nếu người dùng hỏi `nội dung`; còn lại dùng `## Các sự kiện chính`. Liệt kê theo trình tự thời gian khi có mốc.\n"
-                    "- Mỗi bullet dùng định dạng: `- **[Thời gian]:** [Sự kiện ngắn gọn, đúng nội dung nguồn] [Sn]`.\n"
-                    "- TUYỆT ĐỐI KHÔNG dùng các mục `Bối cảnh & Nguyên nhân`, `Bối cảnh lịch sử`, `Diễn biến chính`, `Kết quả & Ý nghĩa lịch sử`, `Đánh giá lịch sử`, `Điểm cần ghi nhớ` trừ khi người dùng hỏi phân tích."
-                )
-                max_tokens = min(max_tokens, 650)
+            # Gateway has already classified the user's task and answer policy.
+            # Do not let the legacy complexity classifier downgrade a causal or
+            # synthesis request to the single-hop fast path.
+            if classification.answer_policy == "fast_grounded":
+                execution_mode, intent = "fast", classification.task_type
+            elif classification.answer_policy == "adaptive_research":
+                execution_mode, intent = "adaptive", classification.task_type
             else:
-                template_instruction = (
-                    "HƯỚNG DẪN TRÌNH BÀY (Sự kiện/Khái niệm):\n"
-                    "- Ở đầu câu trả lời, bắt đầu bằng một blockquote tóm tắt ngắn gọn: `> **Tóm tắt:** [Tóm tắt ngắn gọn 1-2 câu chứa bối cảnh lớn và kết quả cốt lõi của sự kiện].`\n"
-                    "- Chia câu trả lời thành:\n"
-                    "  ## Bối cảnh & Nguyên nhân\n"
-                    "  ## Diễn biến chính (Nếu có từ 3 mốc thời gian trở lên, bắt buộc liệt kê dạng: `- **[Thời gian]:** [Sự kiện].` cách nhau một dòng trống)\n"
-                    "  ## Kết quả & Ý nghĩa lịch sử\n"
-                    "- Kết thúc bằng phần takeaways: `### Điểm cần ghi nhớ` chứa 2-3 gạch đầu dòng tóm tắt thông điệp quan trọng nhất."
-                )
-                
-            system_prompt = (
-                "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử thông minh, chuyên nghiệp và có tư duy trình bày xuất sắc như Claude.\n\n"
-                "Nhiệm vụ của bạn là tổng hợp câu trả lời dựa trên dữ liệu nghiên cứu được cung cấp.\n\n"
-                "QUY TẮC ĐÚNG TRỌNG TÂM VÀ GROUNDING:\n"
-                "0. Câu trả lời phải bám CHÍNH XÁC chủ thể trong câu hỏi. Nếu người dùng hỏi `Chiến dịch Hồ Chí Minh`, không được trả lời bằng nội dung của `Chiến dịch Điện Biên Phủ`, `Kế hoạch Navarre` hoặc sự kiện khác, kể cả khi nguồn đó xuất hiện trong context.\n"
-                "0a. Chỉ dùng nguồn có tiêu đề/chủ đề khớp trực tiếp với chủ thể được hỏi. Nếu context không có nguồn khớp, hãy nói chưa có đủ evidence thay vì suy diễn.\n"
-                "0b. Không biến mọi câu hỏi thành bài phân tích cố định. Hãy chọn cấu trúc theo intent của câu hỏi: hỏi sự kiện thì liệt kê sự kiện; hỏi năm thì trả lời năm; hỏi nguyên nhân/ý nghĩa mới phân tích.\n\n"
-                "QUY TẮC TRÌNH BÀY (UX/UI & Readability):\n"
-                "1. BẮT ĐẦU BẰNG TÓM TẮT CÔ ĐỌNG:\n"
-                "   - Luôn bắt đầu bằng khối tóm tắt dạng blockquote (`> **Tóm tắt:** ...`).\n"
-                "   - Tóm tắt phải cực kỳ ngắn gọn, CHỈ 1-2 CÂU (tối đa 40 từ), cô đọng giá trị cốt lõi nhất.\n"
-                "2. BỐ CỤC PHÂN PHẲNG RÕ RÀNG (Hierarchy):\n"
-                "   - Phân chia câu trả lời thành các phần rõ ràng sử dụng tiêu đề cấp 2 (##).\n"
-                "   - Tránh hiện tượng 'bức tường chữ'. Các đoạn văn không viết dài quá 3 dòng.\n"
-                "3. NHẤN NHÁ TRỰC QUAN CỰC KỲ CHỌN LỌC (Selective Formatting):\n"
-                "   - Chỉ in đậm (`**từ khóa**`) cho các thực thể hoặc sự kiện quan trọng nhất (tổng cộng tối đa 5-8 cụm từ cho toàn bài). Tránh lạm dụng gây nhiễu thị giác.\n"
-                "   - Trình bày diễn biến/niên biểu bắt buộc dùng gạch đầu dòng dạng: `- **[Thời gian]:** [Mô tả].` cách nhau một dòng trống để dễ quét đọc.\n"
-                "4. TRÁNH DẪN DÒNG (Conciseness):\n"
-                "   - Đi thẳng vào nội dung câu trả lời. Tuyệt đối KHÔNG viết các câu xã giao, dẫn nhập dài dòng (ví dụ: 'Dưới đây là...', 'Để hiểu rõ...').\n"
-                "5. TUYỆT ĐỐI KHÔNG SỬ DỤNG EMOJI:\n"
-                "   - Không được sử dụng bất kỳ biểu tượng emoji nào (ví dụ: 📅, 📌, 📚, 🗓️, 🎯) trong toàn bộ câu trả lời để giữ văn phong nghiên cứu học thuật nghiên cứu nghiêm túc.\n"
-                "6. MỤC TÓM TẮT ĐIỂM GHI NHỚ Ở CUỐI:\n"
-                "   - Chỉ thêm `### Điểm cần ghi nhớ` khi hướng dẫn cụ thể của intent yêu cầu. Với câu hỏi liệt kê như `có những gì`, `gồm những gì`, `sự kiện chính`, không thêm mục này.\n"
-                "7. DẪN NGUỒN TRONG VĂN BẢN (In-text citations):\n"
-                "   - Mỗi khi trích dẫn hoặc sử dụng thông tin từ [Nguồn 1], [Nguồn 2], [Nguồn 3], [Nguồn 4], bắt buộc kết thúc câu hoặc ý đó bằng ký hiệu tương ứng dạng [S1], [S2], [S3], [S4].\n"
-                "   - Ví dụ: 'Ngày 3/2/1994, Hoa Kỳ chính thức gỡ bỏ cấm vận thương mại đối với Việt Nam [S2].'\n"
-                "   - Tuyệt đối không tự bịa đặt các số nguồn lớn hơn số lượng nguồn được cung cấp."
-            )
-
-            prompt = (
-                f"Câu hỏi nghiên cứu: {query}\n\n"
-                f"Dữ liệu bối cảnh nghiên cứu thu thập được:\n{context}\n\n"
-                f"{template_instruction}\n\n"
-                f"Hãy biên soạn câu trả lời hoàn thiện đáp ứng đúng quy tắc trình bày và hướng dẫn cụ thể trên."
-            )
-            
-            # Call LLM
-            answer_text = await llm.generate(prompt, system=system_prompt, max_tokens=max_tokens)
-            
-            # Post-process strip stray CJK characters
-            try:
-                from app.services.ingestion.cleaner import ContentCleaner
-                _cleaner = ContentCleaner(min_content_length=0)
-                answer_text = _cleaner.remove_cjk_characters(answer_text)
-            except Exception:
-                pass
-                
-            # Build citations
-            citations = []
-            for idx, chunk in enumerate(focused_chunks[:8], 1):
-                citations.append({
-                    "document_id": chunk.get("document_id", ""),
-                    "document_title": "Wikipedia" if chunk.get("document_title", "Unknown") == "Unknown" else chunk.get("document_title", "Wikipedia"),
-                    "source_url": chunk.get("source_url", ""),
-                    "chunk_id": chunk.get("chunk_id", ""),
-                    "section_title": chunk.get("section_title", ""),
-                    "excerpt": str(chunk.get("content") or "")[:120] + "...",
-                    "score": chunk.get("score", chunk.get("rerank_score", 0.9)),
-                })
-                
-            # Output check
-            answer_text, extra_safety = await self._safety_output_check(answer_text, session_id)
-            safety_info.update(extra_safety)
-            
-            # Build agent_trace showing only what was executed
-            agent_trace = [
-                {
-                    "agent": "Orchestrator Gateway",
-                    "action": f"Phát hiện truy vấn factual. Phân luồng nhanh Fast RAG (hybrid_search -> rerank -> reasoning).",
-                    "status": "success",
-                },
-                {
-                    "agent": "Retrieval Agent",
-                    "action": f"Tìm kiếm hybrid và phân hạng chéo (rerank) thành công {len(retrieved)} văn bản gốc.",
-                    "status": "success",
-                },
-                {
-                    "agent": "Reasoning Agent",
-                    "action": f"Tổng hợp câu trả lời dựa trên {len(focused_chunks[:8])} nguồn tài liệu gốc.",
-                    "status": "success",
-                }
-            ]
-            
-            total_ms = int((perf_counter() - started) * 1000)
-            self._record_metrics(execution_mode, total_ms, len(citations))
-            
-            result = AgentResult(
-                answer=answer_text,
-                citations=citations,
+                execution_mode, intent = self._classify_complexity(effective)
+            record_history_pipeline(execution_mode)
+            gateway_trace = {
+                "classification": classification.model_dump(),
+                "workflow": "history_pipeline",
+                "raw_query": query,
+                "effective_query": effective,
+            }
+            logger.info(
+                "complexity_routed",
                 mode=execution_mode,
-                trace={
-                    "intent": execution_mode,
-                    "workflow": "fast_rag_pipeline",
-                    "agent_trace": agent_trace,
-                    "total_ms": total_ms,
-                    "synthesis": {
-                        "used_llm": True,
-                        "citation_validation_passed": True,
-                    },
-                    "tools_used": ["hybrid_search", "rerank", "reasoning"],
-                },
-                intent=execution_mode,
-                chunks=focused_chunks if return_chunks else None,
-                safety_info=safety_info,
+                intent=intent,
+                query=effective[:60],
+                gateway=True,
             )
-            
-            # Cache the result
-            await self._cache_set(query, filters, {
-                "answer": result.answer,
-                "citations": result.citations,
-                "mode": result.mode,
-                "trace": result.trace,
-                "intent": result.intent,
-            })
-            
-            return result
+            query = effective  # history branches use effective query
 
-        # Agent graph pipeline (primary)
+            if execution_mode in {"fast_rag", "fast"}:
+                answer_text, citations, focused_chunks, agent_trace, fast_meta = await self._run_fast_rag(
+                    query, filters
+                )
+                answer_text, extra_safety = await self._safety_output_check(answer_text, session_id)
+                safety_info.update(extra_safety)
+                total_ms = int((perf_counter() - started) * 1000)
+                self._record_metrics(execution_mode, total_ms, len(citations))
+                gate = dict(fast_meta.get("final_quality_gate") or {})
+                metrics = dict(fast_meta.get("run_metrics") or {})
+                metrics["total_ms"] = total_ms
+                try:
+                    from app.core.metrics import observe_agent_run
+
+                    observe_agent_run(metrics)
+                except Exception:
+                    pass
+                result = AgentResult(
+                    answer=answer_text,
+                    citations=citations,
+                    mode="fast",
+                    trace={
+                        "intent": "fast",
+                        "workflow": "fast_grounded",
+                        "architecture_version": "v2",
+                        "executed_mode": "fast",
+                        "agent_trace": agent_trace,
+                        "total_ms": total_ms,
+                        "run_metrics": metrics,
+                        "verification_result": fast_meta.get("verification_result"),
+                        "final_quality_gate": gate,
+                        "evidence_grade": fast_meta.get("evidence_grade"),
+                        "synthesis": {
+                            "used_llm": metrics.get("llm_compose_calls", 0) > 0,
+                            "citation_validation_passed": bool(gate.get("pass")),
+                        },
+                        "tools_used": ["hybrid_search"],
+                        "gateway": gateway_trace,
+                    },
+                    intent="fast",
+                    chunks=focused_chunks if return_chunks else None,
+                    safety_info=safety_info,
+                )
+                if cacheable_gateway:
+                    await self._cache_set(
+                        query,
+                        filters,
+                        {
+                            "answer": result.answer,
+                            "citations": result.citations,
+                            "mode": result.mode,
+                            "trace": result.trace,
+                            "intent": result.intent,
+                        },
+                    )
+                return result
+
+            # Fall through to adaptive/deep graph below with updated query/execution_mode
+        else:
+            # Cache fast path (legacy)
+            cached = await self._cache_get(query, filters)
+            if cached:
+                logger.info("agent_answer_cached", query=query[:50])
+                return AgentResult(
+                    answer=cached["answer"],
+                    citations=cached.get("citations", []),
+                    mode=cached.get("mode", mode or "factual"),
+                    trace={**cached.get("trace", {}), "cache_hit": True},
+                    intent=cached.get("intent", ""),
+                    chunks=None,
+                )
+
+            # Domain Guardrail check (Fast-path reject)
+            from app.agents.domain_classifier import DomainDecision, _classifier
+
+            domain_res = _classifier.classify_rules(query)
+            if domain_res is None:
+                await validator.ensure_llm_available()
+                llm_checked = True
+                domain_res = await _classifier.classify_llm(query)
+
+            if domain_res.decision == DomainDecision.UNKNOWN:
+                raise ServiceUnavailableError("LLM (Domain Classifier)")
+
+            if domain_res.decision == DomainDecision.OUT_OF_SCOPE:
+                if not llm_checked:
+                    await validator.ensure_llm_available()
+                    llm_checked = True
+                answer_text = await self._generate_direct_llm(query, "out_of_scope")
+
+                result = AgentResult(
+                    answer=answer_text,
+                    citations=[],
+                    mode="direct_llm",
+                    trace={
+                        "workflow": "early_route_out_of_scope",
+                        "cache_hit": False,
+                        "synthesis": {"llm_called": True, "used_llm": True},
+                        "reason": domain_res.reason,
+                        "agent_trace": [
+                            {
+                                "agent": "Domain Guardrail",
+                                "action": (
+                                    f"Phát hiện truy vấn ngoài phạm vi (out_of_scope). "
+                                    f"Lý do: {domain_res.reason}"
+                                ),
+                                "status": "success",
+                            }
+                        ],
+                    },
+                    intent="out_of_scope",
+                    chunks=[],
+                )
+                await self._cache_set(
+                    query,
+                    filters,
+                    {
+                        "answer": result.answer,
+                        "citations": result.citations,
+                        "mode": result.mode,
+                        "trace": result.trace,
+                        "intent": result.intent,
+                    },
+                )
+                return result
+
+            execution_mode, intent = self._classify_complexity(query)
+            logger.info(
+                "complexity_routed",
+                mode=execution_mode,
+                intent=intent,
+                query=query[:60],
+            )
+
+            if intent in ("greeting", "out_of_scope", "capability"):
+                if not llm_checked:
+                    await validator.ensure_llm_available()
+                    llm_checked = True
+                answer_text = await self._generate_direct_llm(query, intent)
+
+                result = AgentResult(
+                    answer=answer_text,
+                    citations=[],
+                    mode="direct_llm",
+                    trace={
+                        "workflow": f"early_route_{intent}",
+                        "cache_hit": False,
+                        "synthesis": {"llm_called": True, "used_llm": True},
+                        "agent_trace": [
+                            {
+                                "agent": "Orchestrator Gateway",
+                                "action": f"Phát hiện truy vấn {intent}. Phân luồng trả lời trực tiếp.",
+                                "status": "success",
+                            }
+                        ],
+                    },
+                    intent=intent,
+                    chunks=[],
+                )
+                await self._cache_set(
+                    query,
+                    filters,
+                    {
+                        "answer": result.answer,
+                        "citations": result.citations,
+                        "mode": result.mode,
+                        "trace": result.trace,
+                        "intent": result.intent,
+                    },
+                )
+                return result
+
+            if not llm_checked:
+                await validator.ensure_llm_available()
+                llm_checked = True
+
+            if execution_mode in {"fast_rag", "fast"}:
+                answer_text, citations, focused_chunks, agent_trace, fast_meta = await self._run_fast_rag(
+                    query, filters
+                )
+                answer_text, extra_safety = await self._safety_output_check(answer_text, session_id)
+                safety_info.update(extra_safety)
+
+                total_ms = int((perf_counter() - started) * 1000)
+                self._record_metrics(execution_mode, total_ms, len(citations))
+                gate = dict(fast_meta.get("final_quality_gate") or {})
+                metrics = dict(fast_meta.get("run_metrics") or {})
+                metrics["total_ms"] = total_ms
+                try:
+                    from app.core.metrics import observe_agent_run
+
+                    observe_agent_run(metrics)
+                except Exception:
+                    pass
+
+                result = AgentResult(
+                    answer=answer_text,
+                    citations=citations,
+                    mode="fast",
+                    trace={
+                        "intent": "fast",
+                        "workflow": "fast_grounded",
+                        "architecture_version": "v2",
+                        "executed_mode": "fast",
+                        "agent_trace": agent_trace,
+                        "total_ms": total_ms,
+                        "run_metrics": metrics,
+                        "verification_result": fast_meta.get("verification_result"),
+                        "final_quality_gate": gate,
+                        "evidence_grade": fast_meta.get("evidence_grade"),
+                        "synthesis": {
+                            "used_llm": metrics.get("llm_compose_calls", 0) > 0,
+                            "citation_validation_passed": bool(gate.get("pass")),
+                        },
+                        "tools_used": ["hybrid_search"],
+                    },
+                    intent="fast",
+                    chunks=focused_chunks if return_chunks else None,
+                    safety_info=safety_info,
+                )
+
+                await self._cache_set(query, filters, {
+                    "answer": result.answer,
+                    "citations": result.citations,
+                    "mode": result.mode,
+                    "trace": result.trace,
+                    "intent": result.intent,
+                })
+
+                return result
+
+        # Agent graph pipeline (primary) — adaptive/deep (gateway or legacy)
         initial_state = _build_initial_state(
             query, session_id, filters, execution_mode
         )
@@ -811,6 +1019,15 @@ class AgentOrchestrator:
             thread_id = session_id or "default-thread"
             result_state = await self._run_agent_graph(initial_state, thread_id)
         except Exception as exc:
+            from app.core.exceptions import LLMError
+
+            if isinstance(exc, LLMError):
+                logger.error(
+                    "agent_graph_llm_invocation_failed",
+                    details=exc.details,
+                    query=query[:50],
+                )
+                raise
             logger.error(
                 "agent_graph_failed_using_fallback",
                 error=str(exc),
@@ -830,31 +1047,51 @@ class AgentOrchestrator:
         # Metrics
         total_ms = int((perf_counter() - started) * 1000)
         self._record_metrics(execution_mode, total_ms, len(citations))
+        run_metrics = dict(result_state.get("run_metrics") or {})
+        run_metrics["total_ms"] = total_ms
+        try:
+            from app.core.metrics import observe_agent_run
+
+            observe_agent_run(run_metrics)
+        except Exception:
+            pass
 
         trace_data = {
-            "intent": execution_mode,
-            "workflow": "langgraph_multi_agent",
+            "intent": result_state.get("executed_mode") or execution_mode,
+            "workflow": "adaptive_research",
             "architecture_version": "v2",
             "requested_mode": result_state.get("requested_mode"),
             "executed_mode": result_state.get("executed_mode"),
             "fallback_reason": result_state.get("fallback_reason"),
             "agent_trace": result_state.get("agent_trace", []),
             "total_ms": total_ms,
+            "run_metrics": run_metrics,
+            "evidence_grade": result_state.get("evidence_grade"),
+            "subgoal_coverage": result_state.get("subgoal_coverage"),
             "synthesis": {
-                "used_llm": True,
+                "used_llm": int(run_metrics.get("llm_compose_calls") or 0) > 0,
                 "citation_validation_passed": bool((result_state.get("final_quality_gate") or {}).get("pass"))
                 or not result_state.get("verification_result"),
             },
-            "planner_result": result_state.get("planner_result"),
             "verification_result": result_state.get("verification_result"),
-            "critic_result": result_state.get("critic_result"),
             "final_quality_gate": result_state.get("final_quality_gate"),
-            "tools_used": result_state.get("selected_tools") or [
-                "hybrid_search",
-                "citation_verifier",
-                "critic",
-            ],
+            "tools_used": ["hybrid_search"],
         }
+        # Preserve gateway classification when history_pipeline fell through to adaptive/deep.
+        if getattr(settings, "ENABLE_CONVERSATION_GATEWAY", False):
+            try:
+                # classification may exist only on gateway path locals
+                if "classification" in locals() and "gateway_trace" in locals():
+                    trace_data["gateway"] = gateway_trace
+                elif "classification" in locals():
+                    trace_data["gateway"] = {
+                        "classification": classification.model_dump(),
+                        "workflow": "history_pipeline",
+                        "raw_query": locals().get("query"),
+                        "effective_query": locals().get("effective", locals().get("query")),
+                    }
+            except Exception:
+                pass
 
         result = AgentResult(
             answer=answer_text,
@@ -867,13 +1104,14 @@ class AgentOrchestrator:
         )
 
         # Cache result
-        await self._cache_set(query, filters, {
-            "answer": result.answer,
-            "citations": result.citations,
-            "mode": result.mode,
-            "trace": result.trace,
-            "intent": result.intent,
-        })
+        if not getattr(settings, "ENABLE_CONVERSATION_GATEWAY", False) or cacheable_gateway:
+            await self._cache_set(query, filters, {
+                "answer": result.answer,
+                "citations": result.citations,
+                "mode": result.mode,
+                "trace": result.trace,
+                "intent": result.intent,
+            })
 
         return result
 
@@ -891,20 +1129,6 @@ class AgentOrchestrator:
         Uses agent_graph.astream() for node-level streaming.
         Falls back to minimal streaming if agent_graph fails.
         """
-        if not settings.AGENT_ARCH_V2:
-            from app.agents.factory import create_legacy_orchestrator
-
-            legacy_orchestrator = create_legacy_orchestrator(enable_safety=self.enable_safety)
-            async for chunk in legacy_orchestrator.answer_stream(
-                query=query,
-                db=db,
-                mode=mode,
-                filters=filters,
-                session_id=session_id,
-            ):
-                yield chunk
-            return
-
         started = perf_counter()
 
         # Safety input check
@@ -914,7 +1138,57 @@ class AgentOrchestrator:
             yield {"type": "done"}
             return
 
-        # Cache fast path
+        from app.core.credentials import CredentialValidator
+
+        validator = CredentialValidator()
+        llm_checked = False
+        execution_mode = "adaptive"
+        intent = "factual"
+
+        # Prefer non-stream answer() path for gateway non-history workflows so
+        # stream/non-stream policy stays aligned; stream tokens from final text.
+        if getattr(settings, "ENABLE_CONVERSATION_GATEWAY", False):
+            result = await self.answer(
+                query=query,
+                db=db,
+                mode=mode,
+                filters=filters,
+                return_chunks=False,
+                session_id=session_id,
+            )
+            # History adaptive/deep still need graph streaming; if answer() already
+            # finished (gateway handlers or fast), stream the completed result.
+            if result.mode in {"gateway", "direct_llm", "fast", "blocked", "error"} or (
+                result.trace or {}
+            ).get("workflow", "").startswith("gateway_"):
+                yield {"type": "stage", "stage": "classifying"}
+                if result.mode == "fast":
+                    yield {"type": "stage", "stage": "retrieving"}
+                    yield {"type": "stage", "stage": "verifying"}
+                yield {"type": "stage", "stage": "generating"}
+                if (result.trace or {}).get("agent_trace"):
+                    for step in result.trace.get("agent_trace") or []:
+                        yield {"type": "trace_step", "step": step}
+                async for token in self._stream_static_text(result.answer, delay=0.006):
+                    yield token
+                yield {"type": "citations", "citations": result.citations}
+                yield {"type": "trace", "trace": result.trace}
+                yield {"type": "done"}
+                return
+            # Adaptive/deep completed via answer() as well when gateway on —
+            # still stream final text (graph streaming would duplicate work).
+            yield {"type": "stage", "stage": "classifying"}
+            yield {"type": "stage", "stage": "retrieving"}
+            yield {"type": "stage", "stage": "verifying"}
+            yield {"type": "stage", "stage": "generating"}
+            async for token in self._stream_static_text(result.answer, delay=0.006):
+                yield token
+            yield {"type": "citations", "citations": result.citations}
+            yield {"type": "trace", "trace": result.trace}
+            yield {"type": "done"}
+            return
+
+        # ── Legacy stream path (gateway disabled) ───────────────────────────
         cached = await self._cache_get(query, filters)
         if cached:
             yield {"type": "stage", "stage": "classifying"}
@@ -928,29 +1202,31 @@ class AgentOrchestrator:
             yield {"type": "done"}
             return
 
-        # Domain Guardrail check (Fast-path reject)
-        from app.agents.domain_classifier import _classifier, DomainDecision
-        from app.core.credentials import CredentialValidator
-
-        validator = CredentialValidator()
-        llm_checked = False
+        from app.agents.domain_classifier import DomainDecision, DomainResult, _classifier
 
         domain_res = _classifier.classify_rules(query)
         if domain_res is None:
-            # Ambiguous: Need LLM domain classification, verify key first
             try:
                 await validator.ensure_llm_available()
                 llm_checked = True
+                domain_res = await _classifier.classify_llm(query)
             except Exception as exc:
-                yield {"type": "error", "error": str(exc)}
-                yield {"type": "done"}
-                return
-            domain_res = await _classifier.classify_llm(query)
+                logger.warning("domain_llm_unavailable_soft_fallback", error=str(exc))
+                domain_res = DomainResult(
+                    decision=DomainDecision.IN_SCOPE,
+                    confidence=0.0,
+                    source="fallback",
+                    reason=f"domain_llm_unavailable:{exc}",
+                )
 
         if domain_res.decision == DomainDecision.UNKNOWN:
-            yield {"type": "error", "error": "Service unavailable: LLM (Domain Classifier)"}
-            yield {"type": "done"}
-            return
+            logger.warning("domain_unknown_soft_fallback", reason=domain_res.reason)
+            domain_res = DomainResult(
+                decision=DomainDecision.IN_SCOPE,
+                confidence=0.0,
+                source="fallback",
+                reason=domain_res.reason or "domain_unknown",
+            )
 
         if domain_res.decision == DomainDecision.OUT_OF_SCOPE:
             yield {"type": "stage", "stage": "classifying"}
@@ -963,22 +1239,23 @@ class AgentOrchestrator:
                     "status": "success",
                 },
             }
-            
-            if domain_res.reason.startswith("Mình chưa hiểu rõ"):
-                answer_text = domain_res.reason
-            else:
-                from app.services.agent.workflows.out_of_scope import OutOfScopeWorkflow
-                workflow = OutOfScopeWorkflow()
-                wf_res = await workflow.execute(query)
-                answer_text = wf_res["answer"]
-            
-            async for token in self._stream_static_text(answer_text, delay=0.01):
+            try:
+                if not llm_checked:
+                    await validator.ensure_llm_available()
+                    llm_checked = True
+                answer_text = await self._generate_direct_llm(query, "out_of_scope")
+            except Exception as exc:
+                public_message = getattr(exc, "public_message", str(exc))
+                yield {"type": "error", "error": public_message}
+                yield {"type": "done"}
+                return
+            async for token in self._stream_static_text(answer_text, delay=0.008):
                 yield token
-                
             trace_dict = {
                 "intent": "out_of_scope",
                 "workflow": "early_route_out_of_scope",
                 "cache_hit": False,
+                "synthesis": {"llm_called": True, "used_llm": True},
                 "reason": domain_res.reason,
                 "agent_trace": [
                     {
@@ -988,34 +1265,26 @@ class AgentOrchestrator:
                     }
                 ],
             }
-            await self._cache_set(query, filters, {
-                "answer": answer_text,
-                "citations": [],
-                "mode": "fast",
-                "trace": trace_dict,
-                "intent": "out_of_scope",
-            })
-            
+            await self._cache_set(
+                query,
+                filters,
+                {
+                    "answer": answer_text,
+                    "citations": [],
+                    "mode": "fast",
+                    "trace": trace_dict,
+                    "intent": "out_of_scope",
+                },
+            )
             yield {"type": "citations", "citations": []}
             yield {"type": "trace", "trace": trace_dict}
             yield {"type": "done"}
             return
 
-
-        # Complexity classification
         execution_mode, intent = self._classify_complexity(query)
         yield {"type": "stage", "stage": "classifying"}
 
-        # Early routing for greetings, out of scope, and capability queries
         if intent in ("greeting", "out_of_scope", "capability"):
-            if not llm_checked:
-                try:
-                    await validator.ensure_llm_available()
-                    llm_checked = True
-                except Exception as exc:
-                    yield {"type": "error", "error": str(exc)}
-                    yield {"type": "done"}
-                    return
             yield {"type": "stage", "stage": "generating"}
             yield {
                 "type": "trace_step",
@@ -1025,71 +1294,23 @@ class AgentOrchestrator:
                     "status": "success",
                 },
             }
-
-            answer_text = ""
             try:
-                from app.services.llm.client import get_llm_client
-                llm = get_llm_client()
-                if intent == "greeting":
-                    prompt = (
-                        f"Người dùng nói: \"{query}\"\n\n"
-                        f"Đây là câu chào hỏi hoặc câu hỏi xã giao không liên quan đến lịch sử cụ thể.\n"
-                        f"Hãy trả lời thân thiện, ngắn gọn (2-3 câu), giới thiệu bản thân bạn tên là HistoriAI — "
-                        f"trợ lý nghiên cứu lịch sử Việt Nam qua các thời kỳ (đặc biệt là 1945-1975) dựa trên Agentic RAG và Knowledge Graph. "
-                        f"Mời người dùng đặt câu hỏi lịch sử."
-                    )
-                    system = "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử Việt Nam thân thiện, lịch sự."
-                    async for token_obj in llm.astream(prompt, system=system, max_tokens=300):
-                        token = token_obj.text
-                        answer_text += token
-                        yield {"type": "token", "token": token}
-                elif intent == "capability":
-                    prompt = (
-                        f"Người dùng hỏi về khả năng hoặc danh tính của bạn: \"{query}\"\n\n"
-                        f"Hãy giới thiệu bản thân là HistoriAI — trợ lý nghiên cứu lịch sử Việt Nam (1945–1975) "
-                        f"được xây dựng trên nền tảng Agentic RAG kết hợp Knowledge Graph. "
-                        f"Mô tả các khả năng của bạn một cách tự nhiên, hấp dẫn, dễ đọc (sử dụng gạch đầu dòng ngắn gọn nếu cần):\n"
-                        f"- Tra cứu tài liệu lịch sử gốc chính xác từ kho tài liệu gốc\n"
-                        f"- Lập dòng thời gian niên biểu sự kiện lịch sử\n"
-                        f"- Phân tích nhân quả lịch sử vĩ mô (Causal World Model)\n"
-                        f"- So sánh đối chiếu các sự kiện/nhân vật lịch sử\n"
-                        f"- Kiểm chứng nguồn trích dẫn bằng mô hình NLI\n\n"
-                        f"Hãy viết câu trả lời sinh động, tự nhiên, mang phong cách đối thoại thân thiện."
-                    )
-                    system = "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử Việt Nam, tự giới thiệu năng lực của mình một cách sinh động, tự nhiên."
-                    async for token_obj in llm.astream(prompt, system=system, max_tokens=400):
-                        token = token_obj.text
-                        answer_text += token
-                        yield {"type": "token", "token": token}
-                else:
-                    prompt = (
-                        f"Người dùng hỏi: \"{query}\"\n\n"
-                        f"Câu hỏi này nằm ngoài phạm vi lịch sử Việt Nam.\n"
-                        f"Hãy từ chối một cách lịch sự, giải thích rõ phạm vi chuyên môn của mình (lịch sử Việt Nam qua các thời kỳ), "
-                        f"và mời họ hỏi câu hỏi thuộc phạm vi này."
-                    )
-                    system = "Bạn là HistoriAI, trợ lý chỉ trả lời về lịch sử Việt Nam."
-                    async for token_obj in llm.astream(prompt, system=system, max_tokens=300):
-                        token = token_obj.text
-                        answer_text += token
-                        yield {"type": "token", "token": token}
+                if not llm_checked:
+                    await validator.ensure_llm_available()
+                    llm_checked = True
+                answer_text = await self._generate_direct_llm(query, intent)
             except Exception as exc:
-                logger.exception("early_routing_llm_failed_using_static")
-                if intent == "greeting":
-                    static_ans = STATIC_GREETING_ANSWER
-                elif intent == "capability":
-                    static_ans = STATIC_CAPABILITY_ANSWER
-                else:
-                    static_ans = STATIC_OUT_OF_SCOPE_ANSWER
-                answer_text = static_ans
-                async for token in self._stream_static_text(static_ans, delay=0.01):
-                    yield token
-
-            # Cache the result
+                public_message = getattr(exc, "public_message", str(exc))
+                yield {"type": "error", "error": public_message}
+                yield {"type": "done"}
+                return
+            async for token in self._stream_static_text(answer_text, delay=0.006):
+                yield token
             trace_dict = {
                 "intent": intent,
                 "workflow": f"early_route_{intent}",
                 "cache_hit": False,
+                "synthesis": {"llm_called": True, "used_llm": True},
                 "agent_trace": [
                     {
                         "agent": "Orchestrator Gateway",
@@ -1098,20 +1319,22 @@ class AgentOrchestrator:
                     }
                 ],
             }
-            await self._cache_set(query, filters, {
-                "answer": answer_text,
-                "citations": [],
-                "mode": "direct_llm",
-                "trace": trace_dict,
-                "intent": intent,
-            })
-
+            await self._cache_set(
+                query,
+                filters,
+                {
+                    "answer": answer_text,
+                    "citations": [],
+                    "mode": "direct_llm",
+                    "trace": trace_dict,
+                    "intent": intent,
+                },
+            )
             yield {"type": "citations", "citations": []}
             yield {"type": "trace", "trace": trace_dict}
             yield {"type": "done"}
             return
 
-        # RAG pipeline requires LLM verification
         if not llm_checked:
             try:
                 await validator.ensure_llm_available()
@@ -1121,216 +1344,62 @@ class AgentOrchestrator:
                 yield {"type": "done"}
                 return
 
-        # Direct Fast RAG streaming path
-        if execution_mode == "fast_rag":
+        # Fast mode streaming — stages only; answer after full light gate
+        if execution_mode in {"fast_rag", "fast"}:
             yield {"type": "stage", "stage": "classifying"}
             yield {
                 "type": "trace_step",
                 "step": {
                     "agent": "Orchestrator Gateway",
-                    "action": "Phát hiện truy vấn factual. Phân luồng nhanh Fast RAG (hybrid_search -> rerank -> reasoning).",
+                    "action": "Route Fast: hybrid ×1 → grade → compose → light verify → gate.",
                     "status": "success",
                 },
             }
-            
             yield {"type": "stage", "stage": "retrieving"}
-            from app.services.retrieval.query_service import QueryService
-            service = QueryService()
-            retrieved = await service.hybrid_search(query, top_k=6, filters=filters)
-            
-            from app.agents.agent_graph import _focus_chunks_for_query
-            focused_chunks = _focus_chunks_for_query(query, retrieved)
-            
-            yield {
-                "type": "trace_step",
-                "step": {
-                    "agent": "Retrieval Agent",
-                    "action": f"Tìm kiếm hybrid và phân hạng chéo (rerank) thành công {len(retrieved)} văn bản gốc.",
-                    "status": "success",
-                },
-            }
-            
+            answer_text, citations, focused_chunks, agent_trace, fast_meta = await self._run_fast_rag(
+                query, filters
+            )
+            for step in agent_trace:
+                yield {"type": "trace_step", "step": step}
+            yield {"type": "stage", "stage": "verifying"}
             yield {"type": "stage", "stage": "generating"}
-            yield {
-                "type": "trace_step",
-                "step": {
-                    "agent": "Reasoning Agent",
-                    "action": "Đang tổng hợp và đối chiếu trích dẫn câu trả lời...",
-                    "status": "pending",
-                },
-            }
-            
-            context_blocks = []
-            for idx, chunk in enumerate(focused_chunks[:8], 1):
-                context_blocks.append(f" [Nguồn {idx}] VĂN BẢN: {chunk.get('content', '')} (Nguồn: {chunk.get('source_url', 'Wiki')})")
-            context = "\n".join(context_blocks[:20])
-            
-            from app.agents.complexity_classifier import TOKEN_BUDGET
-            max_tokens = TOKEN_BUDGET.get("fast_rag", 450)
-            
-            from app.services.llm.client import get_llm_client
-            llm = get_llm_client()
-            
-            from app.agents.agent_graph import _is_date_factoid, _infer_question_type, _is_event_list_query
-            query_lower = query.lower()
-            
-            if _is_date_factoid(query_lower):
-                template_instruction = (
-                    "HƯỚNG DẪN TRÌNH BÀY (Factoid mốc thời gian):\n"
-                    "- Trả lời trực tiếp bằng 1-2 câu ngắn.\n"
-                    "- Nêu đúng mốc năm/ngày nếu nguồn có thông tin.\n"
-                    "- Mỗi câu có thông tin lịch sử cụ thể phải có citation nguồn dạng [S1], [S2].\n"
-                    "- Không mở rộng thành bối cảnh, diễn biến, ý nghĩa hoặc niên biểu nếu người dùng chỉ hỏi mốc thời gian."
-                )
-                max_tokens = min(max_tokens, 220)
-            elif any(k in query_lower for k in ["tiểu sử", "ai là", "thân thế", "sự nghiệp", "cuộc đời", "đóng góp", "vai trò của", "tướng", "lãnh đạo", "nhân vật"]):
-                template_instruction = (
-                    "HƯỚNG DẪN TRÌNH BÀY (Nhân vật lịch sử):\n"
-                    "- Ở đầu câu trả lời, bắt đầu bằng một blockquote tóm tắt ngắn gọn: `> **Tóm tắt:** [Tóm tắt ngắn gọn 1-2 câu về vai trò lớn nhất của nhân vật và thời kỳ hoạt động].`\n"
-                    "- Hãy chia thành các mục rõ ràng sau:\n"
-                    "  ## Tiểu sử & Thân thế\n"
-                    "  ## Vai trò & Đóng góp lịch sử (Liệt kê các mốc hoạt động dạng gạch đầu dòng, sử dụng `- **[Thời gian]:**` nếu có niên biểu)\n"
-                    "  ## Đánh giá lịch sử\n"
-                    "- Kết thúc bằng phần takeaways: `### Điểm cần ghi nhớ` chứa 2-3 gạch đầu dòng tóm tắt thông điệp quan trọng nhất."
-                )
-            elif _is_event_list_query(query_lower):
-                template_instruction = (
-                    "HƯỚNG DẪN TRÌNH BÀY (Liệt kê sự kiện đúng trọng tâm):\n"
-                    "- Nếu câu hỏi dùng cách nói mở như `có những gì`, `gồm những gì`, `gồm những nội dung gì`, `nội dung chính`, hãy hiểu là người dùng muốn danh sách các điểm/sự kiện/nội dung chính, không phải bài phân tích nguyên nhân.\n"
-                    "- Trả lời trực tiếp các sự kiện/mốc chính của đúng chủ thể được hỏi; không mở rộng sang chiến dịch, hiệp định hoặc kế hoạch khác.\n"
-                    "- Bắt đầu bằng một câu tóm tắt ngắn dạng blockquote: `> **Tóm tắt:** ...`.\n"
-                    "- Sau đó dùng tiêu đề `## Các nội dung chính` nếu người dùng hỏi `nội dung`; còn lại dùng `## Các sự kiện chính`. Liệt kê theo trình tự thời gian khi có mốc.\n"
-                    "- Mỗi bullet dùng định dạng: `- **[Thời gian]:** [Sự kiện ngắn gọn, đúng nội dung nguồn] [Sn]`.\n"
-                    "- TUYỆT ĐỐI KHÔNG dùng các mục `Bối cảnh & Nguyên nhân`, `Bối cảnh lịch sử`, `Diễn biến chính`, `Kết quả & Ý nghĩa lịch sử`, `Đánh giá lịch sử`, `Điểm cần ghi nhớ` trừ khi người dùng hỏi phân tích."
-                )
-                max_tokens = min(max_tokens, 650)
-            else:
-                template_instruction = (
-                    "HƯỚNG DẪN TRÌNH BÀY (Sự kiện/Khái niệm):\n"
-                    "- Ở đầu câu trả lời, bắt đầu bằng một blockquote tóm tắt ngắn gọn: `> **Tóm tắt:** [Tóm tắt ngắn gọn 1-2 câu chứa bối cảnh lớn và kết quả cốt lõi của sự kiện].`\n"
-                    "- Chia câu trả lời thành:\n"
-                    "  ## Bối cảnh & Nguyên nhân\n"
-                    "  ## Diễn biến chính (Nếu có từ 3 mốc thời gian trở lên, bắt buộc liệt kê dạng: `- **[Thời gian]:** [Sự kiện].` cách nhau một dòng trống)\n"
-                    "  ## Kết quả & Ý nghĩa lịch sử\n"
-                    "- Kết thúc bằng phần takeaways: `### Điểm cần ghi nhớ` chứa 2-3 gạch đầu dòng tóm tắt thông điệp quan trọng nhất."
-                )
-                
-            system_prompt = (
-                "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử thông minh, chuyên nghiệp và có tư duy trình bày xuất sắc như Claude.\n\n"
-                "Nhiệm vụ của bạn là tổng hợp câu trả lời dựa trên dữ liệu nghiên cứu được cung cấp.\n\n"
-                "QUY TẮC ĐÚNG TRỌNG TÂM VÀ GROUNDING:\n"
-                "0. Câu trả lời phải bám CHÍNH XÁC chủ thể trong câu hỏi. Nếu người dùng hỏi `Chiến dịch Hồ Chí Minh`, không được trả lời bằng nội dung của `Chiến dịch Điện Biên Phủ`, `Kế hoạch Navarre` hoặc sự kiện khác, kể cả khi nguồn đó xuất hiện trong context.\n"
-                "0a. Chỉ dùng nguồn có tiêu đề/chủ đề khớp trực tiếp với chủ thể được hỏi. Nếu context không có nguồn khớp, hãy nói chưa có đủ evidence thay vì suy diễn.\n"
-                "0b. Không biến mọi câu hỏi thành bài phân tích cố định. Hãy chọn cấu trúc theo intent của câu hỏi: hỏi sự kiện thì liệt kê sự kiện; hỏi năm thì trả lời năm; hỏi nguyên nhân/ý nghĩa mới phân tích.\n\n"
-                "QUY TẮC TRÌNH BÀY (UX/UI & Readability):\n"
-                "1. BẮT ĐẦU BẰNG TÓM TẮT CÔ ĐỌNG:\n"
-                "   - Luôn bắt đầu bằng khối tóm tắt dạng blockquote (`> **Tóm tắt:** ...`).\n"
-                "   - Tóm tắt phải cực kỳ ngắn gọn, CHỈ 1-2 CÂU (tối đa 40 từ), cô đọng giá trị cốt lõi nhất.\n"
-                "2. BỐ CỤC PHÂN PHẲNG RÕ RÀNG (Hierarchy):\n"
-                "   - Phân chia câu trả lời thành các phần rõ ràng sử dụng tiêu đề cấp 2 (##).\n"
-                "   - Tránh hiện tượng 'bức tường chữ'. Các đoạn văn không viết dài quá 3 dòng.\n"
-                "3. NHẤN NHÁ TRỰC QUAN CỰC KỲ CHỌN LỌC (Selective Formatting):\n"
-                "   - Chỉ in đậm (`**từ khóa**`) cho các thực thể hoặc sự kiện quan trọng nhất (tổng cộng tối đa 5-8 cụm từ cho toàn bài). Tránh lạm dụng gây nhiễu thị giác.\n"
-                "   - Trình bày diễn biến/niên biểu bắt buộc dùng gạch đầu dòng dạng: `- **[Thời gian]:** [Mô tả].` cách nhau một dòng trống để dễ quét đọc.\n"
-                "4. TRÁNH DẪN DÒNG (Conciseness):\n"
-                "   - Đi thẳng vào nội dung câu trả lời. Tuyệt đối KHÔNG viết các câu xã giao, dẫn nhập dài dòng (ví dụ: 'Dưới đây là...', 'Để hiểu rõ...').\n"
-                "5. TUYỆT ĐỐI KHÔNG SỬ DỤNG EMOJI:\n"
-                "   - Không được sử dụng bất kỳ biểu tượng emoji nào (ví dụ: 📅, 📌, 📚, 🗓️, 🎯) trong toàn bộ câu trả lời để giữ văn phong nghiên cứu học thuật nghiên cứu nghiêm túc.\n"
-                "6. MỤC TÓM TẮT ĐIỂM GHI NHỚ Ở CUỐI:\n"
-                "   - Chỉ thêm `### Điểm cần ghi nhớ` khi hướng dẫn cụ thể của intent yêu cầu. Với câu hỏi liệt kê như `có những gì`, `gồm những gì`, `sự kiện chính`, không thêm mục này.\n"
-                "7. DẪN NGUỒN TRONG VĂN BẢN (In-text citations):\n"
-                "   - Mỗi khi trích dẫn hoặc sử dụng thông tin từ [Nguồn 1], [Nguồn 2], [Nguồn 3], [Nguồn 4], bắt buộc kết thúc câu hoặc ý đó bằng ký hiệu tương ứng dạng [S1], [S2], [S3], [S4].\n"
-                "   - Ví dụ: 'Ngày 3/2/1994, Hoa Kỳ chính thức gỡ bỏ cấm vận thương mại đối với Việt Nam [S2].'\n"
-                "   - Tuyệt đối không tự bịa đặt các số nguồn lớn hơn số lượng nguồn được cung cấp."
-            )
-
-            prompt = (
-                f"Câu hỏi nghiên cứu: {query}\n\n"
-                f"Dữ liệu bối cảnh nghiên cứu thu thập được:\n{context}\n\n"
-                f"{template_instruction}\n\n"
-                f"Hãy biên soạn câu trả lời hoàn thiện đáp ứng đúng quy tắc trình bày và hướng dẫn cụ thể trên."
-            )
-            
-            raw_answer = ""
-            async for token_obj in llm.astream(prompt, system=system_prompt, max_tokens=max_tokens):
-                token = token_obj.text
-                raw_answer += token
-                yield {"type": "token", "token": token}
-                
-            # Post-process strip CJK
-            try:
-                from app.services.ingestion.cleaner import ContentCleaner
-                _cleaner = ContentCleaner(min_content_length=0)
-                raw_answer = _cleaner.remove_cjk_characters(raw_answer)
-            except Exception:
-                pass
-                
-            # Safety output check
-            raw_answer, extra_safety = await self._safety_output_check(raw_answer, session_id)
-            
-            yield {
-                "type": "trace_step",
-                "step": {
-                    "agent": "Reasoning Agent",
-                    "action": f"Tổng hợp câu trả lời dựa trên {len(focused_chunks[:8])} nguồn tài liệu gốc.",
-                    "status": "success",
-                },
-            }
-            
-            # Build citations
-            citations = []
-            for idx, chunk in enumerate(focused_chunks[:8], 1):
-                citations.append({
-                    "document_id": chunk.get("document_id", ""),
-                    "document_title": "Wikipedia" if chunk.get("document_title", "Unknown") == "Unknown" else chunk.get("document_title", "Wikipedia"),
-                    "source_url": chunk.get("source_url", ""),
-                    "chunk_id": chunk.get("chunk_id", ""),
-                    "section_title": chunk.get("section_title", ""),
-                    "excerpt": str(chunk.get("content") or "")[:120] + "...",
-                    "score": chunk.get("score", chunk.get("rerank_score", 0.9)),
-                })
-                
-            agent_trace = [
-                {
-                    "agent": "Orchestrator Gateway",
-                    "action": f"Phát hiện truy vấn factual. Phân luồng nhanh Fast RAG (hybrid_search -> rerank -> reasoning).",
-                    "status": "success",
-                },
-                {
-                    "agent": "Retrieval Agent",
-                    "action": f"Tìm kiếm hybrid và phân hạng chéo (rerank) thành công {len(retrieved)} văn bản gốc.",
-                    "status": "success",
-                },
-                {
-                    "agent": "Reasoning Agent",
-                    "action": f"Tổng hợp câu trả lời dựa trên {len(focused_chunks[:8])} nguồn tài liệu gốc.",
-                    "status": "success",
-                }
-            ]
-            
+            answer_text, _ = await self._safety_output_check(answer_text, session_id)
+            async for token_event in self._stream_static_text(answer_text, delay=0.01):
+                yield token_event
             total_ms = int((perf_counter() - started) * 1000)
             self._record_metrics(execution_mode, total_ms, len(citations))
-            
+            gate = dict(fast_meta.get("final_quality_gate") or {})
+            metrics = dict(fast_meta.get("run_metrics") or {})
+            metrics["total_ms"] = total_ms
             trace_dict = {
-                "intent": execution_mode,
-                "workflow": "fast_rag_pipeline",
+                "intent": "fast",
+                "workflow": "fast_grounded",
+                "architecture_version": "v2",
+                "executed_mode": "fast",
                 "agent_trace": agent_trace,
                 "total_ms": total_ms,
+                "run_metrics": metrics,
+                "verification_result": fast_meta.get("verification_result"),
+                "final_quality_gate": gate,
+                "evidence_grade": fast_meta.get("evidence_grade"),
                 "synthesis": {
-                    "used_llm": True,
-                    "citation_validation_passed": True,
+                    "llm_called": bool(fast_meta.get("llm_called"))
+                    or int(metrics.get("llm_compose_calls") or 0) > 0,
+                    "used_llm": bool(fast_meta.get("used_llm"))
+                    or bool(metrics.get("used_llm"))
+                    or int(metrics.get("llm_compose_calls") or 0) > 0,
+                    "citation_validation_passed": bool(gate.get("pass")),
                 },
-                "tools_used": ["hybrid_search", "rerank", "reasoning"],
+                "termination_reason": fast_meta.get("termination_reason"),
+                "tools_used": ["hybrid_search"],
             }
-            
             await self._cache_set(query, filters, {
-                "answer": raw_answer,
+                "answer": answer_text,
                 "citations": citations,
-                "mode": execution_mode,
+                "mode": "fast",
                 "trace": trace_dict,
-                "intent": execution_mode,
+                "intent": "fast",
             })
-            
             yield {"type": "citations", "citations": citations}
             yield {"type": "trace", "trace": trace_dict}
             yield {"type": "done"}
@@ -1341,140 +1410,171 @@ class AgentOrchestrator:
         )
         initial_state["intent"] = intent
 
-        # Yield initial supervisor pending step
+        # Resolve Supervisor immediately so UI is not stuck on pending forever
         yield {
             "type": "trace_step",
             "step": {
                 "agent": "Supervisor",
-                "action": "Đang phân loại và lập kế hoạch...",
-                "status": "pending",
+                "action": f"Route Adaptive ({intent or execution_mode}): research → tools → compose → verify.",
+                "status": "success",
             },
+        }
+        yield {"type": "stage", "stage": "classifying"}
+
+        _V2_EVENT_LABELS = {
+            "route": "Orchestrator Gateway",
+            "research_decision": "Research Planner",
+            "tools_executed": "Retrieval Agent",
+            "evidence_built": "Evidence Builder",
+            "answer_composed": "Reasoning Agent",
+            "claims_verified": "Citation Verifier",
+            "targeted_repair": "Repair Agent",
+            "retrieve": "Retrieval Agent",
+            "grade": "Evidence Grade",
+            "compose": "Reasoning Agent",
+            "verify": "Citation Verifier",
+            "gate": "Final Answer Gate",
         }
 
         try:
             result_state = initial_state
             last_trace_idx = 0
+            emitted_events: set[str] = set()
 
             thread_id = session_id or "default-thread"
             async for chunk in self._stream_agent_graph(initial_state, thread_id):
-                # Merge state updates
+                # Merge state updates (V2 astream yields {route|final|node: payload})
                 for node_name, val in chunk.items():
-                    if val:
+                    if isinstance(val, dict):
                         for k, v in val.items():
                             result_state[k] = v
+                    elif node_name == "final" and isinstance(val, dict):
+                        result_state.update(val)
 
-                # Map nodes to stages
+                # Map nodes / V2 runner events to stages
                 for node_name in chunk.keys():
-                    if node_name == "supervisor_node":
+                    if node_name in ("supervisor_node", "planner_node", "research", "classifying", "route"):
                         yield {"type": "stage", "stage": "classifying"}
-                    elif node_name == "planner_node":
-                        yield {"type": "stage", "stage": "classifying"}
-                    elif node_name in ("retrieval_node", "web_search_node", "timeline_node", "graph_node", "evidence_builder_node", "query_rewrite_node"):
+                    elif node_name in (
+                        "retrieval_node", "web_search_node", "timeline_node", "graph_node",
+                        "evidence_builder_node", "query_rewrite_node", "tools", "evidence",
+                    ):
                         yield {"type": "stage", "stage": "retrieving"}
-                    elif node_name == "world_model_node":
-                        yield {"type": "stage", "stage": "generating"}
-                    elif node_name in ("claim_extractor_node", "citation_verifier_node", "critic_node", "final_answer_node"):
+                    elif node_name in ("verify", "repair", "claim_extractor_node", "citation_verifier_node", "critic_node", "final_answer_node"):
                         yield {"type": "stage", "stage": "verifying"}
-                    elif node_name in ("reasoning_node", "memory_consolidation_node"):
+                    elif node_name in ("compose", "reasoning_node", "memory_consolidation_node", "world_model_node", "final"):
                         yield {"type": "stage", "stage": "generating"}
 
-                # Stream completed trace steps
-                current_trace = result_state.get("agent_trace", [])
+                # Prefer structured V2 trace events for live steps
+                current_trace = (
+                    result_state.get("trace")
+                    or result_state.get("agent_trace")
+                    or []
+                )
                 while last_trace_idx < len(current_trace):
-                    yield {
-                        "type": "trace_step",
-                        "step": {
-                            "agent": current_trace[last_trace_idx].get("agent", ""),
-                            "action": current_trace[last_trace_idx].get("action", ""),
-                            "status": current_trace[last_trace_idx].get("status", "success"),
-                        },
-                    }
-                    last_trace_idx += 1
-
-                # Yield pending next step
-                for node_name in chunk.keys():
-                    next_node = self._predict_next_node(node_name, result_state)
-                    if next_node and next_node != "supervisor_node":
-                        agent_name = {
-                            "retrieval_node": "Retrieval Agent",
-                            "web_search_node": "Web Search Agent",
-                            "timeline_node": "Timeline Agent",
-                            "graph_node": "Knowledge Graph Agent",
-                            "evidence_builder_node": "Evidence Builder",
-                            "world_model_node": "World Model Agent",
-                            "reasoning_node": "Reasoning Agent",
-                            "claim_extractor_node": "Claim Extractor",
-                            "citation_verifier_node": "Citation Verifier",
-                            "critic_node": "Critic Agent",
-                            "query_rewrite_node": "Query Rewrite Agent",
-                            "final_answer_node": "Final Answer Gate",
-                            "memory_consolidation_node": "Memory Consolidation Agent",
-                        }.get(next_node, "System")
+                    row = current_trace[last_trace_idx] or {}
+                    event_name = str(row.get("event") or row.get("agent") or "System")
+                    if event_name not in emitted_events:
+                        emitted_events.add(event_name)
+                        details = row.get("details")
+                        action = row.get("action")
+                        if not action and details is not None:
+                            try:
+                                action = (
+                                    details
+                                    if isinstance(details, str)
+                                    else __import__("json").dumps(details, ensure_ascii=False)[:200]
+                                )
+                            except Exception:
+                                action = event_name
                         yield {
                             "type": "trace_step",
                             "step": {
-                                "agent": agent_name,
-                                "action": "Đang xử lý...",
-                                "status": "pending",
+                                "agent": _V2_EVENT_LABELS.get(event_name, event_name),
+                                "action": str(action or event_name),
+                                "status": row.get("status") or "success",
                             },
                         }
+                    last_trace_idx += 1
 
-                    yield {
-                        "type": "trace",
-                        "trace": {
-                            "intent": result_state.get("intent") or execution_mode,
-                            "workflow": "langgraph_multi_agent",
-                            "agent_trace": current_trace,
-                            "total_ms": int((perf_counter() - started) * 1000),
-                            "synthesis": {
-                                "used_llm": True,
-                                "citation_validation_passed": bool((result_state.get("final_quality_gate") or {}).get("pass"))
-                                or not result_state.get("verification_result"),
-                            },
-                            "planner_result": result_state.get("planner_result"),
-                            "verification_result": result_state.get("verification_result"),
-                            "critic_result": result_state.get("critic_result"),
-                            "final_quality_gate": result_state.get("final_quality_gate"),
-                        },
+            # Normalize agent_trace for final UI
+            raw_trace = result_state.get("trace") or result_state.get("agent_trace") or []
+            agent_trace = []
+            for row in raw_trace:
+                event_name = str((row or {}).get("event") or (row or {}).get("agent") or "System")
+                details = (row or {}).get("details")
+                action = (row or {}).get("action") or ""
+                if not action and details is not None:
+                    try:
+                        action = (
+                            details
+                            if isinstance(details, str)
+                            else __import__("json").dumps(details, ensure_ascii=False)[:200]
+                        )
+                    except Exception:
+                        action = event_name
+                agent_trace.append(
+                    {
+                        "agent": _V2_EVENT_LABELS.get(event_name, event_name),
+                        "action": str(action or event_name),
+                        "status": (row or {}).get("status") or "success",
+                        "event": event_name,
+                        "details": details,
                     }
+                )
 
-            # Stream the final answer tokens
-            answer_text = result_state.get("answer") or "Không thể tổng hợp câu trả lời."
+            # Stream the final answer tokens (after gate — no draft-before-verify)
+            answer_text = (
+                result_state.get("answer")
+                or result_state.get("final_answer")
+                or "Không thể tổng hợp câu trả lời."
+            )
             citations = result_state.get("citations") or []
 
             # Safety output check
             answer_text, _ = await self._safety_output_check(answer_text, session_id)
 
             import asyncio
-            words = answer_text.split(" ")
-            for i, word in enumerate(words):
-                token = word + (" " if i < len(words) - 1 else "")
-                yield {"type": "token", "token": token}
-                await asyncio.sleep(0.01)
+            # Prefer chunk streaming to preserve newlines (word-split destroys structure)
+            async for token_event in self._stream_static_text(str(answer_text), delay=0.006):
+                yield token_event
 
+            total_ms = int((perf_counter() - started) * 1000)
+            run_metrics = dict(result_state.get("run_metrics") or {})
+            run_metrics["total_ms"] = total_ms
+            used_llm = bool(result_state.get("used_llm")) or int(
+                run_metrics.get("llm_compose_calls") or 0
+            ) > 0
+            gate = result_state.get("final_quality_gate") or {
+                "pass": result_state.get("termination_reason")
+                in {
+                    "quality_gate_passed",
+                    "post_repair_quality_gate_passed",
+                    "soft_publish_grounded_draft",
+                },
+                "termination_reason": result_state.get("termination_reason"),
+            }
             trace_data = {
-                "intent": execution_mode,
-                "workflow": "langgraph_multi_agent",
+                "intent": result_state.get("executed_mode") or execution_mode,
+                "workflow": "adaptive_research",
                 "architecture_version": "v2",
                 "requested_mode": result_state.get("requested_mode"),
                 "executed_mode": result_state.get("executed_mode"),
                 "fallback_reason": result_state.get("fallback_reason"),
-                "agent_trace": result_state.get("agent_trace", []),
-                "total_ms": int((perf_counter() - started) * 1000),
+                "termination_reason": result_state.get("termination_reason"),
+                "agent_trace": agent_trace,
+                "total_ms": total_ms,
+                "run_metrics": run_metrics,
+                "evidence_grade": result_state.get("evidence_grade"),
+                "subgoal_coverage": result_state.get("subgoal_coverage"),
                 "synthesis": {
-                    "used_llm": True,
-                    "citation_validation_passed": bool((result_state.get("final_quality_gate") or {}).get("pass"))
-                    or not result_state.get("verification_result"),
+                    "llm_called": int(run_metrics.get("llm_compose_calls") or 0) > 0,
+                    "used_llm": used_llm,
+                    "citation_validation_passed": bool((gate or {}).get("pass")),
                 },
-                "planner_result": result_state.get("planner_result"),
                 "verification_result": result_state.get("verification_result"),
-                "critic_result": result_state.get("critic_result"),
-                "final_quality_gate": result_state.get("final_quality_gate"),
-                "tools_used": result_state.get("selected_tools") or [
-                    "hybrid_search",
-                    "citation_verifier",
-                    "critic",
-                ],
+                "final_quality_gate": gate,
+                "tools_used": ["hybrid_search"],
             }
 
             yield {"type": "citations", "citations": citations}
@@ -1484,6 +1584,31 @@ class AgentOrchestrator:
             logger.info("answer_derived_memory_write_skipped", architecture="v2")
 
         except Exception as exc:
+            from app.core.exceptions import LLMError
+
+            if isinstance(exc, LLMError):
+                logger.error(
+                    "agent_graph_stream_llm_invocation_failed",
+                    details=exc.details,
+                    query=query[:50],
+                )
+                yield {
+                    "type": "trace",
+                    "trace": {
+                        "intent": execution_mode,
+                        "workflow": "adaptive_research",
+                        "termination_reason": "llm_failed",
+                        "synthesis": {
+                            "used_llm": False,
+                            "failure_reason": exc.details.get("reason", "llm_invocation_failed"),
+                            "failure_details": exc.details,
+                        },
+                        "agent_trace": [],
+                    },
+                }
+                yield {"type": "error", "error": exc.public_message}
+                yield {"type": "done"}
+                return
             logger.error("agent_graph_stream_failed", error=str(exc), query=query[:50])
             # Minimal fallback streaming
             fallback_result = await self._fallback_answer(query, db)

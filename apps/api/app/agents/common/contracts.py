@@ -1,4 +1,4 @@
-"""Stable public result contract and architecture adapters."""
+"""Stable public result contract for the V2 agent runtime."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ class PublicAgentResult:
     intent: str = ""
     chunks: list[dict[str, Any]] | None = None
     safety_info: dict[str, Any] = field(default_factory=dict)
-    architecture_version: Literal["v1", "v2"] = "v1"
+    architecture_version: Literal["v2"] = "v2"
     requested_mode: str | None = None
     executed_mode: str | None = None
     fallback_reason: str | None = None
@@ -29,8 +29,8 @@ def _as_mapping(result: Any) -> Mapping[str, Any]:
     return vars(result)
 
 
-def adapt_result(result: Any, *, architecture_version: Literal["v1", "v2"]) -> PublicAgentResult:
-    """Convert internal V1/V2 output without changing the HTTP/SSE surface."""
+def adapt_result(result: Any, *, architecture_version: Literal["v2"] = "v2") -> PublicAgentResult:
+    """Convert internal agent output without changing the HTTP/SSE surface."""
     data = _as_mapping(result)
     return PublicAgentResult(
         answer=str(data.get("answer") or data.get("final_answer") or ""),
@@ -40,7 +40,7 @@ def adapt_result(result: Any, *, architecture_version: Literal["v1", "v2"]) -> P
         intent=str(data.get("intent") or ""),
         chunks=data.get("chunks"),
         safety_info=dict(data.get("safety_info") or {}),
-        architecture_version=architecture_version,
+        architecture_version="v2",
         requested_mode=data.get("requested_mode"),
         executed_mode=data.get("executed_mode"),
         fallback_reason=data.get("fallback_reason"),

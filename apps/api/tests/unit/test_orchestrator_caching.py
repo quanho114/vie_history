@@ -6,7 +6,6 @@ from app.agents.domain_classifier import DomainResult, DomainDecision
 
 @pytest.mark.asyncio
 async def test_orchestrator_unknown_domain_raises_service_unavailable(monkeypatch):
-    monkeypatch.setattr("app.core.config.settings.AGENT_ARCH_V2", True)
     orchestrator = AgentOrchestrator()
     mock_classifier = MagicMock()
     mock_classifier.classify_rules.return_value = None
@@ -25,7 +24,6 @@ async def test_orchestrator_unknown_domain_raises_service_unavailable(monkeypatc
 
 @pytest.mark.asyncio
 async def test_orchestrator_credential_checking_caching(monkeypatch):
-    monkeypatch.setattr("app.core.config.settings.AGENT_ARCH_V2", True)
     orchestrator = AgentOrchestrator()
     mock_classifier = MagicMock()
     mock_classifier.classify_rules.return_value = DomainResult(
@@ -58,13 +56,16 @@ async def test_orchestrator_credential_checking_caching(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_orchestrator_capability_routing(monkeypatch):
-    monkeypatch.setattr("app.core.config.settings.AGENT_ARCH_V2", True)
     orchestrator = AgentOrchestrator()
     db_mock = MagicMock()
 
     class FakeLLM:
         async def generate(self, prompt, **kwargs):
-            return "Mình là HistoriAI, trợ lý nghiên cứu Lịch sử Việt Nam."
+            return (
+                "Mình là HistoriAI, trợ lý nghiên cứu Lịch sử Việt Nam giai đoạn 1945-1975. "
+                "Mình có thể tra cứu tư liệu có nguồn, giải thích nguyên nhân và hệ quả, "
+                "so sánh sự kiện, xây dựng niên biểu và kiểm tra citation. Bạn muốn thử chủ đề nào?"
+            )
 
     monkeypatch.setattr("app.services.llm.client.get_llm_client", lambda: FakeLLM())
 

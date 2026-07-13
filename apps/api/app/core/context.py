@@ -30,3 +30,5 @@ rag_mode_var = contextvars.ContextVar("rag_mode", default=None)
 chunk_limit_var = contextvars.ContextVar("chunk_limit", default=None)
 llm_temperature_var = contextvars.ContextVar("llm_temperature", default=None)
 
+# Context-local policy keeps cold benchmark runs from reusing answer/retrieval cache.
+benchmark_cache_policy_var = contextvars.ContextVar("benchmark_cache_policy", default="warm")

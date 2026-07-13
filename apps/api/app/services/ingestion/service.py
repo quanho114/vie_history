@@ -3,6 +3,7 @@
 import hashlib
 import re
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -19,6 +20,14 @@ from app.services.ingestion.pipeline import IngestionPipeline
 from app.services.ingestion.file_extractor import FileExtractor
 from app.services.retrieval.embedder import Embedder
 from app.services.retrieval.vector_search import VectorSearch
+from app.services.retrieval.index_identity import build_point_id
+from app.services.ingestion.reconciliation import IndexReconciliationService
+from app.services.ingestion.indexing import (
+    IndexProgress,
+    normalize_checkpoint,
+    run_resumable_batches,
+)
+from app.services.ingestion.chunker import CHUNKER_VERSION
 
 logger = get_logger("ingest_service")
 
@@ -143,11 +152,34 @@ class IngestService:
             except Exception:
                 pass
 
+        # Queue the job for background worker with active LLM config
+        from app.core.context import (
+            active_provider_var, gemini_key_var, gemini_model_var, groq_key_var, groq_model_var,
+            openai_key_var, openai_model_var, openai_base_url_var, ollama_url_var, ollama_model_var,
+            router_key_var, router_model_var, router_url_var, llm_temperature_var
+        )
+        llm_config = {
+            "active_provider": active_provider_var.get(),
+            "gemini_key": gemini_key_var.get(),
+            "gemini_model": gemini_model_var.get(),
+            "groq_key": groq_key_var.get(),
+            "groq_model": groq_model_var.get(),
+            "openai_key": openai_key_var.get(),
+            "openai_model": openai_model_var.get(),
+            "openai_base_url": openai_base_url_var.get(),
+            "ollama_url": ollama_url_var.get(),
+            "ollama_model": ollama_model_var.get(),
+            "router_key": router_key_var.get(),
+            "router_model": router_model_var.get(),
+            "router_url": router_url_var.get(),
+            "llm_temperature": llm_temperature_var.get(),
+        }
         from app.services.ingestion.queue import ingestion_queue_manager
         await ingestion_queue_manager.add_job(
             job_id=retried.id,
             user_id=user_id,
             tags=tags,
+            llm_config=llm_config,
         )
         return retried
 
@@ -265,7 +297,7 @@ class IngestService:
         )
         chunks = list(result.scalars().all())
         indexed = await self._index_chunks(document, chunks, db)
-        return indexed["vector"] and indexed["bm25"]
+        return indexed["vector"] and indexed["bm25"] and indexed["reconciled"]
 
     async def _persist_document(
         self,
@@ -276,8 +308,11 @@ class IngestService:
         """Create or update the document row and content files."""
         metadata = dict(result.get("metadata", {}) or {})
         markdown = result["markdown"]
-        html = result.get("html", "")
-        metadata.update(self._document_fingerprint_metadata(result=result, markdown=markdown, html=html))
+        html = result.get("raw_snapshot_html", result.get("html", ""))
+        fingerprints = self._document_fingerprint_metadata(result=result, markdown=markdown, html=html)
+        fingerprints["raw_html_hash"] = metadata.get("raw_html_hash") or fingerprints["raw_html_hash"]
+        metadata.update(fingerprints)
+        metadata.setdefault("revision_id", metadata["content_hash"])
 
         canonical_url = result["url"] if not result["url"].startswith("file://") else None
         existing = None
@@ -328,6 +363,8 @@ class IngestService:
             document.event_type = metadata.get("event_type")
             document.confidence = metadata.get("confidence", 0.0)
             document.historical_metadata = metadata.get("historical_metadata")
+            self._apply_document_provenance(document, metadata)
+            document.status = "parsed"
         else:
             document_id = str(uuid4())
             metadata.setdefault("title", result.get("title") or result["url"])
@@ -357,7 +394,7 @@ class IngestService:
                 entity_places=metadata.get("entity_places"),
                 entity_organizations=metadata.get("entity_organizations"),
                 entity_events=metadata.get("entity_events"),
-                status="pending",
+                status="parsed",
                 quality_score=self._quality_score(result["markdown"], metadata),
                 raw_content_path=str(content_paths["html"]),
                 markdown_content_path=str(content_paths["markdown"]),
@@ -371,6 +408,7 @@ class IngestService:
                 historical_metadata=metadata.get("historical_metadata"),
                 created_by=user_id,
             )
+            self._apply_document_provenance(document, metadata)
             db.add(document)
 
         try:
@@ -401,22 +439,37 @@ class IngestService:
 
         chunk_payloads = self.pipeline.chunk_text(markdown)
         chunks: list[DocumentChunk] = []
+        revision_id = document.revision_id or (document.metadata_json or {}).get("content_hash")
         for payload in chunk_payloads:
             content = payload["content"].strip()
             if not content:
                 continue
-            chunk_hash = self.content_hash(content)
+            chunk_hash = payload["content_hash"]
             document_metadata = document.metadata_json or {}
             heading_path = self._chunk_heading_path(
                 document_title=document.title,
                 section_title=payload.get("title") or document_metadata.get("section_title"),
             )
             chunk = DocumentChunk(
+                id=build_point_id(
+                    document.id,
+                    str(revision_id),
+                    payload["chunk_id"],
+                    chunk_hash,
+                ),
                 document_id=document.id,
                 chunk_index=payload["index"],
                 section_title=payload.get("title") or document_metadata.get("section_title"),
                 content=content,
-                token_count=len(content.split()),
+                token_count=payload["token_count"],
+                revision_id=str(revision_id),
+                content_hash=chunk_hash,
+                section_path=payload["section_path"],
+                paragraph_ids=payload["paragraph_ids"],
+                char_start=payload["char_start"],
+                char_end=payload["char_end"],
+                token_start=payload["token_start"],
+                token_end=payload["token_end"],
                 chunk_metadata={
                     "source_type": document.source_type,
                     "mode": document_metadata.get("mode"),
@@ -426,15 +479,24 @@ class IngestService:
                     "canonical_url": document.canonical_url,
                     "section_heading": payload.get("title") or document_metadata.get("section_title"),
                     "heading_path": heading_path,
+                    "section_path": payload["section_path"],
+                    "paragraph_ids": payload["paragraph_ids"],
+                    "char_start": payload["char_start"],
+                    "char_end": payload["char_end"],
+                    "token_start": payload["token_start"],
+                    "token_end": payload["token_end"],
+                    "overlap_token_count": payload["overlap_token_count"],
+                    "revision_id": str(revision_id),
                     "chunk_hash": chunk_hash,
                     "content_hash": document_metadata.get("content_hash"),
                     "char_count": len(content),
-                    "token_count": len(content.split()),
+                    "token_count": payload["token_count"],
                 },
             )
             db.add(chunk)
             chunks.append(chunk)
 
+        document.status = "embedding_pending"
         await db.commit()
         for chunk in chunks:
             await db.refresh(chunk)
@@ -452,79 +514,179 @@ class IngestService:
         Failures are non-fatal — the chunks are already in PostgreSQL and will
         be indexed on next startup or manual reindex.
         """
-        indexed = {"vector": False, "bm25": False}
+        indexed = {"vector": False, "bm25": False, "reconciled": False}
 
         if not chunks:
             return indexed
 
-        try:
-            texts = [chunk.content for chunk in chunks]
-            embeddings = await self.embedder.embed_async(texts)
-            vectors = [
-                (chunk.id, embeddings[index].tolist())
-                for index, chunk in enumerate(chunks)
-            ]
-            payloads = [
-                {
-                    "document_id": document.id,
-                    "document_title": document.title,
-                    "source_url": document.source_url,
-                    "canonical_url": document.canonical_url,
-                    "section_title": chunk.section_title,
-                    "content": chunk.content,
-                    "year": (document.detected_years or [None])[0],
-                    "dynasty": document.dynasty,
-                    "geographical_region": document.geographical_region,
-                    "content_hash": (document.metadata_json or {}).get("content_hash"),
-                    "chunk_hash": (chunk.chunk_metadata or {}).get("chunk_hash"),
-                    "char_count": (chunk.chunk_metadata or {}).get("char_count"),
-                    "token_count": chunk.token_count,
-                    "embedding_model": self.embedder.model_name,
-                    "embedding_version": self.embedder.model_name,
-                    "embedding_dim": self.embedder.get_dimension(),
-                    "embedding_normalized": True,
-                }
+        document.status = "indexing"
+        checkpoint_state = dict((document.metadata_json or {}).get("index_checkpoint") or {})
+        chunk_set_hash = hashlib.sha256(
+            "\n".join(
+                f"{chunk.id}:{chunk.content_hash or ''}"
                 for chunk in chunks
-            ]
-            indexed["vector"] = await self.vector_search.upsert(vectors=vectors, payloads=payloads)
+            ).encode("utf-8")
+        ).hexdigest()
+        checkpoint_identity = {
+            "revision_id": document.revision_id,
+            "chunk_set_hash": chunk_set_hash,
+            "chunker_version": CHUNKER_VERSION,
+            "tokenizer_identity": self.pipeline.tokenizer_identity,
+            "target_tokens": settings.CHUNK_SIZE_TOKENS,
+            "max_tokens": settings.CHUNK_MAX_TOKENS,
+            "overlap_tokens": settings.CHUNK_OVERLAP_TOKENS,
+            "embedding_version": self.embedder.version,
+            "collection_name": self.vector_search.collection_name,
+        }
+        if any(checkpoint_state.get(key) != value for key, value in checkpoint_identity.items()):
+            checkpoint_state = dict(checkpoint_identity)
+
+        async def save_checkpoint(name: str, progress: IndexProgress) -> None:
+            checkpoint_state[name] = progress.to_dict()
+            metadata = dict(document.metadata_json or {})
+            metadata["index_checkpoint"] = checkpoint_state
+            document.metadata_json = metadata
+            if db is not None:
+                await db.commit()
+
+        try:
+            vector_checkpoint, vector_reset = normalize_checkpoint(
+                chunks,
+                IndexProgress.from_dict(checkpoint_state.get("vector")),
+            )
+            if vector_reset:
+                checkpoint_state["vector"] = vector_checkpoint.to_dict()
+            if vector_reset or not vector_checkpoint.last_processed_chunk_id:
+                await self.vector_search.delete_by_document_id(document.id)
+
+            async def index_vector_batch(batch: list[DocumentChunk]) -> int:
+                embeddings = await self.embedder.embed_async([chunk.content for chunk in batch])
+                if len(embeddings) != len(batch):
+                    return 0
+                embedded_at = datetime.now(timezone.utc)
+                vectors = [
+                    (chunk.id, embeddings[index].tolist())
+                    for index, chunk in enumerate(batch)
+                ]
+                for chunk in batch:
+                    chunk.embedding_model_id = self.embedder.model_name
+                    chunk.embedding_dimension = self.embedder.get_dimension()
+                    chunk.embedding_version = self.embedder.version
+                    chunk.embedded_at = embedded_at
+                    metadata = dict(chunk.chunk_metadata or {})
+                    metadata.update(self.embedder.metadata())
+                    metadata["embedded_at"] = embedded_at.isoformat()
+                    chunk.chunk_metadata = metadata
+                payloads = [self._index_payload(document, chunk) for chunk in batch]
+                success = await self.vector_search.upsert(vectors=vectors, payloads=payloads)
+                return len(batch) if success else 0
+
+            vector_progress = await run_resumable_batches(
+                chunks,
+                index_vector_batch,
+                batch_size=settings.EMBEDDING_BATCH_SIZE,
+                checkpoint=vector_checkpoint,
+                on_checkpoint=lambda progress: save_checkpoint("vector", progress),
+            )
+            indexed["vector"] = (
+                vector_progress.failed == 0
+                and vector_progress.succeeded + vector_progress.skipped == len(chunks)
+            )
         except Exception as exc:
             logger.warning("vector_indexing_failed", error=str(exc), document_id=document.id)
 
-        # Meilisearch BM25 — bulk index all chunks
         try:
             from app.services.retrieval.meilisearch_bm25 import get_meilisearch_bm25
             meili_bm25 = await get_meilisearch_bm25()
-            meili_chunks = [
-                {
-                    "id":         chunk.id,
-                    "document_id": document.id,
-                    "document_title": document.title,
-                    "section_title": chunk.section_title,
-                    "content":    chunk.content,
-                    "year":       (document.detected_years or [None])[0],
-                    "source_url": document.source_url,
-                    "canonical_url": document.canonical_url,
-                    "quality_score": document.quality_score,
-                    "token_count": chunk.token_count,
-                    "dynasty": document.dynasty,
-                    "geographical_region": document.geographical_region,
-                    "content_hash": (document.metadata_json or {}).get("content_hash"),
-                    "chunk_hash": (chunk.chunk_metadata or {}).get("chunk_hash"),
-                    "char_count": (chunk.chunk_metadata or {}).get("char_count"),
-                    "embedding_model": self.embedder.model_name,
-                    "embedding_version": self.embedder.model_name,
-                    "embedding_dim": self.embedder.get_dimension(),
-                    "embedding_normalized": True,
-                }
-                for chunk in chunks
-            ]
-            meili_indexed = await meili_bm25.index_chunks(meili_chunks)
-            indexed["bm25"] = meili_indexed > 0
-            logger.info("meili_chunk_indexed", document_id=document.id, chunks=meili_indexed)
+            bm25_checkpoint, bm25_reset = normalize_checkpoint(
+                chunks,
+                IndexProgress.from_dict(checkpoint_state.get("bm25")),
+            )
+            if bm25_reset:
+                checkpoint_state["bm25"] = bm25_checkpoint.to_dict()
+            if bm25_reset or not bm25_checkpoint.last_processed_chunk_id:
+                await meili_bm25.remove_by_document_id(document.id)
+
+            async def index_bm25_batch(batch: list[DocumentChunk]) -> int:
+                return await meili_bm25.index_chunks(
+                    [self._index_payload(document, chunk) for chunk in batch]
+                )
+
+            bm25_progress = await run_resumable_batches(
+                chunks,
+                index_bm25_batch,
+                batch_size=settings.EMBEDDING_BATCH_SIZE,
+                checkpoint=bm25_checkpoint,
+                on_checkpoint=lambda progress: save_checkpoint("bm25", progress),
+            )
+            indexed["bm25"] = (
+                bm25_progress.failed == 0
+                and bm25_progress.succeeded + bm25_progress.skipped == len(chunks)
+            )
+            logger.info(
+                "meili_chunk_indexed",
+                document_id=document.id,
+                chunks=bm25_progress.succeeded,
+            )
         except Exception as exc:
             logger.warning("meili_bm25_indexing_failed", error=str(exc), document_id=document.id)
 
+        if indexed["vector"] and indexed["bm25"]:
+            document.status = "indexed"
+            try:
+                reconciler = IndexReconciliationService(self.vector_search, meili_bm25)
+                report = await reconciler.reconcile_document(document.id, chunks)
+                document.reconciliation_report = report.to_dict()
+                document.reconciliation_status = report.status
+                if report.status == "reconciled":
+                    document.status = "reconciled"
+                    document.reconciled_at = datetime.now(timezone.utc)
+                    indexed["reconciled"] = True
+                else:
+                    document.status = "index_failed"
+            except Exception as exc:
+                logger.warning("index_reconciliation_failed", error=str(exc), document_id=document.id)
+                document.status = "index_failed"
+        else:
+            document.status = "index_failed"
+
+        if db is not None:
+            await db.commit()
+
         return indexed
+
+    def _index_payload(self, document: Document, chunk: DocumentChunk) -> dict[str, Any]:
+        """Build the identical provenance payload used by both retrieval indexes."""
+        return {
+            "id": chunk.id,
+            "chunk_id": chunk.id,
+            "document_id": document.id,
+            "document_title": document.title,
+            "source_url": document.source_url,
+            "canonical_url": document.canonical_url,
+            "section_title": chunk.section_title,
+            "section_path": chunk.section_path,
+            "paragraph_ids": chunk.paragraph_ids,
+            "content": chunk.content,
+            "year": (document.detected_years or [None])[0],
+            "dynasty": document.dynasty,
+            "geographical_region": document.geographical_region,
+            "quality_score": document.quality_score,
+            "content_hash": chunk.content_hash,
+            "document_content_hash": (document.metadata_json or {}).get("content_hash"),
+            "revision_id": chunk.revision_id,
+            "char_start": chunk.char_start,
+            "char_end": chunk.char_end,
+            "token_start": chunk.token_start,
+            "token_end": chunk.token_end,
+            "token_count": chunk.token_count,
+            "embedding_backend": self.embedder.backend,
+            "embedding_model_id": chunk.embedding_model_id or self.embedder.model_name,
+            "embedding_dimension": chunk.embedding_dimension or self.embedder.get_dimension(),
+            "embedding_version": chunk.embedding_version or self.embedder.version,
+            "embedding_normalize": self.embedder.normalize,
+            "embedded_at": chunk.embedded_at.isoformat() if chunk.embedded_at else None,
+        }
 
     def _write_content_files(
         self,
@@ -596,12 +758,38 @@ class IngestService:
         canonical_url = url if not url.startswith("file://") else None
         return {
             "content_hash": self.content_hash(markdown),
+            "canonical_text_hash": self.content_hash(markdown),
             "raw_html_hash": self.content_hash(html) if html else None,
             "canonical_url_hash": self.content_hash(canonical_url or url),
             "hash_algorithm": "sha256_normalized_whitespace",
             "fingerprint_version": "2026-07-03",
             "crawl_at": datetime.now(timezone.utc).isoformat(),
         }
+
+    @staticmethod
+    def _parse_timestamp(value: Any) -> datetime | None:
+        if not value:
+            return None
+        if isinstance(value, datetime):
+            return value
+        try:
+            return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        except ValueError:
+            try:
+                return parsedate_to_datetime(str(value))
+            except (TypeError, ValueError):
+                return None
+
+    def _apply_document_provenance(self, document: Document, metadata: dict[str, Any]) -> None:
+        document.page_id = str(metadata["page_id"]) if metadata.get("page_id") else None
+        document.revision_id = str(metadata.get("revision_id") or metadata.get("content_hash"))
+        document.revision_timestamp = self._parse_timestamp(metadata.get("revision_timestamp"))
+        document.retrieved_at = self._parse_timestamp(metadata.get("retrieved_at") or metadata.get("crawl_at"))
+        document.is_truncated = bool(metadata.get("is_truncated", False))
+        document.truncation_reason = metadata.get("truncation_reason")
+        document.original_size_bytes = metadata.get("original_size_bytes")
+        document.raw_html_hash = metadata.get("raw_html_hash")
+        document.canonical_text_hash = metadata.get("canonical_text_hash") or metadata.get("content_hash")
 
     def _chunk_heading_path(self, document_title: str, section_title: str | None) -> list[str]:
         """Build a minimal heading path for citation and retrieval metadata."""
@@ -619,8 +807,13 @@ class IngestService:
         source_label: str,
     ) -> bool:
         """Approve only documents whose chunks reached both retrieval indexes."""
-        passed = chunks_count > 0 and indexed.get("vector") is True and indexed.get("bm25") is True
-        document.status = "approved" if passed else "indexing_failed"
+        passed = (
+            chunks_count > 0
+            and indexed.get("vector") is True
+            and indexed.get("bm25") is True
+            and indexed.get("reconciled") is True
+        )
+        document.status = "approved" if passed else "index_failed"
         if passed:
             job.add_log(f"{source_label} index coverage gate passed", "info")
         else:

@@ -399,6 +399,62 @@ class TestCircuitBreaker:
         assert result == "fallback"
         assert fallback_called is True
 
+    @pytest.mark.asyncio
+    async def test_half_open_success_closes_recovered_circuit(self):
+        """A successful recovery probe must close the stored circuit state."""
+        circuit_breaker = CircuitBreaker(
+            "recovering-service",
+            CircuitBreakerConfig(
+                failure_threshold=1,
+                success_threshold=1,
+                timeout_seconds=60,
+            ),
+        )
+
+        async def failing_op():
+            raise RuntimeError("invalid_request")
+
+        with pytest.raises(RuntimeError):
+            await circuit_breaker.execute(failing_op)
+
+        assert circuit_breaker._state.value == "open"
+        circuit_breaker._metrics.last_failure_time = 0
+
+        async def success_op():
+            return "recovered"
+
+        assert await circuit_breaker.execute(success_op) == "recovered"
+        assert circuit_breaker._state.value == "closed"
+
+    @pytest.mark.asyncio
+    async def test_completed_half_open_probe_releases_capacity(self):
+        """Half-open limits track active probes, not all probes ever attempted."""
+        circuit_breaker = CircuitBreaker(
+            "recovering-service",
+            CircuitBreakerConfig(
+                failure_threshold=1,
+                success_threshold=2,
+                timeout_seconds=60,
+                half_open_max_calls=1,
+            ),
+        )
+
+        async def failing_op():
+            raise RuntimeError("invalid_request")
+
+        with pytest.raises(RuntimeError):
+            await circuit_breaker.execute(failing_op)
+
+        circuit_breaker._metrics.last_failure_time = 0
+
+        async def success_op():
+            return "probe-ok"
+
+        assert await circuit_breaker.execute(success_op) == "probe-ok"
+        can_execute, reason = await circuit_breaker.can_execute()
+
+        assert can_execute is True, reason
+
 
 class TestFallbackChain:
     """Tests for FallbackChain class."""

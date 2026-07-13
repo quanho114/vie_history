@@ -8,11 +8,21 @@ from uuid import uuid4
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import re
+import unicodedata
+
 from app.core.logging import get_logger
 from app.models.project import Project, ProjectMember, ProjectSource
-from app.services.wiki.wiki_service import _slugify_basic
 
 logger = get_logger("project_service")
+
+
+def _slugify_basic(text: str) -> str:
+    """ASCII-ish slug for project names (no wiki dependency)."""
+    normalized = unicodedata.normalize("NFKD", text or "")
+    ascii_text = normalized.encode("ascii", "ignore").decode("ascii")
+    slug = re.sub(r"[^a-zA-Z0-9]+", "-", ascii_text).strip("-").lower()
+    return slug or "project"
 
 
 class ProjectService:

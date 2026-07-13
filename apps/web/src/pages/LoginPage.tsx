@@ -7,6 +7,7 @@ import { apiUrl } from "@/lib/api/base";
 import { cn } from "@/lib/utils/cn";
 import type { User as AuthUser } from "@/types";
 import { VietnamMap, PROVINCES_DATA } from "@/components/ui/VietnamMap";
+import { SpikeMarkLogo } from "@/components/ui";
 import { LogIn, Loader2, Mail, Lock, User, Sparkles, BookOpen, ShieldCheck, History, ArrowRight, Check, Eye, EyeOff } from "lucide-react";
 
 /* ========================================
@@ -38,38 +39,7 @@ function useFocusTrap(ref: React.RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
-/* ========================================
-   Spike-mark SVG Logo (Anthropic style)
-   ======================================== */
 
-function SpikeMarkLogo({ size = 32, className = "" }: { size?: number; className?: string }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 100 100"
-      fill="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
-      {/* Central Star - Shining Gold at the heart of the Lotus */}
-      <polygon points="50,42 52.5,50 60,50 54,55 56,62 50,58 44,62 46,55 40,50 47.5,50" fill="#f5c542" />
-      {/* Central Petal */}
-      <path d="M 50 15 C 44 32, 44 65, 50 82 C 56 65, 56 32, 50 15 Z" />
-      {/* Inner Left Petal */}
-      <path d="M 46 82 C 38 65, 28 42, 33 26 C 39 23, 44 48, 46 82 Z" />
-      {/* Inner Right Petal */}
-      <path d="M 54 82 C 62 65, 72 42, 67 26 C 61 23, 56 48, 54 82 Z" />
-      {/* Outer Left Petal */}
-      <path d="M 42 82 C 26 70, 10 52, 16 35 C 24 30, 34 55, 42 82 Z" />
-      {/* Outer Right Petal */}
-      <path d="M 58 82 C 74 70, 90 52, 84 35 C 76 30, 66 55, 58 82 Z" />
-      {/* Supporting Bottom Leaves */}
-      <path d="M 40 84 C 20 88, 12 88, 6 82 C 14 74, 30 74, 40 84 Z" opacity="0.8" />
-      <path d="M 60 84 C 80 88, 88 88, 94 82 C 86 74, 70 74, 60 84 Z" opacity="0.8" />
-    </svg>
-  );
-}
 
 const slideVariants = {
   enter: (direction: number) => ({
@@ -365,8 +335,8 @@ export function LoginPage() {
 
         {/* Top brand */}
         <div className="flex items-center gap-3 z-10">
-          <div className="w-10 h-10 rounded-xl bg-[#cc785c]/10 flex items-center justify-center border border-[#cc785c]/20 text-[#cc785c]">
-            <SpikeMarkLogo size={20} />
+          <div className="w-12 h-12 rounded-xl bg-[#cc785c]/10 flex items-center justify-center border border-[#cc785c]/20 text-[#cc785c]">
+            <SpikeMarkLogo size={28} />
           </div>
           <div className="flex flex-col">
             <span className="font-serif text-lg tracking-wide font-medium leading-none text-[#2D2A26]">HistoriAI</span>
@@ -447,8 +417,8 @@ export function LoginPage() {
         {/* Top bar with mobile logo */}
         <div className="flex items-center justify-between z-10 md:justify-end">
           <div className="flex items-center gap-2 md:hidden">
-            <div className="w-8 h-8 rounded-lg bg-[#cc785c]/10 flex items-center justify-center text-[#cc785c]">
-              <SpikeMarkLogo size={16} />
+            <div className="w-10 h-10 rounded-lg bg-[#cc785c]/10 flex items-center justify-center text-[#cc785c]">
+              <SpikeMarkLogo size={22} />
             </div>
             <span className="font-serif text-md tracking-wide font-medium text-[#2D2A26]">HistoriAI</span>
           </div>
@@ -1128,7 +1098,7 @@ export function LoginPage() {
                 className="absolute inset-1.5 rounded-full border border-dashed border-[#cc785c]/20 animate-spin"
                 style={{ animationDuration: '4s', animationDirection: 'reverse' }}
               />
-              <SpikeMarkLogo size={32} className="text-[#cc785c] animate-pulse" />
+              <SpikeMarkLogo size={44} className="text-[#cc785c] animate-pulse" />
             </div>
 
             <div className="space-y-4 w-full">

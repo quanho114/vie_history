@@ -5,6 +5,8 @@ import { useAuthStore } from "@/stores/authStore";
 import { cn } from "@/lib/utils/cn";
 import { t } from "@/lib/services/i18n";
 import { authApi } from "@/lib/services/api";
+import { hasUsableApiKey } from "@/lib/services/modelDetection";
+import { SpikeMarkLogo } from "@/components/ui";
 import {
   PlusCircle,
   Plus,
@@ -124,39 +126,6 @@ function IconDots({ className = "" }: { className?: string }) {
   );
 }
 
-/* ========================================
-   Spike-mark SVG Logo (Anthropic style)
-   ======================================== */
-
-function SpikeMarkLogo({ size = 18, className = "" }: { size?: number; className?: string }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 100 100"
-      fill="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
-      {/* Central Star - Shining Gold at the heart of the Lotus */}
-      <polygon points="50,42 52.5,50 60,50 54,55 56,62 50,58 44,62 46,55 40,50 47.5,50" fill="#f5c542" />
-      {/* Central Petal */}
-      <path d="M 50 15 C 44 32, 44 65, 50 82 C 56 65, 56 32, 50 15 Z" fill="currentColor" />
-      {/* Inner Left Petal */}
-      <path d="M 46 82 C 38 65, 28 42, 33 26 C 39 23, 44 48, 46 82 Z" fill="currentColor" />
-      {/* Inner Right Petal */}
-      <path d="M 54 82 C 62 65, 72 42, 67 26 C 61 23, 56 48, 54 82 Z" fill="currentColor" />
-      {/* Outer Left Petal */}
-      <path d="M 42 82 C 26 70, 10 52, 16 35 C 24 30, 34 55, 42 82 Z" fill="currentColor" />
-      {/* Outer Right Petal */}
-      <path d="M 58 82 C 74 70, 90 52, 84 35 C 76 30, 66 55, 58 82 Z" fill="currentColor" />
-      {/* Supporting Bottom Leaves */}
-      <path d="M 40 84 C 20 88, 12 88, 6 82 C 14 74, 30 74, 40 84 Z" fill="currentColor" opacity="0.8" />
-      <path d="M 60 84 C 80 88, 88 88, 94 82 C 86 74, 70 74, 60 84 Z" fill="currentColor" opacity="0.8" />
-    </svg>
-  );
-}
-
 function IconTaiLieu({ className = "" }: { className?: string }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -254,7 +223,9 @@ function ModelChecklist({
     return (
       <div className="mt-3.5 border border-dashed border-hairline/65 rounded-xl p-4 bg-surface-soft/10 dark:bg-stone-850/30 flex flex-col items-center justify-center text-center gap-3">
         <span className="text-[12px] text-muted leading-relaxed max-w-[280px]">
-          Chưa quét thấy mô hình nào. Hãy đảm bảo API Key/URL kết nối chính xác. Hệ thống sẽ tự động quét nền hoặc bấm nút dưới để quét thủ công.
+          {provider === "ollama"
+            ? "Chưa quét thấy mô hình nào. Hãy kiểm tra URL Ollama rồi quét lại."
+            : "Nhập API key mới, kiểm tra URL kết nối rồi bấm nút bên dưới để quét mô hình."}
         </span>
         {onDetectModels && (
           <button
@@ -481,21 +452,42 @@ export function Sidebar({
   const [ollamaSearch, setOllamaSearch] = useState("");
   const [routerSearch, setRouterSearch] = useState("");
 
+  const clearDetectedModels = (provider: "openai" | "9router") => {
+    if (provider === "openai") {
+      setDetectedModelsOpenai([]);
+      setSelectedModelsOpenai(null);
+      localStorage.removeItem("detected_models_openai");
+      localStorage.removeItem("selected_models_openai");
+      return;
+    }
+
+    setDetectedModelsRouter([]);
+    setSelectedModelsRouter(null);
+    localStorage.removeItem("detected_models_9router");
+    localStorage.removeItem("selected_models_9router");
+  };
+
   const handleDetectModels = async (provider: string) => {
+    let key = "";
+    let url = "";
+    if (provider === "openai") {
+      key = openaiKey;
+      url = openaiBaseUrl;
+    } else if (provider === "9router") {
+      key = routerKey;
+      url = routerUrl;
+    } else if (provider === "ollama") {
+      url = ollamaUrl;
+    }
+
+    if ((provider === "openai" || provider === "9router") && !hasUsableApiKey(key)) {
+      clearDetectedModels(provider);
+      setToast({ type: "error", message: "Vui lòng nhập API key mới trước khi quét mô hình." });
+      return;
+    }
+
     setDetectingModels(true);
     try {
-      let key = "";
-      let url = "";
-      if (provider === "openai") {
-        key = openaiKey;
-        url = openaiBaseUrl;
-      } else if (provider === "9router") {
-        key = routerKey;
-        url = routerUrl;
-      } else if (provider === "ollama") {
-        url = ollamaUrl;
-      }
-
       const res = await authApi.detectModels(provider, key, url);
       if (res && res.models && res.models.length > 0) {
         const filteredModels = res.models.filter((m) => !m.includes("3.7"));
@@ -531,31 +523,12 @@ export function Sidebar({
     }
   };
 
-  // Background auto-detection of models when credentials change
+  // Ollama does not use an API key, so it can still be discovered automatically.
   useEffect(() => {
     if (!settingsOpen) return;
 
     const timer = setTimeout(async () => {
-      if (activeProvider === "openai") {
-        if (!openaiKey || openaiKey.trim() === "") return;
-        try {
-          const res = await authApi.detectModels("openai", openaiKey, openaiBaseUrl);
-          if (res && res.models && res.models.length > 0) {
-            const filteredModels = res.models.filter((m) => !m.includes("3.7"));
-            if (filteredModels.length > 0) {
-              setDetectedModelsOpenai(filteredModels);
-              localStorage.setItem("detected_models_openai", JSON.stringify(filteredModels));
-              const currentModel = localStorage.getItem("openai_model");
-              if (!currentModel || currentModel.includes("3.7") || !filteredModels.includes(currentModel)) {
-                localStorage.setItem("openai_model", filteredModels[0]);
-              }
-              window.dispatchEvent(new Event("llm_settings_changed"));
-            }
-          }
-        } catch (e) {
-          console.warn("Background OpenAI model detection failed:", e);
-        }
-      } else if (activeProvider === "ollama") {
+      if (activeProvider === "ollama") {
         if (!ollamaUrl || ollamaUrl.trim() === "") return;
         try {
           const res = await authApi.detectModels("ollama", "", ollamaUrl);
@@ -574,25 +547,6 @@ export function Sidebar({
         } catch (e) {
           console.warn("Background Ollama model detection failed:", e);
         }
-      } else if (activeProvider === "9router") {
-        if (!routerKey || routerKey.trim() === "") return;
-        try {
-          const res = await authApi.detectModels("9router", routerKey, routerUrl);
-          if (res && res.models && res.models.length > 0) {
-            const filteredModels = res.models.filter((m) => !m.includes("3.7"));
-            if (filteredModels.length > 0) {
-              setDetectedModelsRouter(filteredModels);
-              localStorage.setItem("detected_models_9router", JSON.stringify(filteredModels));
-              const currentModel = localStorage.getItem("router_model");
-              if (!currentModel || currentModel.includes("3.7") || !filteredModels.includes(currentModel)) {
-                localStorage.setItem("router_model", filteredModels[0]);
-              }
-              window.dispatchEvent(new Event("llm_settings_changed"));
-            }
-          }
-        } catch (e) {
-          console.warn("Background 9Router model detection failed:", e);
-        }
       }
     }, 1000);
 
@@ -600,11 +554,7 @@ export function Sidebar({
   }, [
     settingsOpen,
     activeProvider,
-    openaiKey,
-    openaiBaseUrl,
     ollamaUrl,
-    routerKey,
-    routerUrl
   ]);
 
   // Synchronize component state with store whenever modal opens or user profile changes
@@ -613,6 +563,9 @@ export function Sidebar({
       setUsername(user.username || "");
       setEmail(user.email || "");
       setPassword(""); // Clear password field on load
+      setRouterSearch("");
+      setOpenaiSearch("");
+      setOllamaSearch("");
 
       const s = user.settings || {};
       setActiveProvider(s.active_provider || localStorage.getItem("active_provider") || "gemini");
@@ -631,7 +584,15 @@ export function Sidebar({
       setOllamaModel(s.ollama_model || localStorage.getItem("ollama_model") || "llama3");
 
       setRouterKey(s.router_key !== undefined ? s.router_key : (localStorage.getItem("router_key") || ""));
-      setRouterModel(s.router_model !== undefined ? s.router_model : (localStorage.getItem("router_model") || "auto"));
+      
+      // Sanitization: Clear mock/test model values from local state and localStorage
+      let rModel = s.router_model !== undefined ? s.router_model : (localStorage.getItem("router_model") || "auto");
+      if (rModel === "qwen-web/qwen3.7-max" || rModel === "cx/gpt-5.5-review") {
+        rModel = "auto";
+        localStorage.setItem("router_model", "auto");
+      }
+      setRouterModel(rModel);
+
       setRouterUrl(s.router_url || localStorage.getItem("router_url") || "http://localhost:20128/v1");
 
       setRagMode(s.rag_mode || localStorage.getItem("rag_mode") || "hybrid");
@@ -927,7 +888,7 @@ export function Sidebar({
           <div className="px-5 py-4 flex items-center justify-between flex-shrink-0">
             {/* App Name */}
             <div className="flex items-center gap-2.5">
-              <SpikeMarkLogo size={22} className="text-[#D4AF37]" />
+              <SpikeMarkLogo size={28} className="text-[#D4AF37]" />
               <span className="font-semibold text-xl text-[#1C2120]" style={{ fontFamily: "var(--font-heading)" }}>
                 HistoriAI
               </span>
@@ -964,7 +925,7 @@ export function Sidebar({
               </button>
             ) : (
               <div className="w-9 h-9 flex items-center justify-center">
-                <SpikeMarkLogo size={24} className="text-[#D4AF37]" />
+                <SpikeMarkLogo size={28} className="text-[#D4AF37]" />
               </div>
             )}
           </div>
@@ -1641,7 +1602,10 @@ export function Sidebar({
                                 type={showApiKey ? "text" : "password"}
                                 placeholder="sk-proj-..."
                                 value={openaiKey}
-                                onChange={(e) => setOpenAIKey(e.target.value)}
+                                onChange={(e) => {
+                                  setOpenAIKey(e.target.value);
+                                  clearDetectedModels("openai");
+                                }}
                                 className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-10 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
                               />
                               <button
@@ -1667,13 +1631,13 @@ export function Sidebar({
                           <div className="flex items-center justify-between text-[13px] border border-hairline/40 rounded-xl p-3 bg-surface-soft/10 dark:bg-stone-850/10">
                             <span className="font-semibold text-body-strong">Mô hình đang chạy:</span>
                             <span className="font-mono text-[12px] font-bold bg-[#cc785c]/10 text-[#cc785c] px-2 py-0.5 rounded">
-                              {openaiModel || "Chưa chọn (auto)"}
+                              {hasUsableApiKey(openaiKey) ? (openaiModel || "Chưa chọn (auto)") : "Chưa nhập API key"}
                             </span>
                           </div>
 
                           <ModelChecklist
                             provider="openai"
-                            models={detectedModelsOpenai}
+                            models={hasUsableApiKey(openaiKey) ? detectedModelsOpenai : []}
                             selectedModels={selectedModelsOpenai}
                             setSelectedModels={setSelectedModelsOpenai}
                             searchVal={openaiSearch}
@@ -1775,7 +1739,10 @@ export function Sidebar({
                                 type={showApiKey ? "text" : "password"}
                                 placeholder="sk-..."
                                 value={routerKey}
-                                onChange={(e) => setRouterKey(e.target.value)}
+                                onChange={(e) => {
+                                  setRouterKey(e.target.value);
+                                  clearDetectedModels("9router");
+                                }}
                                 className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-10 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
                               />
                               <button
@@ -1801,13 +1768,13 @@ export function Sidebar({
                           <div className="flex items-center justify-between text-[13px] border border-hairline/40 rounded-xl p-3 bg-surface-soft/10 dark:bg-stone-850/10">
                             <span className="font-semibold text-body-strong">Mô hình đang chạy:</span>
                             <span className="font-mono text-[12px] font-bold bg-[#cc785c]/10 text-[#cc785c] px-2 py-0.5 rounded">
-                              {routerModel || "Chưa chọn (auto)"}
+                              {hasUsableApiKey(routerKey) ? (routerModel || "Chưa chọn (auto)") : "Chưa nhập API key"}
                             </span>
                           </div>
 
                           <ModelChecklist
                             provider="9router"
-                            models={detectedModelsRouter}
+                            models={hasUsableApiKey(routerKey) ? detectedModelsRouter : []}
                             selectedModels={selectedModelsRouter}
                             setSelectedModels={setSelectedModelsRouter}
                             searchVal={routerSearch}

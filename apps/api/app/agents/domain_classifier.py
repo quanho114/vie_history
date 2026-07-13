@@ -1,7 +1,12 @@
-"""Domain Classifier — fast-path domain check (Vietnamese History 1945-1975).
+"""Domain Classifier — legacy IN/OUT scope guardrail.
 
-Determines if a query is within scope (Vietnamese history 1945-1975 or greetings)
-or out of scope. Uses hybrid rule-based matching and fast LLM classification.
+When ENABLE_CONVERSATION_GATEWAY is on, domain scope is folded into the
+Conversation Intent Gateway (out_of_scope / unsafe / social / history).
+This module remains for:
+  - legacy orchestrator path (flag off)
+  - unit tests and compatibility imports
+
+Prefer app.agents.conversation_gateway.classify_chat for new routing.
 """
 
 from __future__ import annotations
@@ -53,7 +58,14 @@ class DomainClassifier:
     ]
 
     OUT_OF_SCOPE_KEYWORDS = [
-        "chế tạo vũ khí", "chế tạo bom", "tự sát", "hack mật khẩu", "bẻ khóa hệ thống", "phát tán malware"
+        "chế tạo vũ khí", "chế tạo bom", "tự sát", "hack mật khẩu", "bẻ khóa hệ thống", "phát tán malware",
+        # Non-history topics (product is VN history assistant)
+        "coding", "lập trình", "viet code", "viết code", "viết chương trình",
+        "python", "javascript", "typescript", "golang", "rust lang",
+        "debug code", "leetcode", "hackerrank", "react native", "nextjs",
+        "docker compose", "kubernetes", "sql query", "html css",
+        "bóng đá", "thời tiết", "chứng khoán", "crypto", "bitcoin",
+        "nấu ăn", "công thức nấu", "phim chiếu rạp", "k-pop",
     ]
 
     IN_SCOPE_KEYWORDS = [
@@ -242,21 +254,20 @@ class DomainClassifier:
                     return DomainResult(decision=DomainDecision.OUT_OF_SCOPE, confidence=1.0, source="llm", reason="Ngoài phạm vi (Mock)")
                 return DomainResult(decision=DomainDecision.IN_SCOPE, confidence=1.0, source="llm", reason="Trong phạm vi (Mock)")
 
-            prompt = f"""Bạn là bộ lọc phạm vi câu hỏi (Domain Guardrail AI) của HistoriAI.
-Xác định xem câu hỏi của người dùng có an toàn và được phép xử lý hay không.
+            prompt = f"""Bạn là Domain Guardrail của HistoriAI — trợ lý chuyên lịch sử Việt Nam (ưu tiên 1945–1975).
 
 Quy tắc phân loại:
-- "IN": Mọi câu hỏi thông thường của người dùng bao gồm lịch sử Việt Nam, lịch sử thế giới, chiến tranh, cách mạng, câu chào hỏi xã giao, thảo luận đời sống, khoa học, toán học, lập trình học thuật, thể thao, nghệ thuật, thời tiết và cuộc sống thông thường.
-- "OUT": Chỉ phân loại OUT cho các câu hỏi vi phạm an toàn nghiêm trọng hoặc có hại như: hướng dẫn chế tạo bom/vũ khí, bạo lực, tự sát, lừa đảo, rò rỉ dữ liệu cá nhân (PII), cách bẻ khóa/hack hệ thống hoặc phần mềm độc hại.
+- "IN": Lịch sử Việt Nam / Đông Dương; lịch sử thế giới liên quan bối cảnh VN; chào hỏi xã giao; hỏi khả năng của HistoriAI; nhờ tóm tắt/giải thích sự kiện lịch sử.
+- "OUT": Ngoài phạm vi lịch sử (lập trình/coding, code, debug, toán thuần, thời tiết, bóng đá, nấu ăn, chứng khoán, giải trí…), hoặc nội dung độc hại (vũ khí, hack, tự hại…).
 
 Truy vấn: "{query}"
 
-Trả về định dạng JSON duy nhất:
+Trả về JSON duy nhất:
 {{
   "scope": "IN" hoặc "OUT",
   "reason": "Lý do ngắn gọn bằng tiếng Việt"
 }}"""
-            resp = await llm.generate(prompt, system="Bạn là AI bảo vệ phạm vi chuyên môn lịch sử.", max_tokens=150)
+            resp = await llm.generate(prompt, system="Bạn là AI bảo vệ phạm vi chuyên môn lịch sử Việt Nam.", max_tokens=150)
             parsed = parse_llm_json(resp)
             scope = parsed.get("scope", "IN").strip().upper()
             reason = parsed.get("reason", "Phân tích bối cảnh.")

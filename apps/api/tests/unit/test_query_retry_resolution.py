@@ -34,7 +34,9 @@ def test_reusable_history_query_requires_history_signal() -> None:
 
 
 @pytest.mark.asyncio
-async def test_resolve_effective_query_uses_previous_history_query() -> None:
+async def test_resolve_effective_query_uses_previous_history_query(monkeypatch) -> None:
+    monkeypatch.setattr("app.core.config.settings.ENABLE_CONVERSATION_GATEWAY", False)
+
     class Result:
         def scalars(self):
             return self
@@ -55,7 +57,9 @@ async def test_resolve_effective_query_uses_previous_history_query() -> None:
 
 
 @pytest.mark.asyncio
-async def test_resolve_followup_search_uses_previous_history_query() -> None:
+async def test_resolve_followup_search_uses_previous_history_query(monkeypatch) -> None:
+    monkeypatch.setattr("app.core.config.settings.ENABLE_CONVERSATION_GATEWAY", False)
+
     class Result:
         def scalars(self):
             return self
@@ -73,3 +77,12 @@ async def test_resolve_followup_search_uses_previous_history_query() -> None:
 
     assert "chiến tranh thế giới thứ nhất" in effective
     assert "web_search" in effective
+
+
+@pytest.mark.asyncio
+async def test_gateway_enabled_skips_route_level_rewrite(monkeypatch) -> None:
+    monkeypatch.setattr("app.core.config.settings.ENABLE_CONVERSATION_GATEWAY", True)
+    db = AsyncMock()
+    effective = await resolve_effective_query("làm lại", "session-1", db)
+    assert effective == "làm lại"
+    db.execute.assert_not_called()

@@ -70,16 +70,22 @@ def _resolve_and_set_llm_context(headers, current_user) -> list:
     llm_temp_val = headers.get("x-llm-temperature")
 
     # Resolve masked keys from database settings if current_user has them
-    settings = current_user.settings if (current_user and hasattr(current_user, "settings")) else {}
-    if settings:
+    user_settings = current_user.settings if (current_user and hasattr(current_user, "settings")) else {}
+    logger.info("DEBUG_HEADERS_INCOMING", active_provider=active_provider, gemini_key_mask=gemini_key, router_key_mask=router_key)
+    if user_settings:
         if gemini_key in ("••••••••", "********"):
-            gemini_key = settings.get("gemini_key")
+            gemini_key = user_settings.get("gemini_key")
         if groq_key in ("••••••••", "********"):
-            groq_key = settings.get("groq_key")
+            groq_key = user_settings.get("groq_key")
         if openai_key in ("••••••••", "********"):
-            openai_key = settings.get("openai_key")
+            openai_key = user_settings.get("openai_key")
         if router_key in ("••••••••", "********"):
-            router_key = settings.get("router_key")
+            router_key = user_settings.get("router_key")
+    logger.info(
+        "DEBUG_HEADERS_RESOLVED",
+        gemini_key_len=len(gemini_key) if gemini_key else 0,
+        router_key_len=len(router_key) if router_key else 0,
+    )
 
     header_map = [
         ("x-active-provider", active_provider_var, active_provider),
@@ -199,7 +205,16 @@ async def resolve_effective_query(
     session_id: str,
     db: AsyncSession,
 ) -> str:
-    """Resolve short follow-up commands to the latest meaningful user query in the session."""
+    """Resolve short follow-up commands to the latest meaningful user query in the session.
+
+    When Conversation Intent Gateway is enabled, resolution is owned by the gateway
+    (context_resolver). Route layer returns the raw query unchanged.
+    """
+    from app.core.config import settings
+
+    if getattr(settings, "ENABLE_CONVERSATION_GATEWAY", False):
+        return request_query
+
     is_retry = _is_retry_query(request_query)
     is_followup_search = _is_followup_search_query(request_query)
     if not is_retry and not is_followup_search:
@@ -377,6 +392,8 @@ async def query_stream(
 
             effective_query = await resolve_effective_query(request.query, session.id, db)
 
+            stream_error: str | None = None
+
             async for event in agent.answer_stream(
                 query=effective_query,
                 db=db,
@@ -388,20 +405,43 @@ async def query_stream(
                 if event_type == "stage":
                     yield _event({"type": "stage", "stage": event["stage"]})
                 elif event_type == "token":
-                    token_text = event["token"]
-                    final_answer_parts.append(token_text)
-                    yield _event({"type": "token", "token": token_text})
+                    token_text = event.get("token") or ""
+                    if token_text:
+                        final_answer_parts.append(token_text)
+                        yield _event({"type": "token", "token": token_text})
                 elif event_type == "citations":
-                    citations = event["citations"]
+                    citations = event.get("citations") or []
                 elif event_type == "trace":
-                    trace = event["trace"]
+                    trace = event.get("trace") or {}
                     intent = trace.get("intent", intent)
                 elif event_type == "trace_step":
                     yield _event({"type": "trace_step", "step": event["step"]})
+                elif event_type == "error":
+                    # Must forward — previously dropped, causing empty chat bubbles
+                    stream_error = str(event.get("error") or "LLM provider request failed")
+                    yield _event({"type": "error", "error": stream_error})
                 elif event_type == "done":
                     pass
 
-            final_answer = "".join(final_answer_parts)
+            if stream_error:
+                try:
+                    from app.core.metrics import QUERY_TOTAL
+                    QUERY_TOTAL.labels(intent=intent or "unknown", status="error").inc()
+                except Exception:
+                    pass
+                return
+
+            final_answer = "".join(final_answer_parts).strip()
+
+            # Never finish "successfully" with an empty assistant body
+            if not final_answer:
+                yield _event(
+                    {
+                        "type": "error",
+                        "error": "Mô hình AI không trả về nội dung. Vui lòng thử lại.",
+                    }
+                )
+                return
 
             if not message_id:
                 assistant_message = Message(
@@ -417,10 +457,11 @@ async def query_stream(
                 await db.refresh(assistant_message)
                 message_id = assistant_message.id
 
-            yield _event({"type": "message", "message_id": message_id})
+            yield _event({"type": "message", "message_id": message_id, "answer": final_answer})
             yield _event({"type": "citations", "citations": citations})
             yield _event({"type": "trace", "trace": trace})
-            yield _event({"type": "done"})
+            # Include full answer so FE can recover if token events were lost
+            yield _event({"type": "done", "answer": final_answer})
 
             # Record metrics (best-effort)
             try:

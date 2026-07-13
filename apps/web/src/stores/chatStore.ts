@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import type { Session, Message } from "@/types"
 import { sessionsApi, queryApi } from "@/lib/services/api"
+import { humanizeTraceItem } from "@/lib/utils/traceLabels"
 
 interface ChatState {
   sessions: Session[]
@@ -155,6 +156,7 @@ export const useChatStore = create<ChatState>()((set, get) => ({
             set({ currentStage: (data.stage ?? data.data ?? null) as string | null })
           } else if (data.type === "token") {
             const token = (data.token ?? data.data ?? "") as string
+            if (!token) return
             set((state) => ({
               streamingContent: state.streamingContent + token,
               messages: {
@@ -168,15 +170,53 @@ export const useChatStore = create<ChatState>()((set, get) => ({
             }))
           } else if (data.type === "message") {
             const messageId = data.message_id as string | undefined
-            if (messageId) {
-              set((state) => ({
-                messages: {
-                  ...state.messages,
-                  [sessionId!]: (state.messages[sessionId!] || []).map((message) =>
-                    message.id === assistantMessageId ? { ...message, id: messageId } : message
-                  ),
-                },
-              }))
+            const fullAnswer = typeof data.answer === "string" ? data.answer : ""
+            set((state) => ({
+              messages: {
+                ...state.messages,
+                [sessionId!]: (state.messages[sessionId!] || []).map((message) => {
+                  if (message.id !== assistantMessageId) return message
+                  // Recover full answer if token stream was partial/empty
+                  const nextContent =
+                    fullAnswer && fullAnswer.length >= (message.content || "").length
+                      ? fullAnswer
+                      : message.content
+                  return {
+                    ...message,
+                    id: messageId || message.id,
+                    content: nextContent,
+                  }
+                }),
+              },
+              streamingContent:
+                fullAnswer && fullAnswer.length >= (state.streamingContent || "").length
+                  ? fullAnswer
+                  : state.streamingContent,
+            }))
+          } else if (data.type === "done") {
+            // Recover full answer if tokens were dropped/partial (SSE edge cases)
+            const fullAnswer = typeof data.answer === "string" ? data.answer.trim() : ""
+            if (fullAnswer) {
+              set((state) => {
+                const list = state.messages[sessionId!] || []
+                const lastAssistant = [...list].reverse().find((m) => m.role === "assistant")
+                return {
+                  streamingContent:
+                    fullAnswer.length >= (state.streamingContent || "").length
+                      ? fullAnswer
+                      : state.streamingContent,
+                  messages: {
+                    ...state.messages,
+                    [sessionId!]: list.map((message) => {
+                      const isTarget =
+                        message.id === assistantMessageId || message.id === lastAssistant?.id
+                      if (!isTarget) return message
+                      if ((message.content || "").length >= fullAnswer.length) return message
+                      return { ...message, content: fullAnswer }
+                    }),
+                  },
+                }
+              })
             }
           } else if (data.type === "citations") {
             const citations = (data.citations ?? data.data ?? []) as Message["citations"]
@@ -195,26 +235,54 @@ export const useChatStore = create<ChatState>()((set, get) => ({
               },
             }))
           } else if (data.type === "trace_step") {
-            // Incremental step: append or update this single step
-            const step = data.step as { agent: string; action: string; status: string }
-            if (step?.agent) {
+            // Incremental step → human-readable Vietnamese labels
+            const raw = (data.step ?? {}) as {
+              agent?: string
+              action?: string
+              status?: string
+              event?: string
+              details?: unknown
+            }
+            const human = humanizeTraceItem(raw)
+            if (human.agent) {
+              const step = {
+                agent: human.agent,
+                action: human.action,
+                status: human.status || "success",
+              }
               set((state) => {
                 const current = state.liveTrace || []
                 const last = current[current.length - 1]
-                
+
                 // If the last step was pending and is for the same agent (roughly), replace it
-                if (last && last.status === "pending" && (last.agent === step.agent || step.agent.includes(last.agent))) {
+                if (
+                  last &&
+                  last.status === "pending" &&
+                  (last.agent === step.agent ||
+                    (typeof last.agent === "string" &&
+                      step.agent.includes(last.agent)))
+                ) {
                   return { liveTrace: [...current.slice(0, -1), step] }
                 }
-                
+
                 return { liveTrace: [...current, step] }
               })
             }
           } else if (data.type === "trace") {
             const trace = (data.trace ?? data.data ?? null) as Message["trace"]
-            // Sync full cumulative trace to keep liveTrace in order
+            // Sync full cumulative trace; humanize for end users
             if (trace?.agent_trace) {
-              set({ liveTrace: trace.agent_trace as Array<{ agent: string; action: string; status: string }> })
+              const normalized = (trace.agent_trace as Array<Record<string, unknown>>).map(
+                (row) => {
+                  const human = humanizeTraceItem(row)
+                  return {
+                    agent: human.agent,
+                    action: human.action,
+                    status: human.status || "success",
+                  }
+                }
+              )
+              set({ liveTrace: normalized })
             }
             set((state) => ({
               messages: {

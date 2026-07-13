@@ -66,7 +66,10 @@ class QueryService:
         use_hyde: bool = True,
     ):
         self.embedder = embedder or Embedder()
-        self.vector_search = vector_search or VectorSearch()
+        self.vector_search = vector_search or VectorSearch(
+            collection_name=settings.QDRANT_ACTIVE_ALIAS,
+            ensure_collection=False,
+        )
         self.meili_bm25 = meili_bm25
         self.reranker = reranker
         self.fusion = fusion or FusionSearch(rrf_k=60)
@@ -250,6 +253,17 @@ class QueryService:
         )
 
         if not fused:
+            # Chat attachment path: if Qdrant/Meili miss but Postgres has chunks
+            # for this document_id, fall back so "file này nói về gì" still works.
+            doc_fallback = await self._sql_document_fallback(query, filters, effective_top_k)
+            if doc_fallback:
+                logger.warning(
+                    "hybrid_search_sql_document_fallback",
+                    query=query[:30],
+                    document_id=(filters or {}).get("document_id"),
+                    n=len(doc_fallback),
+                )
+                return doc_fallback
             logger.warning("hybrid_search_no_results", query=query[:30])
             return []
 
@@ -500,6 +514,78 @@ class QueryService:
                 focused.append(item)
         return focused or results
 
+    async def _sql_document_fallback(
+        self,
+        query: str,
+        filters: dict | None,
+        top_k: int,
+    ) -> list[dict[str, Any]]:
+        """Load chunks from Postgres when vector/BM25 return nothing for a document_id filter."""
+        if not filters:
+            return []
+        document_id = filters.get("document_id")
+        if not document_id:
+            return []
+        try:
+            from sqlalchemy import select
+
+            from app.core.database import get_db_context
+            from app.models.document import Document, DocumentChunk
+
+            document = None
+            chunks: list[Any] = []
+            async with get_db_context() as db:
+                doc_res = await db.execute(select(Document).where(Document.id == str(document_id)))
+                document = doc_res.scalar_one_or_none()
+                if document is None:
+                    return []
+                chunk_res = await db.execute(
+                    select(DocumentChunk)
+                    .where(DocumentChunk.document_id == str(document_id))
+                    .order_by(DocumentChunk.chunk_index)
+                    .limit(max(top_k * 3, top_k))
+                )
+                chunks = list(chunk_res.scalars().all())
+            if document is None or not chunks:
+                return []
+
+            # Light lexical rank so summary queries still prefer denser chunks.
+            q_tokens = {t for t in query.lower().split() if len(t) > 2}
+            ranked: list[tuple[float, Any]] = []
+            for chunk in chunks:
+                content = (chunk.content or "").lower()
+                overlap = sum(1 for t in q_tokens if t in content) if q_tokens else 0
+                score = 0.55 + min(overlap * 0.05, 0.4) + min(len(content) / 5000.0, 0.15)
+                ranked.append((score, chunk))
+            ranked.sort(key=lambda x: x[0], reverse=True)
+
+            out: list[dict[str, Any]] = []
+            for score, chunk in ranked[:top_k]:
+                out.append(
+                    {
+                        "chunk_id": str(chunk.id),
+                        "document_id": str(document.id),
+                        "document_title": document.title or "Unknown",
+                        "source_url": document.source_url,
+                        "section_title": getattr(chunk, "section_title", None),
+                        "content": chunk.content or "",
+                        "score": score,
+                        "vector_score": 0.0,
+                        "bm25_score": 0.0,
+                        "cross_encoder_score": 0.0,
+                        "rerank_score": score,
+                        "source_type": "sql_document_fallback",
+                    }
+                )
+            return out
+        except Exception as exc:
+            logger.warning(
+                "sql_document_fallback_failed",
+                document_id=str(document_id),
+                error=str(exc),
+            )
+            return []
+
     def _normalize(self, results: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Convert internal result format to the standard API format."""
         normalized = []
@@ -515,8 +601,10 @@ class QueryService:
                 "score":             item.get("rerank_score", item.get("rrf_score", item.get("score", 0))),
                 "vector_score":      item.get("vector_score", 0),
                 "bm25_score":        item.get("bm25_score", 0),
+                "rrf_score":         item.get("rrf_score", 0),
                 "cross_encoder_score": item.get("cross_encoder_score", 0),
                 "rerank_score":       item.get("rerank_score", 0),
+                "year":              item.get("year") or payload.get("year"),
                 "dynasty":            item.get("dynasty") or payload.get("dynasty"),
                 "geographical_region": item.get("geographical_region") or payload.get("geographical_region"),
                 "highlight":          item.get("highlight"),

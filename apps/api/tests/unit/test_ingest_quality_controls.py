@@ -2,9 +2,12 @@
 
 from types import SimpleNamespace
 
+import pytest
+
 from app.models.document import Document, DocumentChunk
 from app.services.ingestion.quality_gate import IndexCounts, build_quality_report
 from app.services.ingestion.service import IngestService
+from app.services.ingestion.reconciliation import IndexReconciliationService
 
 
 class LoggableNamespace(SimpleNamespace):
@@ -12,6 +15,26 @@ class LoggableNamespace(SimpleNamespace):
 
     def add_log(self, message: str, level: str = "info") -> None:
         self.logs.append({"message": message, "level": level})
+
+
+class FakeDB:
+    def __init__(self) -> None:
+        self.added = []
+
+    async def execute(self, statement):
+        return None
+
+    async def flush(self) -> None:
+        return None
+
+    def add(self, value) -> None:
+        self.added.append(value)
+
+    async def commit(self) -> None:
+        return None
+
+    async def refresh(self, value) -> None:
+        return None
 
 
 def test_content_hash_is_stable_under_whitespace_changes() -> None:
@@ -60,6 +83,62 @@ def test_markdown_with_frontmatter_adds_required_provenance_fields() -> None:
     assert result.endswith(markdown)
 
 
+@pytest.mark.asyncio
+async def test_persisted_chunks_include_stable_full_provenance() -> None:
+    service = IngestService()
+    document = SimpleNamespace(
+        id="00000000-0000-0000-0000-000000000001",
+        title="Tài liệu",
+        source_type="wikipedia",
+        source_url="https://vi.wikipedia.org/wiki/Test",
+        canonical_url="https://vi.wikipedia.org/wiki/Test",
+        revision_id="rev-10",
+        metadata_json={"content_hash": "document-hash", "revision_id": "rev-10"},
+        status="chunked",
+    )
+    markdown = "# Tài liệu\n\n## Bối cảnh\n\n" + " ".join(f"tok{i}" for i in range(90))
+
+    first = await service._persist_chunks(FakeDB(), document, markdown)
+    second = await service._persist_chunks(FakeDB(), document, markdown)
+
+    assert [chunk.id for chunk in first] == [chunk.id for chunk in second]
+    chunk = first[0]
+    assert chunk.revision_id == "rev-10"
+    assert chunk.content_hash
+    assert chunk.section_path == ["Tài liệu", "Bối cảnh"]
+    assert chunk.paragraph_ids == ["p0"]
+    assert chunk.char_start < chunk.char_end
+    assert chunk.token_start < chunk.token_end
+    assert chunk.chunk_metadata["source_url"] == document.source_url
+    assert document.status == "embedding_pending"
+
+
+@pytest.mark.asyncio
+async def test_reconciliation_service_compares_live_index_records() -> None:
+    expected_chunk = SimpleNamespace(
+        id="chunk-1",
+        content_hash="hash-1",
+        revision_id="rev-1",
+        embedding_version="v1",
+    )
+
+    class Adapter:
+        async def records_for_document(self, document_id: str):
+            return [
+                {
+                    "chunk_id": "chunk-1",
+                    "content_hash": "hash-1",
+                    "revision_id": "rev-1",
+                    "embedding_version": "v1",
+                }
+            ]
+
+    reconciler = IndexReconciliationService(Adapter(), Adapter())
+    report = await reconciler.reconcile_document("doc-1", [expected_chunk])
+
+    assert report.status == "reconciled"
+
+
 def test_index_gate_approves_only_when_vector_and_bm25_succeed() -> None:
     service = IngestService()
     document = SimpleNamespace(status="pending")
@@ -68,7 +147,7 @@ def test_index_gate_approves_only_when_vector_and_bm25_succeed() -> None:
     passed = service._apply_index_gate(
         document=document,
         job=job,
-        indexed={"vector": True, "bm25": True},
+        indexed={"vector": True, "bm25": True, "reconciled": True},
         chunks_count=3,
         source_label="Ingestion",
     )
@@ -78,7 +157,7 @@ def test_index_gate_approves_only_when_vector_and_bm25_succeed() -> None:
     assert job.logs[-1]["level"] == "info"
 
 
-def test_index_gate_blocks_approval_when_any_index_fails() -> None:
+def test_index_gate_blocks_approval_without_reconciliation() -> None:
     service = IngestService()
     document = SimpleNamespace(status="pending")
     job = LoggableNamespace(logs=[])
@@ -86,13 +165,13 @@ def test_index_gate_blocks_approval_when_any_index_fails() -> None:
     passed = service._apply_index_gate(
         document=document,
         job=job,
-        indexed={"vector": True, "bm25": False},
+        indexed={"vector": True, "bm25": True, "reconciled": False},
         chunks_count=3,
         source_label="Ingestion",
     )
 
     assert passed is False
-    assert document.status == "indexing_failed"
+    assert document.status == "index_failed"
     assert job.logs[-1]["level"] == "warning"
 
 
@@ -104,6 +183,7 @@ def test_quality_report_passes_clean_corpus_with_full_index_coverage() -> None:
         canonical_url="https://example.test/doc",
         source_type="article",
         status="approved",
+        reconciliation_status="reconciled",
         quality_score=0.85,
         metadata_json={
             "source_url": "https://example.test/doc",
@@ -129,6 +209,13 @@ def test_quality_report_passes_clean_corpus_with_full_index_coverage() -> None:
             "chunk_hash": "chunk-hash-1",
             "content_hash": "doc-hash-1",
             "token_count": 8,
+            "section_path": ["Chiến dịch Điện Biên Phủ", "Bối cảnh"],
+            "paragraph_ids": ["p0"],
+            "char_start": 0,
+            "char_end": 36,
+            "token_start": 0,
+            "token_end": 8,
+            "revision_id": "rev-1",
         },
     )
 

@@ -7,6 +7,7 @@ from qdrant_client.http import models
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.services.retrieval.index_identity import build_collection_name
 
 logger = get_logger("vector_search")
 
@@ -21,17 +22,28 @@ class VectorSearch:
         url: str | None = None,
         collection_name: str | None = None,
         vector_size: int | None = None,
+        ensure_collection: bool = True,
     ):
         self.url = url or settings.QDRANT_URL
-        self.collection_name = collection_name or settings.QDRANT_COLLECTION
-        self.vector_size = vector_size or settings.QDRANT_VECTOR_SIZE
+        self.vector_size = vector_size or settings.EMBEDDING_DIMENSION
+        self.collection_name = collection_name or build_collection_name(
+            prefix=settings.QDRANT_COLLECTION_PREFIX,
+            backend=settings.EMBEDDING_BACKEND,
+            model_id=settings.EMBEDDING_MODEL_ID,
+            dimension=self.vector_size,
+            normalize=settings.EMBEDDING_NORMALIZE,
+            version=settings.EMBEDDING_VERSION,
+        )
+        self.active_alias = settings.QDRANT_ACTIVE_ALIAS
+        self.ensure_collection = ensure_collection
         self._client: QdrantClient | None = None
 
     async def connect(self) -> None:
         """Connect to Qdrant and ensure collection exists."""
         if self._client is None:
             self._client = QdrantClient(url=self.url)
-            await self._ensure_collection()
+            if self.ensure_collection:
+                await self._ensure_collection()
 
     def _ensure_collection_sync(self) -> None:
         """Sync version of collection check."""
@@ -58,23 +70,13 @@ class VectorSearch:
                 if existing_size is None and isinstance(vectors_config, dict):
                     existing_size = vectors_config.get("size")
                 if existing_size is not None and int(existing_size) != int(self.vector_size):
-                    logger.warning(
-                        "collection_vector_size_mismatch_recreating",
-                        collection=self.collection_name,
-                        existing_size=existing_size,
-                        expected_size=self.vector_size,
+                    raise RuntimeError(
+                        "Qdrant collection dimension mismatch for immutable collection "
+                        f"{self.collection_name}: expected {self.vector_size}, got {existing_size}"
                     )
-                    self._client.delete_collection(self.collection_name)
-                    self._client.create_collection(
-                        collection_name=self.collection_name,
-                        vectors_config=models.VectorParams(
-                            size=self.vector_size,
-                            distance=models.Distance.COSINE,
-                        ),
-                    )
-                    logger.info("collection_recreated", collection=self.collection_name)
         except Exception as e:
             logger.error("collection_check_error", error=str(e))
+            raise
 
     async def _ensure_collection(self) -> None:
         """Ensure collection exists."""
@@ -283,3 +285,75 @@ class VectorSearch:
         except Exception as e:
             logger.error("vector_delete_by_document_id_error", error=str(e))
             return False
+
+    async def records_for_document(self, document_id: str) -> list[dict[str, Any]]:
+        """Scroll every point for a document for exact reconciliation."""
+        await self.connect()
+        query_filter = models.Filter(
+            must=[
+                models.FieldCondition(
+                    key="document_id",
+                    match=models.MatchValue(value=document_id),
+                )
+            ]
+        )
+        records: list[dict[str, Any]] = []
+        offset = None
+        while True:
+            points, offset = self.client.scroll(
+                collection_name=self.collection_name,
+                scroll_filter=query_filter,
+                limit=256,
+                offset=offset,
+                with_payload=True,
+                with_vectors=False,
+            )
+            for point in points:
+                payload = point.payload or {}
+                records.append(
+                    {
+                        "chunk_id": str(payload.get("chunk_id") or point.id),
+                        "content_hash": payload.get("content_hash"),
+                        "revision_id": payload.get("revision_id"),
+                        "embedding_version": payload.get("embedding_version"),
+                    }
+                )
+            if offset is None:
+                break
+        return records
+
+    async def swap_active_alias(self) -> None:
+        """Atomically point the stable alias at this verified collection."""
+        await self.connect()
+        aliases = self.client.get_aliases().aliases
+        operations = []
+        if any(alias.alias_name == self.active_alias for alias in aliases):
+            operations.append(
+                models.DeleteAliasOperation(
+                    delete_alias=models.DeleteAlias(alias_name=self.active_alias)
+                )
+            )
+        operations.append(
+            models.CreateAliasOperation(
+                create_alias=models.CreateAlias(
+                    collection_name=self.collection_name,
+                    alias_name=self.active_alias,
+                )
+            )
+        )
+        self.client.update_collection_aliases(change_aliases_operations=operations)
+
+    async def describe_collection(self) -> dict[str, int]:
+        """Return immutable collection facts without creating the collection."""
+        await self.connect()
+        info = self.client.get_collection(self.collection_name)
+        vectors_config = info.config.params.vectors
+        dimension = getattr(vectors_config, "size", None)
+        if dimension is None and isinstance(vectors_config, dict):
+            dimension = vectors_config.get("size")
+        if dimension is None:
+            raise RuntimeError(f"Qdrant collection {self.collection_name} has no vector dimension")
+        return {
+            "points_count": int(info.points_count or 0),
+            "dimension": int(dimension),
+        }

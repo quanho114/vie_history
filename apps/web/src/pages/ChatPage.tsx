@@ -12,37 +12,7 @@ import { LiveThinkingPanel } from "@/components/Chat/LiveThinkingPanel";
 import { PROVINCES_DATA } from "@/components/ui/VietnamMap";
 import { normalizeMarkdownTables } from "@/lib/utils/markdown";
 
-/* ========================================
-   Spike-mark SVG Logo
-   ======================================== */
 
-function SpikeMarkLogo({ size = 40 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 100 100"
-      fill="#cc785c"
-      aria-hidden="true"
-    >
-      {/* Central Star - Shining Gold at the heart of the Lotus */}
-      <polygon points="50,42 52.5,50 60,50 54,55 56,62 50,58 44,62 46,55 40,50 47.5,50" fill="#f5c542" />
-      {/* Central Petal */}
-      <path d="M 50 15 C 44 32, 44 65, 50 82 C 56 65, 56 32, 50 15 Z" fill="currentColor" />
-      {/* Inner Left Petal */}
-      <path d="M 46 82 C 38 65, 28 42, 33 26 C 39 23, 44 48, 46 82 Z" fill="currentColor" />
-      {/* Inner Right Petal */}
-      <path d="M 54 82 C 62 65, 72 42, 67 26 C 61 23, 56 48, 54 82 Z" fill="currentColor" />
-      {/* Outer Left Petal */}
-      <path d="M 42 82 C 26 70, 10 52, 16 35 C 24 30, 34 55, 42 82 Z" fill="currentColor" />
-      {/* Outer Right Petal */}
-      <path d="M 58 82 C 74 70, 90 52, 84 35 C 76 30, 66 55, 58 82 Z" fill="currentColor" />
-      {/* Supporting Bottom Leaves */}
-      <path d="M 40 84 C 20 88, 12 88, 6 82 C 14 74, 30 74, 40 84 Z" fill="currentColor" opacity="0.8" />
-      <path d="M 60 84 C 80 88, 88 88, 94 82 C 86 74, 70 74, 60 84 Z" fill="currentColor" opacity="0.8" />
-    </svg>
-  );
-}
 
 /* ========================================
    AI Avatar Icon
@@ -574,10 +544,14 @@ function formatCitationsInText(
   // Collapse multiple blank lines into one
   cleaned = cleaned.replace(/\n{3,}/g, "\n\n");
 
-  if (!citations || citations.length === 0) return cleaned;
+  if (!citations || citations.length === 0) {
+    // No citation cards → strip leftover [S4]/[S5] markers so they don't look broken
+    return cleaned.replace(/\s*\[S?\d+\]/g, "").replace(/\n{3,}/g, "\n\n");
+  }
 
-  // Replace [S1] or [1] with superscript anchor links to citation cards at bottom
-  return cleaned.replace(/\[S?(\d+)\]/g, (match, numStr) => {
+  // Replace [S1] or [1] with superscript anchor links to citation cards at bottom.
+  // citationMap maps original 0-based source index → 1-based display number (deduped by doc).
+  return cleaned.replace(/\[S?(\d+)\]/g, (_match, numStr) => {
     const num = parseInt(numStr, 10);
     const originalIndex = num - 1;
     if (originalIndex >= 0 && originalIndex < citations.length) {
@@ -585,7 +559,8 @@ function formatCitationsInText(
       // Use internal anchor - avoid showing full encoded URLs in the text
       return `[${uniqueNum}](#cite-${uniqueNum})`;
     }
-    return match;
+    // Orphan marker (e.g. [S4] when only 3 sources) — hide instead of leaking raw S#
+    return "";
   });
 }
 
@@ -837,6 +812,14 @@ const PROVIDERS = [
   { id: "9router", name: "9Router", icon: Sliders, defaultModels: ["auto", "gpt-4o", "gemini-2.0-flash", "claude-3-5-sonnet"], detectKey: "detected_models_9router" },
 ];
 
+interface ChatAttachment {
+  fileName: string;
+  jobId?: string | null;
+  documentId?: string | null;
+  status: "uploading" | "indexing" | "ready" | "error";
+  error?: string | null;
+}
+
 interface InputBarProps {
   value: string;
   onChange: (value: string) => void;
@@ -849,6 +832,8 @@ interface InputBarProps {
   activeModel: string;
   isKeyMissing?: boolean;
   dropdownPosition?: "top" | "bottom";
+  attachment?: ChatAttachment | null;
+  onAttachmentChange?: (attachment: ChatAttachment | null) => void;
 }
 
 const InputBar = memo(function InputBar({
@@ -863,6 +848,8 @@ const InputBar = memo(function InputBar({
   activeModel,
   isKeyMissing,
   dropdownPosition = "top",
+  attachment = null,
+  onAttachmentChange,
 }: InputBarProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -870,6 +857,7 @@ const InputBar = memo(function InputBar({
   const modelToggleBtnRef = useRef<HTMLButtonElement>(null);
 
   // Model selection dropdown states
+  const { user, updateUserProfile } = useAuthStore();
   const [showModelDropdown, setShowModelDropdown] = useState(false);
   const [selectedProviderTab, setSelectedProviderTab] = useState<string | null>(null);
   const [modelSearchQuery, setModelSearchQuery] = useState("");
@@ -893,11 +881,7 @@ const InputBar = memo(function InputBar({
   }, [showModelDropdown]);
 
 
-  // Attachment states
-  const [attachedFile, setAttachedFile] = useState<File | null>(null);
-  const [uploadingFile, setUploadingFile] = useState(false);
-  const [uploadSuccess, setUploadSuccess] = useState(false);
-
+  
   // Reset height when value is cleared
   useEffect(() => {
     if (value === "" && textareaRef.current) {
@@ -929,25 +913,68 @@ const InputBar = memo(function InputBar({
 
   const showToast = useUIStore((s) => s.showToast);
 
-  // Handle file select and background ingestion
+  // Handle file select → ingest → wait for document_id so chat can filter retrieval
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setAttachedFile(file);
-      setUploadingFile(true);
-      setUploadSuccess(false);
-      try {
-        const { ingestApi } = await import("@/lib/services/api");
-        await ingestApi.submitFile(file, ["chat-upload"]);
-        setUploadSuccess(true);
+    if (!e.target.files || !e.target.files[0] || !onAttachmentChange) return;
+    const file = e.target.files[0];
+    onAttachmentChange({
+      fileName: file.name,
+      status: "uploading",
+      documentId: null,
+      jobId: null,
+      error: null,
+    });
+    try {
+      const { ingestApi } = await import("@/lib/services/api");
+      const submitted = await ingestApi.submitFile(file, ["chat-upload"]);
+      onAttachmentChange({
+        fileName: file.name,
+        jobId: submitted.job_id,
+        documentId: submitted.document_id ?? null,
+        status: submitted.document_id ? "ready" : "indexing",
+        error: null,
+      });
+      if (submitted.document_id) {
         showToast("Đính kèm tư liệu thành công!", "success");
-      } catch (err) {
-        console.error("Failed to upload attached file:", err);
-        showToast("Đính kèm tư liệu thất bại: " + (err instanceof Error ? err.message : "Lỗi hệ thống"), "error");
-        setAttachedFile(null);
-      } finally {
-        setUploadingFile(false);
+        return;
       }
+      showToast("Đang nạp tri thức file…", "info");
+      const waited = await ingestApi.waitForJobDocumentId(submitted.job_id, {
+        timeoutMs: 90_000,
+        intervalMs: 1500,
+      });
+      if (waited.document_id) {
+        onAttachmentChange({
+          fileName: file.name,
+          jobId: submitted.job_id,
+          documentId: waited.document_id,
+          status: "ready",
+          error: null,
+        });
+        showToast("File đã sẵn sàng để hỏi!", "success");
+      } else {
+        onAttachmentChange({
+          fileName: file.name,
+          jobId: submitted.job_id,
+          documentId: null,
+          status: "error",
+          error: waited.error_message || "Chưa có document_id",
+        });
+        showToast(
+          "File đã tải lên nhưng chưa index xong. Thử lại sau hoặc hỏi kèm tên file.",
+          "error"
+        );
+      }
+    } catch (err) {
+      console.error("Failed to upload attached file:", err);
+      showToast(
+        "Đính kèm tư liệu thất bại: " +
+          (err instanceof Error ? err.message : "Lỗi hệ thống"),
+        "error"
+      );
+      onAttachmentChange(null);
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
@@ -956,28 +983,32 @@ const InputBar = memo(function InputBar({
 
 
       {/* Attached File Preview Tag */}
-      {attachedFile && (
+      {attachment && (
         <div className="w-full mb-3 animate-fade-in text-left">
           <div className="inline-flex items-center gap-2 rounded-lg bg-[#f5f1ea] px-3 py-1.5 text-[12px] text-[#6f675d] border border-[#e7e1d8] shadow-sm">
-            <span className="font-semibold truncate max-w-[240px]">📄 {attachedFile.name}</span>
-            {uploadingFile ? (
+            <span className="font-semibold truncate max-w-[240px]">📄 {attachment.fileName}</span>
+            {attachment.status === "uploading" || attachment.status === "indexing" ? (
               <div className="flex items-center gap-1.5 ml-1">
                 <span className="w-3 h-3 rounded-full border-2 border-[var(--coral)] border-t-transparent animate-spin" />
-                <span className="text-[11px] text-[#8a8175]">Đang tải lên...</span>
+                <span className="text-[11px] text-[#8a8175]">
+                  {attachment.status === "uploading" ? "Đang tải lên..." : "Đang index..."}
+                </span>
               </div>
-            ) : uploadSuccess ? (
+            ) : attachment.status === "ready" ? (
               <span className="text-[11px] font-bold text-[#5db872] ml-1 flex items-center gap-0.5">
-                ✓ Đã nạp tri thức
+                ✓ Sẵn sàng hỏi về file
               </span>
             ) : (
-              <button
-                type="button"
-                onClick={() => setAttachedFile(null)}
-                className="text-stone-400 hover:text-stone-600 font-bold ml-1 text-[13px] border-none bg-transparent cursor-pointer"
-              >
-                ×
-              </button>
+              <span className="text-[11px] font-bold text-[#c45c4a] ml-1">Lỗi nạp file</span>
             )}
+            <button
+              type="button"
+              onClick={() => onAttachmentChange?.(null)}
+              className="text-stone-400 hover:text-stone-600 font-bold ml-1 text-[13px] border-none bg-transparent cursor-pointer"
+              aria-label="Gỡ đính kèm"
+            >
+              ×
+            </button>
           </div>
         </div>
       )}
@@ -1128,6 +1159,9 @@ const InputBar = memo(function InputBar({
                     }
                   }
 
+                  // Filter out "3.7" models (e.g. qwen3.7-max)
+                  models = models.filter((m) => !m.includes("3.7"));
+
                   // Filter by user selected models if defined
                   const selectedKey = `selected_models_${prov.id === "9router" ? "9router" : prov.id}`;
                   const selectedStored = localStorage.getItem(selectedKey);
@@ -1218,10 +1252,22 @@ const InputBar = memo(function InputBar({
                               <button
                                 key={modelName}
                                 type="button"
-                                onClick={() => {
+                                onClick={async () => {
                                   localStorage.setItem("active_provider", targetProviderId);
                                   const keyName = targetProviderId === "9router" ? "router_model" : `${targetProviderId}_model`;
                                   localStorage.setItem(keyName, modelName);
+                                  if (user) {
+                                    try {
+                                      const newSettings = {
+                                        ...user.settings,
+                                        active_provider: targetProviderId,
+                                        [keyName]: modelName,
+                                      };
+                                      await updateUserProfile({ settings: newSettings });
+                                    } catch (err) {
+                                      console.error("Failed to sync model settings to DB:", err);
+                                    }
+                                  }
                                   window.dispatchEvent(new Event("llm_settings_changed"));
                                   setShowModelDropdown(false);
                                 }}
@@ -1266,9 +1312,23 @@ const InputBar = memo(function InputBar({
         <button
           type={disabled ? "button" : "submit"}
           onClick={disabled ? onStop : undefined}
-          disabled={disabled ? false : (isKeyMissing ? true : !value.trim())}
+          disabled={
+            disabled
+              ? false
+              : isKeyMissing
+                ? true
+                : !value.trim() ||
+                  attachment?.status === "uploading" ||
+                  attachment?.status === "indexing"
+          }
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2f2a25] text-white disabled:bg-[#ded9d2] disabled:text-white transition-colors disabled:cursor-not-allowed hover:bg-stone-800 mb-0.5 cursor-pointer"
-          title={disabled ? "Dừng" : "Gửi tin nhắn"}
+          title={
+            disabled
+              ? "Dừng"
+              : attachment?.status === "uploading" || attachment?.status === "indexing"
+                ? "Đợi file index xong rồi gửi"
+                : "Gửi tin nhắn"
+          }
           aria-label={disabled ? "Dừng phản hồi" : "Gửi tin nhắn"}
         >
           {disabled ? (
@@ -1293,7 +1353,9 @@ const GROQ_LEGACY_MODEL_MAP: Record<string, string> = {
 };
 
 function getStoredModel(provider: string) {
-  const fallback = provider === "gemini"
+  const detectKey = provider === "9router" ? "detected_models_9router" : `detected_models_${provider}`;
+  const storedDetected = localStorage.getItem(detectKey);
+  let fallback = provider === "gemini"
     ? "gemini-1.5-pro"
     : provider === "groq"
       ? "llama-3.3-70b-versatile"
@@ -1302,8 +1364,23 @@ function getStoredModel(provider: string) {
         : provider === "9router"
           ? "gpt-4o"
           : "llama3";
+
+  if (storedDetected) {
+    try {
+      const parsed = JSON.parse(storedDetected) as string[];
+      const filtered = parsed.filter((m) => !m.includes("3.7"));
+      if (filtered.length > 0) {
+        fallback = filtered[0];
+      }
+    } catch {}
+  }
+
   const keyName = provider === "9router" ? "router_model" : `${provider}_model`;
-  const model = localStorage.getItem(keyName) || fallback;
+  let model = localStorage.getItem(keyName) || fallback;
+  if (model.includes("3.7")) {
+    model = fallback;
+    localStorage.setItem(keyName, fallback);
+  }
   if (provider !== "groq") return model;
   const normalized = GROQ_LEGACY_MODEL_MAP[model] || model;
   if (normalized !== model) {
@@ -1375,6 +1452,7 @@ export function ChatPage() {
     const key = localStorage.getItem(keyName);
     return !key || key.trim() === "";
   });
+  const [chatAttachment, setChatAttachment] = useState<ChatAttachment | null>(null);
 
   useEffect(() => {
     const handleSettingsChange = () => {
@@ -1429,13 +1507,28 @@ export function ChatPage() {
     const trimmedQuery = query.trim();
     if (!trimmedQuery || isStreaming || isKeyMissing) return;
 
+    if (chatAttachment?.status === "uploading" || chatAttachment?.status === "indexing") {
+      // Allow send only when ready; avoid "file này" without document_id
+      return;
+    }
+
     setQuery("");
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
     }
     clearError();
 
-    await sendMessage(trimmedQuery);
+    const filters =
+      chatAttachment?.status === "ready" && chatAttachment.documentId
+        ? {
+            document_id: chatAttachment.documentId,
+            document_title: chatAttachment.fileName,
+            filename: chatAttachment.fileName,
+          }
+        : undefined;
+
+    await sendMessage(trimmedQuery, filters);
+    // Keep attachment for multi-turn about the same file; user can clear with ×
   };
 
   const handleRegenerate = async (msg: Message) => {
@@ -1566,6 +1659,8 @@ export function ChatPage() {
                 activeModel={activeModel}
                 isKeyMissing={isKeyMissing}
                 dropdownPosition="bottom"
+                attachment={chatAttachment}
+                onAttachmentChange={setChatAttachment}
               />
             </div>
 
@@ -1627,6 +1722,8 @@ export function ChatPage() {
               activeProvider={activeProvider}
               activeModel={activeModel}
               isKeyMissing={isKeyMissing}
+              attachment={chatAttachment}
+              onAttachmentChange={setChatAttachment}
             />
           </div>
         </>

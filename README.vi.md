@@ -130,12 +130,13 @@ Mở **3 cửa sổ Terminal** riêng biệt và chạy các lệnh sau:
  └─────────────────────┘                               └─────────────────────┘
 ```
 
-Quy trình xử lý Query:
+Quy trình xử lý Query (Agentic V2):
 ```
-Query ──► Complexity/Domain Classifier ──► Query Expander (HyDE)
-      ──► Hybrid Retrieval (Dense & BM25) ──► RRF Fusion 
-      ──► Cross-Encoder Reranker ──► Guarded Synthesizer
-      ──► Citation Verifier (NLI check) ──► SSE Stream Response
+Query ──► Safety / Domain Guardrail / Complexity route
+      ──► (fast) Hybrid Retrieval + AnswerSynthesizer
+      ──► (adaptive) Research loop → hybrid_search → Evidence ledger
+      ──► Compose → Claim verify → Repair/re-verify hoặc Final/Abstain
+      ──► SSE tokens + citations + agent_trace
 ```
 
 ---

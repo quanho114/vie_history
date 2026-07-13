@@ -18,7 +18,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
-from uuid import uuid4
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +32,15 @@ from app.core.config import settings  # noqa: E402
 from app.services.ingestion.cleaner import ContentCleaner  # noqa: E402
 from app.services.ingestion.service import IngestService  # noqa: E402
 from app.services.retrieval.vector_search import VectorSearch  # noqa: E402
+from app.services.retrieval.index_identity import build_point_id  # noqa: E402
+
+
+def validate_args(args: argparse.Namespace) -> None:
+    """Destructive cleanup must rebuild and reconcile searchable state."""
+    if args.execute and not args.reindex:
+        raise ValueError("--execute requires --reindex to prevent stale search content")
+    if args.reset_indexes and not args.reindex:
+        raise ValueError("--reset-indexes requires --reindex")
 
 
 def strip_frontmatter(markdown: str) -> str:
@@ -137,14 +145,24 @@ def chunk_payloads(service: IngestService, document: dict[str, Any], markdown: s
         if not content:
             continue
         section_title = payload.get("title") or document_metadata.get("section_title")
+        revision_id = str(document.get("revision_id") or document_metadata.get("content_hash"))
+        content_hash = payload["content_hash"]
         payloads.append(
             {
-                "id": str(uuid4()),
+                "id": build_point_id(document["id"], revision_id, payload["chunk_id"], content_hash),
                 "document_id": document["id"],
                 "chunk_index": payload["index"],
                 "section_title": section_title,
                 "content": content,
-                "token_count": len(content.split()),
+                "token_count": payload["token_count"],
+                "revision_id": revision_id,
+                "content_hash": content_hash,
+                "section_path": payload["section_path"],
+                "paragraph_ids": payload["paragraph_ids"],
+                "char_start": payload["char_start"],
+                "char_end": payload["char_end"],
+                "token_start": payload["token_start"],
+                "token_end": payload["token_end"],
                 "chunk_metadata": {
                     "source_type": document["source_type"],
                     "mode": document_metadata.get("mode"),
@@ -154,10 +172,18 @@ def chunk_payloads(service: IngestService, document: dict[str, Any], markdown: s
                     "canonical_url": document["canonical_url"],
                     "section_heading": section_title,
                     "heading_path": [document["title"], section_title] if section_title else [document["title"]],
-                    "chunk_hash": service.content_hash(content),
+                    "section_path": payload["section_path"],
+                    "paragraph_ids": payload["paragraph_ids"],
+                    "char_start": payload["char_start"],
+                    "char_end": payload["char_end"],
+                    "token_start": payload["token_start"],
+                    "token_end": payload["token_end"],
+                    "overlap_token_count": payload["overlap_token_count"],
+                    "revision_id": revision_id,
+                    "chunk_hash": content_hash,
                     "content_hash": document_metadata.get("content_hash"),
                     "char_count": len(content),
-                    "token_count": len(content.split()),
+                    "token_count": payload["token_count"],
                 },
             }
         )
@@ -169,10 +195,8 @@ async def reset_indexes() -> dict[str, Any]:
     try:
         vector = VectorSearch()
         await vector.connect()
-        names = [collection.name for collection in vector.client.get_collections().collections]
-        if vector.collection_name in names:
-            vector.client.delete_collection(vector.collection_name)
         result["qdrant_reset"] = True
+        result["qdrant_collection"] = vector.collection_name
     except Exception as exc:
         result["qdrant_error"] = str(exc)
 
@@ -199,7 +223,9 @@ async def reindex_all(service: IngestService) -> dict[str, Any]:
         cur.execute(
             """
             SELECT id, title, source_url, canonical_url, source_type, metadata_json,
-                   quality_score, detected_years, dynasty, geographical_region
+                   quality_score, detected_years, dynasty, geographical_region,
+                   revision_id, reconciliation_status, reconciliation_report,
+                   reconciled_at, is_truncated, status
             FROM documents
             ORDER BY created_at, id
             """
@@ -208,7 +234,11 @@ async def reindex_all(service: IngestService) -> dict[str, Any]:
         for document in documents:
             cur.execute(
                 """
-                SELECT id, content, section_title, token_count, chunk_metadata
+                SELECT id, content, section_title, token_count, chunk_metadata,
+                       revision_id, content_hash, section_path, paragraph_ids,
+                       char_start, char_end, token_start, token_end,
+                       embedding_model_id, embedding_dimension, embedding_version,
+                       embedded_at
                 FROM document_chunks
                 WHERE document_id = %s
                 ORDER BY chunk_index
@@ -219,10 +249,45 @@ async def reindex_all(service: IngestService) -> dict[str, Any]:
             doc_obj = SimpleNamespace(**document)
             chunks = [SimpleNamespace(**row) for row in rows]
             indexed = await service._index_chunks(doc_obj, chunks, None)
-            passed = bool(chunks) and indexed.get("vector") is True and indexed.get("bm25") is True
+            passed = bool(chunks) and indexed.get("reconciled") is True
+            for chunk in chunks:
+                cur.execute(
+                    """
+                    UPDATE document_chunks
+                    SET chunk_metadata = %s,
+                        embedding_model_id = %s,
+                        embedding_dimension = %s,
+                        embedding_version = %s,
+                        embedded_at = %s
+                    WHERE id = %s
+                    """,
+                    (
+                        Json(chunk.chunk_metadata),
+                        chunk.embedding_model_id,
+                        chunk.embedding_dimension,
+                        chunk.embedding_version,
+                        chunk.embedded_at,
+                        chunk.id,
+                    ),
+                )
             cur.execute(
-                "UPDATE documents SET status = %s WHERE id = %s",
-                ("approved" if passed else "indexing_failed", document["id"]),
+                """
+                UPDATE documents
+                SET status = %s,
+                    metadata_json = %s,
+                    reconciliation_status = %s,
+                    reconciliation_report = %s,
+                    reconciled_at = %s
+                WHERE id = %s
+                """,
+                (
+                    "approved" if passed else "index_failed",
+                    Json(doc_obj.metadata_json),
+                    doc_obj.reconciliation_status,
+                    Json(doc_obj.reconciliation_report),
+                    doc_obj.reconciled_at,
+                    document["id"],
+                ),
             )
             if passed:
                 summary["reindexed_documents"] += 1
@@ -354,9 +419,11 @@ async def cleanup(args: argparse.Namespace) -> dict[str, Any]:
                     """
                     INSERT INTO document_chunks (
                         id, document_id, chunk_index, section_title, content,
-                        token_count, chunk_metadata
+                        token_count, chunk_metadata, revision_id, content_hash,
+                        section_path, paragraph_ids, char_start, char_end,
+                        token_start, token_end
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         chunk["id"],
@@ -366,6 +433,14 @@ async def cleanup(args: argparse.Namespace) -> dict[str, Any]:
                         chunk["content"],
                         chunk["token_count"],
                         Json(chunk["chunk_metadata"]),
+                        chunk["revision_id"],
+                        chunk["content_hash"],
+                        Json(chunk["section_path"]),
+                        chunk["paragraph_ids"],
+                        chunk["char_start"],
+                        chunk["char_end"],
+                        chunk["token_start"],
+                        chunk["token_end"],
                     ),
                 )
             cur.execute(
@@ -375,6 +450,11 @@ async def cleanup(args: argparse.Namespace) -> dict[str, Any]:
                     quality_score = %s,
                     markdown_content_path = %s,
                     raw_content_path = %s,
+                    revision_id = %s,
+                    canonical_text_hash = %s,
+                    reconciliation_status = NULL,
+                    reconciliation_report = NULL,
+                    reconciled_at = NULL,
                     status = %s
                 WHERE id = %s
                 """,
@@ -383,7 +463,9 @@ async def cleanup(args: argparse.Namespace) -> dict[str, Any]:
                     service._quality_score(cleaned, metadata),
                     str(record["markdown_path"].relative_to(API_DIR)),
                     str(record["raw_path"].relative_to(API_DIR)) if record["raw_path"] else None,
-                    "pending" if args.reindex else "approved",
+                    record["content_hash"],
+                    record["content_hash"],
+                    "embedding_pending" if args.reindex else "chunked",
                     document["id"],
                 ),
             )
@@ -407,9 +489,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Clean HistoriAI document data store.")
     parser.add_argument("--execute", action="store_true", help="Apply cleanup. Default is dry-run.")
     parser.add_argument("--reindex", action="store_true", help="Reindex canonical documents after cleanup.")
-    parser.add_argument("--reset-indexes", action="store_true", help="Drop Qdrant/Meili indexes before reindex.")
+    parser.add_argument("--reset-indexes", action="store_true", help="Ensure Qdrant and rebuild Meilisearch before reindex.")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    try:
+        validate_args(args)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     report = asyncio.run(cleanup(args))
     rendered = json.dumps(report, ensure_ascii=False, indent=2)

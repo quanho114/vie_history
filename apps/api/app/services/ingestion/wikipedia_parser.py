@@ -7,7 +7,6 @@ from typing import Any
 
 from app.core.logging import get_logger
 from app.core.config import settings
-from app.services.llm.client import get_llm_client, MockLLMClient
 
 logger = get_logger("wikipedia_parser")
 
@@ -39,88 +38,9 @@ class WikipediaParser:
     """
 
     async def normalize_to_schema(self, title: str, raw_markdown: str, url: str) -> str:
-        """
-        Use the LLM to enrich raw Wikipedia markdown into the target Historical Markdown Schema.
-        
-        Ensures the original text is preserved while adding the YAML frontmatter 
-        and organizing sections under standardized headings.
-        """
-        if not settings.ENABLE_WIKI_LLM_NORMALIZATION:
-            logger.info("skip_wikipedia_llm_normalization_disabled", title=title[:50])
-            return raw_markdown
-
-        try:
-            llm = get_llm_client()
-            if isinstance(llm, MockLLMClient) or len(raw_markdown) <= 100:
-                logger.info("skip_llm_normalization_mock_or_short_content")
-                return raw_markdown
-
-            logger.info("wikipedia_schema_normalization_start", title=title[:50])
-
-            system_prompt = (
-                "Bạn là một chuyên gia chuẩn hóa dữ liệu lịch sử và biên soạn tài liệu học thuật.\n"
-                "NHIỆM VỤ: Chuyển đổi nội dung bài viết Wikipedia tiếng Việt đã được làm sạch thành bài viết lịch sử chuẩn hóa theo schema quy định bên dưới.\n\n"
-                "QUY TẮC BẮT BUỘC:\n"
-                "1. GIỮ NGUYÊN nội dung chi tiết của các phần lịch sử, sự kiện, năm tháng, tên người, bảng biểu — KHÔNG được tóm tắt hay tự ý loại bỏ thông tin chi tiết.\n"
-                "2. CẤU TRÚC TIÊU ĐỀ: Phải chuẩn hóa bài viết theo cấu trúc các tiêu đề sau (tiêu đề # chỉ xuất hiện 1 lần duy nhất ở đầu):\n"
-                "   # <Tiêu đề bài viết>\n"
-                "   ## Tổng quan\n"
-                "   ## Lịch sử hình thành\n"
-                "     ### Bối cảnh\n"
-                "     ### Thành lập\n"
-                "   ## Cơ cấu tổ chức\n"
-                "     ### Lãnh đạo\n"
-                "   ## Sự kiện liên quan\n"
-                "   ## Quan hệ với thực thể khác\n"
-                "     ### Quan hệ chính trị\n"
-                "   ## Kết thúc tồn tại\n"
-                "   ## Tài liệu tham khảo\n"
-                "   (Nếu mục nào không có dữ liệu trong văn bản gốc, hãy để trống hoặc ghi nhận ngắn gọn dựa trên văn bản, không tự bịa thông tin).\n"
-                "3. BẢNG BIỂU: Giữ nguyên hoặc chuyển đổi các niên biểu/sự kiện thành bảng Markdown chuẩn: | Năm | Sự kiện | Ý nghĩa |\n"
-                "4. FRONTMATTER: Bắt buộc chèn khối YAML frontmatter ở đầu bài viết (bắt đầu bằng --- và kết thúc bằng ---) theo định dạng chính xác sau (không dùng cặp thẻ ```yaml để bao quanh frontmatter):\n"
-                "---\n"
-                "title: <Tiêu đề bài viết>\n"
-                "slug: <slug tiếng Việt không dấu, ví dụ: cong-hoa-mien-nam-viet-nam>\n"
-                "type: <Loại thực thể: organization, person, event, location, hoặc khác>\n"
-                "aliases:\n"
-                "  - <Tên gọi khác 1>\n"
-                "  - <Tên gọi khác 2>\n"
-                "period:\n"
-                "  start: <Năm bắt đầu, số nguyên hoặc null>\n"
-                "  end: <Năm kết thúc, số nguyên hoặc null>\n"
-                "location:\n"
-                "  - <Địa danh 1>\n"
-                "  - <Địa danh 2>\n"
-                "entities:\n"
-                "  people:\n"
-                "    - <Nhân vật liên quan 1>\n"
-                "  organizations:\n"
-                "    - <Tổ chức liên quan 1>\n"
-                "  events:\n"
-                "    - <Sự kiện liên quan 1>\n"
-                "sources:\n"
-                "  - Wikipedia Vietnamese\n"
-                "---\n"
-            )
-
-            prompt = (
-                f"Hãy chuẩn hóa tài liệu Wikipedia sau đây theo cấu trúc Historical Markdown Schema và trích xuất YAML frontmatter:\n\n"
-                f"**Tiêu đề:** {title}\n"
-                f"**URL:** {url}\n\n"
-                f"---\n\n"
-                f"{raw_markdown}"
-            )
-
-            enriched_markdown = await llm.generate(
-                prompt=prompt,
-                system=system_prompt,
-                max_tokens=8000,
-            )
-            if enriched_markdown and len(enriched_markdown.strip()) > 100:
-                logger.info("wikipedia_schema_normalization_success", title=title[:50])
-                return enriched_markdown.strip()
-        except Exception as e:
-            logger.error("wikipedia_schema_normalization_failed", error=str(e))
+        """Return deterministic canonical text; LLM output is never canonical."""
+        if settings.ENABLE_WIKI_LLM_NORMALIZATION:
+            logger.info("wikipedia_llm_canonical_rewrite_blocked", title=title[:50])
         return raw_markdown
 
     def map_frontmatter_to_metadata(self, fm: dict[str, Any], url: str) -> dict[str, Any]:

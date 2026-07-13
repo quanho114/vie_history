@@ -1,0 +1,35 @@
+{
+  "version": "2026-07-13-v1",
+  "scope": "Five-document retrieval-only smoke set",
+  "questions": [
+    {"question": "Cách mạng Tháng Tám diễn ra vào tháng và năm nào?", "expected_sources": ["Cách mạng Tháng Tám"], "metadata": {"group": "date", "required_year": 1945, "distractor_years": [1954, 1968, 1975]}},
+    {"question": "Ai đọc Tuyên ngôn Độc lập sau thắng lợi của Cách mạng Tháng Tám?", "expected_sources": ["Cách mạng Tháng Tám"], "metadata": {"group": "person"}},
+    {"question": "Tóm tắt diễn biến giành chính quyền ở Hà Nội trong Cách mạng Tháng Tám.", "expected_sources": ["Cách mạng Tháng Tám"], "metadata": {"group": "timeline"}},
+    {"question": "Vì sao cuộc tổng khởi nghĩa năm 1945 thành công nhanh chóng?", "expected_sources": ["Cách mạng Tháng Tám"], "metadata": {"group": "paraphrase", "required_year": 1945, "distractor_years": [1954, 1968]}},
+    {"question": "Sự kiện chính trị nào chấm dứt chế độ quân chủ ở Việt Nam năm 1945?", "expected_sources": ["Cách mạng Tháng Tám"], "metadata": {"group": "distractor", "required_year": 1945, "distractor_years": [1954, 1975]}},
+
+    {"question": "Cuộc Tổng tiến công và nổi dậy Tết Mậu Thân diễn ra vào năm nào?", "expected_sources": ["Sự kiện Tết Mậu Thân"], "metadata": {"group": "date", "required_year": 1968, "distractor_years": [1945, 1954, 1975]}},
+    {"question": "Những đô thị nào là mục tiêu quan trọng trong Tết Mậu Thân?", "expected_sources": ["Sự kiện Tết Mậu Thân"], "metadata": {"group": "place"}},
+    {"question": "Trình bày các đợt chính của cuộc tiến công Mậu Thân 1968.", "expected_sources": ["Sự kiện Tết Mậu Thân"], "metadata": {"group": "timeline", "required_year": 1968, "distractor_years": [1954, 1975]}},
+    {"question": "Mậu Thân tác động như thế nào đến chiến lược chiến tranh của Hoa Kỳ?", "expected_sources": ["Sự kiện Tết Mậu Thân"], "metadata": {"group": "paraphrase"}},
+    {"question": "Sự kiện năm 1968 nào tạo bước ngoặt lớn về chính trị dù tổn thất quân sự cao?", "expected_sources": ["Sự kiện Tết Mậu Thân"], "metadata": {"group": "distractor", "required_year": 1968, "distractor_years": [1945, 1954]}},
+
+    {"question": "Chiến dịch Hồ Chí Minh bắt đầu và kết thúc vào thời gian nào?", "expected_sources": ["Chiến dịch Hồ Chí Minh"], "metadata": {"group": "date", "required_year": 1975, "distractor_years": [1945, 1954, 1968]}},
+    {"question": "Ai là những chỉ huy chủ chốt của Chiến dịch Hồ Chí Minh?", "expected_sources": ["Chiến dịch Hồ Chí Minh"], "metadata": {"group": "person"}},
+    {"question": "Nêu thứ tự các hướng tiến công vào Sài Gòn cuối tháng 4 năm 1975.", "expected_sources": ["Chiến dịch Hồ Chí Minh"], "metadata": {"group": "timeline", "required_year": 1975, "distractor_years": [1954, 1968]}},
+    {"question": "Chiến dịch cuối cùng giải phóng Sài Gòn được chuẩn bị và thực hiện ra sao?", "expected_sources": ["Chiến dịch Hồ Chí Minh"], "metadata": {"group": "paraphrase"}},
+    {"question": "Chiến dịch nào kết thúc chiến tranh vào ngày 30 tháng 4 năm 1975?", "expected_sources": ["Chiến dịch Hồ Chí Minh"], "metadata": {"group": "distractor", "required_year": 1975, "distractor_years": [1945, 1954]}},
+
+    {"question": "Chiến dịch Điện Biên Phủ diễn ra trong khoảng thời gian nào của năm 1954?", "expected_sources": ["Chiến dịch Điện Biên Phủ"], "metadata": {"group": "date", "required_year": 1954, "distractor_years": [1945, 1968, 1975]}},
+    {"question": "Ai chỉ huy quân đội Việt Nam tại Điện Biên Phủ?", "expected_sources": ["Chiến dịch Điện Biên Phủ"], "metadata": {"group": "person"}},
+    {"question": "Ba đợt tiến công ở Điện Biên Phủ diễn biến như thế nào?", "expected_sources": ["Chiến dịch Điện Biên Phủ"], "metadata": {"group": "timeline", "required_year": 1954, "distractor_years": [1968, 1975]}},
+    {"question": "Vì sao tập đoàn cứ điểm của Pháp ở Tây Bắc bị đánh bại?", "expected_sources": ["Chiến dịch Điện Biên Phủ"], "metadata": {"group": "paraphrase"}},
+    {"question": "Trận quyết chiến chiến lược nào dẫn trực tiếp tới đàm phán Genève năm 1954?", "expected_sources": ["Chiến dịch Điện Biên Phủ"], "metadata": {"group": "distractor", "required_year": 1954, "distractor_years": [1945, 1968]}},
+
+    {"question": "Hiệp định Genève về Đông Dương được ký vào năm nào?", "expected_sources": ["Hiệp định Genève 1954"], "metadata": {"group": "date", "required_year": 1954, "distractor_years": [1945, 1968, 1973, 1975]}},
+    {"question": "Những bên nào tham dự Hội nghị Genève năm 1954?", "expected_sources": ["Hiệp định Genève 1954"], "metadata": {"group": "participants", "required_year": 1954, "distractor_years": [1973]}},
+    {"question": "Các điều khoản quân sự chính của Hiệp định Genève đối với Việt Nam là gì?", "expected_sources": ["Hiệp định Genève 1954"], "metadata": {"group": "agreement_content", "required_year": 1954, "distractor_years": [1973]}},
+    {"question": "Thỏa thuận quốc tế nào tạm thời chia Việt Nam tại vĩ tuyến 17?", "expected_sources": ["Hiệp định Genève 1954"], "metadata": {"group": "paraphrase", "required_year": 1954, "distractor_years": [1945, 1968, 1973]}},
+    {"question": "Phân biệt Hiệp định Genève 1954 với các sự kiện năm 1945, 1968 và 1975.", "expected_sources": ["Hiệp định Genève 1954"], "metadata": {"group": "temporal_distractor", "required_year": 1954, "distractor_years": [1945, 1968, 1975]}}
+  ]
+}

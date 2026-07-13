@@ -67,12 +67,34 @@ async def ingest_url(
     await db.commit()
     await db.refresh(job)
 
-    # Queue the job for background worker
+    # Queue the job for background worker with active LLM config
+    from app.core.context import (
+        active_provider_var, gemini_key_var, gemini_model_var, groq_key_var, groq_model_var,
+        openai_key_var, openai_model_var, openai_base_url_var, ollama_url_var, ollama_model_var,
+        router_key_var, router_model_var, router_url_var, llm_temperature_var
+    )
+    llm_config = {
+        "active_provider": active_provider_var.get(),
+        "gemini_key": gemini_key_var.get(),
+        "gemini_model": gemini_model_var.get(),
+        "groq_key": groq_key_var.get(),
+        "groq_model": groq_model_var.get(),
+        "openai_key": openai_key_var.get(),
+        "openai_model": openai_model_var.get(),
+        "openai_base_url": openai_base_url_var.get(),
+        "ollama_url": ollama_url_var.get(),
+        "ollama_model": ollama_model_var.get(),
+        "router_key": router_key_var.get(),
+        "router_model": router_model_var.get(),
+        "router_url": router_url_var.get(),
+        "llm_temperature": llm_temperature_var.get(),
+    }
     from app.services.ingestion.queue import ingestion_queue_manager
     await ingestion_queue_manager.add_job(
         job_id=job.id,
         user_id=current_user.id,
         tags=data.tags,
+        llm_config=llm_config,
     )
 
     get_audit_logger().log(AuditEvent(
@@ -123,7 +145,28 @@ async def ingest_file(
     await db.commit()
     await db.refresh(job)
 
-    # Queue the job for background worker
+    # Queue the job for background worker with active LLM config
+    from app.core.context import (
+        active_provider_var, gemini_key_var, gemini_model_var, groq_key_var, groq_model_var,
+        openai_key_var, openai_model_var, openai_base_url_var, ollama_url_var, ollama_model_var,
+        router_key_var, router_model_var, router_url_var, llm_temperature_var
+    )
+    llm_config = {
+        "active_provider": active_provider_var.get(),
+        "gemini_key": gemini_key_var.get(),
+        "gemini_model": gemini_model_var.get(),
+        "groq_key": groq_key_var.get(),
+        "groq_model": groq_model_var.get(),
+        "openai_key": openai_key_var.get(),
+        "openai_model": openai_model_var.get(),
+        "openai_base_url": openai_base_url_var.get(),
+        "ollama_url": ollama_url_var.get(),
+        "ollama_model": ollama_model_var.get(),
+        "router_key": router_key_var.get(),
+        "router_model": router_model_var.get(),
+        "router_url": router_url_var.get(),
+        "llm_temperature": llm_temperature_var.get(),
+    }
     from app.services.ingestion.queue import ingestion_queue_manager
     await ingestion_queue_manager.add_job(
         job_id=job.id,
@@ -131,6 +174,7 @@ async def ingest_file(
         tags=parsed_tags,
         file_path=str(file_path),
         content_type=upload.content_type,
+        llm_config=llm_config,
     )
 
     get_audit_logger().log(AuditEvent(

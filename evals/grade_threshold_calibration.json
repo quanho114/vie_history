@@ -1,0 +1,47 @@
+{
+  "n": 3,
+  "best": {
+    "correct_score": 0.3,
+    "correct_subject": 0.2,
+    "ambiguous_score": 0.1,
+    "ambiguous_subject": 0.1,
+    "accuracy": 1.0
+  },
+  "grid_top5": [
+    {
+      "correct_score": 0.3,
+      "correct_subject": 0.2,
+      "ambiguous_score": 0.1,
+      "ambiguous_subject": 0.1,
+      "accuracy": 1.0
+    },
+    {
+      "correct_score": 0.3,
+      "correct_subject": 0.2,
+      "ambiguous_score": 0.1,
+      "ambiguous_subject": 0.15,
+      "accuracy": 1.0
+    },
+    {
+      "correct_score": 0.3,
+      "correct_subject": 0.2,
+      "ambiguous_score": 0.15,
+      "ambiguous_subject": 0.1,
+      "accuracy": 1.0
+    },
+    {
+      "correct_score": 0.3,
+      "correct_subject": 0.2,
+      "ambiguous_score": 0.15,
+      "ambiguous_subject": 0.15,
+      "accuracy": 1.0
+    },
+    {
+      "correct_score": 0.3,
+      "correct_subject": 0.2,
+      "ambiguous_score": 0.2,
+      "ambiguous_subject": 0.1,
+      "accuracy": 1.0
+    }
+  ]
+}

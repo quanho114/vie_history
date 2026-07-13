@@ -5,15 +5,18 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator, HttpUrl
+from pydantic import Field, field_validator, HttpUrl, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+API_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=str(API_ENV_FILE),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
@@ -36,6 +39,8 @@ class Settings(BaseSettings):
     QDRANT_URL: str = "http://localhost:12705"
     QDRANT_COLLECTION: str = "historiai_chunks"
     QDRANT_VECTOR_SIZE: int = 384
+    QDRANT_COLLECTION_PREFIX: str = "historiai_chunks"
+    QDRANT_ACTIVE_ALIAS: str = "historiai_chunks__active"
 
     # === SECURITY ===
     SECRET_KEY: str = "change-me-in-production"
@@ -62,9 +67,15 @@ class Settings(BaseSettings):
     OLLAMA_MODEL: str = "llama3.2"
 
     # === EMBEDDING ===
-    EMBEDDING_BACKEND: Literal["hashing", "sentence_transformers"] = "hashing"
+    EMBEDDING_BACKEND: Literal["hashing", "sentence_transformers"] = "sentence_transformers"
     EMBEDDING_MODEL: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-    EMBEDDING_DIMENSION: int = 384
+    EMBEDDING_MODEL_ID: str = Field(
+        default="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        min_length=1,
+    )
+    EMBEDDING_DIMENSION: int = Field(default=384, gt=0)
+    EMBEDDING_NORMALIZE: bool = True
+    EMBEDDING_VERSION: str = Field(default="v1", min_length=1)
     EMBEDDING_BATCH_SIZE: int = 32
     # Vietnamese-specific model (set to override the default)
     VIETNAMESE_EMBEDDING_MODEL: str = "AITeamVN/Vietnamese_Embedding_v2"
@@ -82,10 +93,10 @@ class Settings(BaseSettings):
     FETCH_MAX_RETRIES: int = 3
     MIN_CONTENT_LENGTH: int = 500
     MIN_BOILERPLATE_RATIO: float = 0.3
-    CHUNK_SIZE_TOKENS: int = 512
+    CHUNK_SIZE_TOKENS: int = 350
     CHUNK_OVERLAP_TOKENS: int = 50
     CHUNK_MIN_TOKENS: int = 80
-    CHUNK_MAX_TOKENS: int = 900
+    CHUNK_MAX_TOKENS: int = 450
     ENABLE_WIKI_LLM_NORMALIZATION: bool = False
 
     SSRF_BLOCKED_RANGES: list[str] = [
@@ -116,15 +127,24 @@ class Settings(BaseSettings):
     ENABLE_VERIFICATION: bool = True
     ENABLE_NLI_VERIFICATION: bool = False
     CITATION_VERIFICATION_TIMEOUT_SECONDS: float = Field(default=8.0, ge=1.0, le=60.0)
-    AGENT_ARCH_V2: bool = False
     ENABLE_DEEP_RESEARCH: bool = False
     ENABLE_GRAPH_TOOL: bool = False
+    ENABLE_LLM_QUERY_REWRITE: bool = False  # Adaptive only, when grade Ambiguous after corrective
+    ENABLE_CONVERSATION_GATEWAY: bool = True
+    GATEWAY_LLM_TIMEOUT_SECONDS: float = Field(default=2.0, ge=0.5, le=10.0)
+    ENABLE_RETRIEVAL_CACHE: bool = True
+    RETRIEVAL_CACHE_TTL_SECONDS: int = Field(default=900, ge=60, le=86400)
+    # Version stamps for cache invalidation (bump when corpus/prompts change)
+    CORPUS_REVISION: str = "dev"
+    RETRIEVAL_VERSION: str = "hybrid-v1"
+    PROMPT_VERSION: str = "compose-v1"
+    AGENT_POLICY_VERSION: str = "adaptive-v2.1"
 
     # === WEB SEARCH FALLBACK ===
     ENABLE_WEB_SEARCH_FALLBACK: bool = False
     SEARXNG_BASE_URL: str = ""
     WEB_SEARCH_MAX_RESULTS: int = Field(default=4, ge=1, le=10)
-    WEB_SEARCH_TIMEOUT_SECONDS: float = Field(default=8.0, ge=1.0, le=30.0)
+    WEB_SEARCH_TIMEOUT_SECONDS: float = Field(default=6.0, ge=1.0, le=30.0)
     WEB_SEARCH_MIN_INTERNAL_SCORE: float = Field(default=0.25, ge=0.0, le=1.0)
 
     # === MEILISEARCH (BM25) ===
@@ -189,6 +209,19 @@ class Settings(BaseSettings):
         if isinstance(v, str):
             return [ip.strip() for ip in v.split(",") if ip.strip()]
         return v
+
+    @model_validator(mode="after")
+    def validate_embedding_runtime(self) -> "Settings":
+        """Reject test-only hashing and normalize the legacy model setting."""
+        if "EMBEDDING_MODEL_ID" not in self.model_fields_set and "EMBEDDING_MODEL" in self.model_fields_set:
+            self.EMBEDDING_MODEL_ID = self.EMBEDDING_MODEL
+        self.EMBEDDING_MODEL = self.EMBEDDING_MODEL_ID
+
+        if self.APP_ENV != "testing" and self.EMBEDDING_BACKEND == "hashing":
+            raise ValueError(
+                "Hashing embeddings are test-only and cannot be used outside APP_ENV=testing."
+            )
+        return self
 
     @property
     def is_production(self) -> bool:

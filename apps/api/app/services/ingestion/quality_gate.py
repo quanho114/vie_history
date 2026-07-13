@@ -32,6 +32,13 @@ REQUIRED_CHUNK_METADATA = {
     "chunk_hash",
     "content_hash",
     "token_count",
+    "section_path",
+    "paragraph_ids",
+    "char_start",
+    "char_end",
+    "token_start",
+    "token_end",
+    "revision_id",
 }
 
 
@@ -103,6 +110,7 @@ def build_quality_report(
     missing_document_fields: Counter[str] = Counter()
     missing_chunk_fields: Counter[str] = Counter()
     low_quality_documents: list[dict[str, Any]] = []
+    lifecycle_failures: list[str] = []
 
     for document in documents:
         content_hash = _document_content_hash(document)
@@ -124,6 +132,10 @@ def build_quality_report(
                     "quality_score": document.quality_score or 0,
                 }
             )
+        if getattr(document, "is_truncated", False):
+            lifecycle_failures.append(f"truncated_document={document.id}")
+        if document.status == "approved" and getattr(document, "reconciliation_status", None) != "reconciled":
+            lifecycle_failures.append(f"approved_without_reconciliation={document.id}")
 
     for chunk in chunks:
         for field in _missing_chunk_metadata(chunk):
@@ -148,6 +160,7 @@ def build_quality_report(
     )
 
     failures: list[str] = []
+    failures.extend(lifecycle_failures)
     if documents_without_chunks:
         failures.append(f"documents_without_chunks={len(documents_without_chunks)}")
     if duplicate_documents:

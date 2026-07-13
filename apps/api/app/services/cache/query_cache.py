@@ -51,12 +51,26 @@ def _query_cache_key(query: str, filters: dict | None = None) -> str:
         "9router": router_key_var.get(),
     }.get(provider) or ""
     key_fingerprint = hashlib.sha256(api_key.encode()).hexdigest()[:8] if api_key else "no-key"
-    architecture_version = "v2" if settings.AGENT_ARCH_V2 else "v1"
-    combined = f"{normalized}|{filters_str}|provider={provider}|model={model}|key={key_fingerprint}|arch={architecture_version}"
+    # Version stamps: only cache answers that already passed Final Gate (caller responsibility)
+    combined = "|".join(
+        [
+            normalized,
+            filters_str,
+            f"provider={provider}",
+            f"model={model}",
+            f"key={key_fingerprint}",
+            "arch=v2",
+            f"corpus={settings.CORPUS_REVISION}",
+            f"retrieval={settings.RETRIEVAL_VERSION}",
+            f"prompt={settings.PROMPT_VERSION}",
+            f"policy={settings.AGENT_POLICY_VERSION}",
+            "response=llm-only-v1",
+        ]
+    )
     digest = hashlib.sha256(combined.encode()).hexdigest()[:16]
     from app.agents.common.cache import architecture_cache_key
 
-    return architecture_cache_key(f"query_cache:{digest}", architecture_version)
+    return architecture_cache_key(f"query_cache:{digest}", "v2")
 
 
 class QueryCache:

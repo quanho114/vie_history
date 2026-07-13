@@ -1,22 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
-  <!-- Premium rounded square background in theme color -->
-  <rect width="100" height="100" rx="22" fill="#cc785c"/>
-  
+  <!-- Premium rounded square background matching the app's brand theme -->
+  <rect width="100" height="100" rx="24" fill="#FAF9F6"/>
+  <rect width="98" height="98" x="1" y="1" rx="23" stroke="#e6dfd8" stroke-width="2"/>
+
+  <!-- Centered and scaled detailed lotus logo using robust solid fills -->
   <g transform="translate(10, 10) scale(0.8)">
-    <!-- Central Star - Shining Gold at the heart of the Lotus -->
-    <polygon points="50,42 52.5,50 60,50 54,55 56,62 50,58 44,62 46,55 40,50 47.5,50" fill="#f5c542" />
-    <!-- Central Petal -->
-    <path d="M 50 15 C 44 32, 44 65, 50 82 C 56 65, 56 32, 50 15 Z" fill="white" />
-    <!-- Inner Left Petal -->
-    <path d="M 46 82 C 38 65, 28 42, 33 26 C 39 23, 44 48, 46 82 Z" fill="white" />
-    <!-- Inner Right Petal -->
-    <path d="M 54 82 C 62 65, 72 42, 67 26 C 61 23, 56 48, 54 82 Z" fill="white" />
-    <!-- Outer Left Petal -->
-    <path d="M 42 82 C 26 70, 10 52, 16 35 C 24 30, 34 55, 42 82 Z" fill="white" />
-    <!-- Outer Right Petal -->
-    <path d="M 58 82 C 74 70, 90 52, 84 35 C 76 30, 66 55, 58 82 Z" fill="white" />
-    <!-- Supporting Bottom Leaves -->
-    <path d="M 40 84 C 20 88, 12 88, 6 82 C 14 74, 30 74, 40 84 Z" fill="white" opacity="0.8" />
-    <path d="M 60 84 C 80 88, 88 88, 94 82 C 86 74, 70 74, 60 84 Z" fill="white" opacity="0.8" />
+    <!-- Back petals for deep visual context -->
+    <path d="M 50 80 C 35 60, 20 40, 28 25 C 33 22, 42 42, 50 80 Z" fill="#752e1b" />
+    <path d="M 50 80 C 65 60, 80 40, 72 25 C 67 22, 58 42, 50 80 Z" fill="#752e1b" />
+
+    <!-- Middle outer petals -->
+    <path d="M 50 80 C 25 72, 12 55, 18 36 C 26 31, 38 52, 50 80 Z" fill="#cc785c" />
+    <path d="M 50 80 C 75 72, 88 55, 82 36 C 74 31, 62 52, 50 80 Z" fill="#cc785c" />
+
+    <!-- Inner flanking petals -->
+    <path d="M 50 80 C 38 66, 28 44, 34 28 C 40 25, 45 48, 50 80 Z" fill="#cc785c" />
+    <path d="M 50 80 C 62 66, 72 44, 66 28 C 60 25, 55 48, 50 80 Z" fill="#cc785c" />
+
+    <!-- Prominent upright center petal (Gold) -->
+    <path d="M 50 80 C 42 60, 42 30, 50 12 C 58 30, 58 60, 50 80 Z" fill="#f7d070" stroke="#fff8e7" stroke-width="0.55" />
+
+    <!-- Detailed glowing pistil base -->
+    <circle cx="50" cy="52" r="3.5" fill="#fff8e7" />
+    <path d="M 50 48 L 50 41 M 47 49 L 41 45 M 53 49 L 59 45 M 48 52 L 43 55 M 52 52 L 57 55" stroke="#fff8e7" stroke-width="1" stroke-linecap="round" />
+
+    <!-- Elegant supporting bottom sepals/leaves -->
+    <path d="M 50 81 C 34 81, 22 83, 12 75 C 22 67, 38 71, 50 81 Z" fill="#9e4e36" />
+    <path d="M 50 81 C 66 81, 78 83, 88 75 C 78 67, 62 71, 50 81 Z" fill="#9e4e36" />
+    <path d="M 50 81 C 40 84, 30 84, 24 87 C 32 85, 42 83, 50 81 Z" fill="#752e1b" />
+    <path d="M 50 81 C 60 84, 70 84, 76 87 C 68 85, 58 83, 50 81 Z" fill="#752e1b" />
   </g>
 </svg>

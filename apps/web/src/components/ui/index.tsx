@@ -490,3 +490,6 @@ export {
   TableRowSkeleton,
   TableSkeleton,
 } from './skeleton';
+
+export { SpikeMarkLogo } from './SpikeMarkLogo';
+

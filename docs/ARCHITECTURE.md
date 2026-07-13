@@ -7,69 +7,75 @@ Vie_history/
 ├── apps/
 │   ├── api/
 │   │   ├── app/
-│   │   │   ├── agents/        # LangGraph agent loop and orchestration
-│   │   │   ├── api/routes/    # FastAPI route layer
-│   │   │   ├── core/          # Config, database, cache, security, logging
-│   │   │   ├── models/        # SQLAlchemy models
-│   │   │   ├── retrieval/     # Retrieval adapters used by agents
-│   │   │   ├── schemas/       # Pydantic API contracts
-│   │   │   ├── services/      # Ingestion, retrieval, citation, agent tools
-│   │   │   └── workers/       # Queue task entrypoints
-│   │   └── tests/
-│   └── web/
-│       └── src/
-│           ├── components/
-│           ├── pages/
-│           ├── stores/
-│           └── lib/
-├── data/                       # Seed data and normalization dictionaries
-├── evals/                      # Golden retrieval/groundedness datasets
-├── scripts/                    # Operational scripts
-└── docs/
+│   │   │   ├── agents/          # V2 AdaptiveGraphRunner + orchestrator
+│   │   │   ├── api/routes/      # MVP FastAPI routes only
+│   │   │   ├── core/            # Config, database, cache, security, logging
+│   │   │   ├── models/          # SQLAlchemy (incl. legacy tables for DB compat)
+│   │   │   ├── schemas/         # Pydantic API contracts (MVP)
+│   │   │   ├── services/        # retrieval, ingestion, citation, llm, agent safety
+│   │   │   └── workers/         # ARQ / queue task entrypoints
+│   │   └── tests/               # unit + integration (MVP-focused)
+│   └── web/src/                 # Chat, Documents, Ingest, Auth
+├── data/                        # Seed / normalization dictionaries
+├── evals/                       # Golden datasets & offline evals
+├── scripts/                     # Ops scripts
+├── docs/                        # Live architecture docs
+└── docs/archive/                # Historical plans/specs (not runtime)
 ```
 
-## Agentic Runtime Flow
+## Agentic Runtime Flow (V2 only)
+
+Frozen research modes: **Fast / Adaptive / Deep** (Deep experimental).  
+**Conversation Intent Gateway** runs *before* complexity routing (`ENABLE_CONVERSATION_GATEWAY`).
 
 ```text
 React ChatPage
   -> Zustand chatStore
   -> POST /api/v1/query/stream
   -> AgentOrchestrator
-  -> LangGraph agent_graph
-  -> Domain guardrail / greeting handling
-  -> Planner Agent
-  -> Tool selection
-  -> Retrieval
-  -> Evidence Builder
-  -> Reasoning Agent creates draft_answer
-  -> Claim Extractor
-  -> Citation Verifier
-  -> Strict Critic
-  -> Query Rewrite and retry when evidence is insufficient
-  -> Final Answer Gate
-  -> Memory Consolidation
-  -> SSE tokens/citations/trace
+       -> Safety
+       -> Conversation Intent Gateway (rules → LLM)
+            social / system_help / feedback     → direct_response
+            answer_transform                    → transform previous answer (no retrieval)
+            correction                          → re-verify previous evidence
+            follow_up                           → resolve context → contextual | history
+            history_query / source_query        → history_pipeline
+            unclear / unsafe / out_of_scope     → clarify / refuse / scope
+       -> history_pipeline only:
+            ComplexityClassifier → Fast | Adaptive | Deep
+            Fast: hybrid×1 → CRAG-lite grade → compose → light verify → gate
+            Adaptive: subgoals → research loop → hybrid_search
+                 → ledger + grade + subgoal coverage (+ corrective hop)
+                 → compose → full verify + provenance re-read
+                 → repair×1 + re-verify → gate / extractive / abstain
+            Deep: larger budgets when ENABLE_DEEP_RESEARCH
+  -> SSE stages; non-history streams gateway text; history after gate
 ```
 
-The final answer is produced only after claim-level verification and the final
-quality gate. The reasoning node may create a draft answer, but the final gate is
-responsible for deciding whether to publish the verified draft or a safe
-fallback.
+Answer-derived memory consolidation is disabled.  
+Per-run metrics: `trace.run_metrics`. Baseline harness: `evals/benchmark_agentic_v2.py`.
 
 ## Agentic Source Map
 
 ```text
-apps/api/app/agents/agent_graph.py
-  LangGraph nodes, retry routing, final answer gate, trace state.
+apps/api/app/agents/v2/workflow.py
+  AdaptiveGraphRunner + LangGraph topology.
+
+apps/api/app/agents/v2/{research_agent,evidence_builder,evidence_grade,
+                        subgoals,evaluator,repair,budgets,fast_path,metrics}.py
+  Policy, CRAG-lite grade, subgoals, verify cascade, repair, Fast path.
+
+apps/api/app/agents/conversation_gateway/
+  Intent schema, rules, LLM classify, route_chat, handlers.
 
 apps/api/app/agents/orchestrator.py
-  API-facing orchestrator, streaming events, initial state, response metadata.
+  Intent gateway dispatch + Fast path + Adaptive invoke/stream.
 
-apps/api/app/services/agent/tool_registry.py
-  Stable tool names used by planner output and trace.
+apps/api/app/agents/factory.py
+  Installs the V2 runner (optionally with Postgres checkpointer).
 
 apps/api/app/services/citation/
-  Claim extraction, citation verification, NLI/heuristic grounding checks.
+  Used by synthesizer / legacy verification utilities.
 
 apps/web/src/components/Chat/LiveThinkingPanel.tsx
   Frontend trace and verification summary display.

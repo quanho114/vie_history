@@ -35,9 +35,12 @@ class Embedder:
         device: str | None = None,
         batch_size: int = 32,
     ):
-        self.model_name = model_name or settings.EMBEDDING_MODEL
+        self.model_name = model_name or settings.EMBEDDING_MODEL_ID
         self.batch_size = batch_size or 8  # Small batch to avoid spawning DataLoader workers
         self.backend = settings.EMBEDDING_BACKEND
+        self.dimension = settings.EMBEDDING_DIMENSION
+        self.normalize = settings.EMBEDDING_NORMALIZE
+        self.version = settings.EMBEDDING_VERSION
         
         if device is None:
             try:
@@ -98,10 +101,15 @@ class Embedder:
             batch_size=self.batch_size,
             show_progress_bar=False,
             convert_to_numpy=True,
-            normalize_embeddings=True,  # L2 normalized for cosine similarity
+            normalize_embeddings=self.normalize,
             # num_workers=0 prevents PyTorch DataLoader from spawning subprocesses
             # which would consume ~2GB RAM and 85% CPU, blocking the entire server
         )
+        if embeddings.ndim != 2 or embeddings.shape[1] != self.dimension:
+            actual = embeddings.shape[1] if embeddings.ndim == 2 else None
+            raise RuntimeError(
+                f"Embedding dimension mismatch: configured={self.dimension}, actual={actual}"
+            )
         return embeddings
 
     def _hashing_embed(self, texts: list[str]) -> np.ndarray:
@@ -152,4 +160,14 @@ class Embedder:
 
     def get_dimension(self) -> int:
         """Get embedding dimension."""
-        return settings.EMBEDDING_DIMENSION
+        return self.dimension
+
+    def metadata(self) -> dict[str, Any]:
+        """Return the immutable identity stored with every indexed chunk."""
+        return {
+            "embedding_backend": self.backend,
+            "embedding_model_id": self.model_name,
+            "embedding_dimension": self.dimension,
+            "embedding_normalize": self.normalize,
+            "embedding_version": self.version,
+        }
