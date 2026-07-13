@@ -152,7 +152,7 @@ def build_readable_extractive(
     verification_message: str | None = None,
     list_like: bool | None = None,
     max_bullets: int = 6,
-    max_chars: int = 180,
+    max_chars: int = 260,
 ) -> str:
     """Build a clean bullet summary from sources (no wall-of-text dumps)."""
     if list_like is None:
@@ -177,6 +177,13 @@ def build_readable_extractive(
     for src in sources:
         content = str(src.get("content") or "")
         key = str(src.get("citation_key") or "S?")
+        section = " ".join(str(value) for value in src.get("section_path") or [])
+        section_bonus = 0.0
+        if intent in {"timeline", "adaptive"} and any(
+            term in _normalize_search_text(section)
+            for term in ("dien bien", "dien bien", "dot tien cong", "ket qua")
+        ):
+            section_bonus = 0.35
         for sent in _split_sentences(content):
             score = _score_sentence(sent, q_tokens, query_years)
             if score is None:
@@ -190,7 +197,7 @@ def build_readable_extractive(
             if norm in seen_norm:
                 continue
             seen_norm.add(norm)
-            candidates.append((score, snippet, key))
+            candidates.append((score + section_bonus, snippet, key))
 
     candidates.sort(key=lambda x: x[0], reverse=True)
 
@@ -228,26 +235,15 @@ def build_readable_extractive(
     elif intent == "compare":
         intro = "Dưới đây là các điểm so sánh chính mình rút ra từ tư liệu:"
     elif intent in {"timeline", "adaptive", "synthesis"} or "diễn biến" in q.lower():
-        intro = (
-            f"Tóm tắt gọn diễn biến/các mốc chính liên quan tới *“{q}”*:"
-            if q
-            else "Tóm tắt gọn các mốc chính từ tư liệu:"
-        )
+        intro = "Mình tóm lại theo mạch sự kiện để bạn dễ theo dõi:"
     else:
         intro = "Mình tóm tắt ngắn từ tư liệu đã lập chỉ mục như sau:"
 
     lines = [intro, ""]
-    for snippet, key in picked:
+    for snippet, key in picked[:6]:
         lines.append(f"- {snippet} [{key}]")
 
-    lines.append("")
-    if verification_message:
-        lines.append(f"_Lưu ý:_ {verification_message}")
-    else:
-        lines.append(
-            "_Đây là tóm tắt trích từ nguồn (chưa phải bài phân tích đầy đủ). "
-            "Bạn muốn mình đào sâu mốc nào, cứ hỏi tiếp nhé._"
-        )
+    # Verification state belongs in the trace, not in the user-facing answer.
     return "\n".join(lines)
 
 

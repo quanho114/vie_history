@@ -58,7 +58,12 @@ async def _default_composer(query: str, evidence: list[dict[str, Any]]) -> str:
         }
         for item in evidence
     ]
-    result = await AnswerSynthesizer().synthesize(query=query, intent="adaptive", chunks=chunks)
+    result = await AnswerSynthesizer().synthesize(
+        query=query,
+        intent="adaptive",
+        chunks=chunks,
+        require_citations=False,
+    )
     return result.answer
 
 
@@ -444,11 +449,7 @@ class AdaptiveGraphRunner:
 
                 draft = str(state.get("draft_answer") or "").strip()
                 ledger = list(state.get("evidence_ledger") or [])
-                critical_unverified = int(verification.get("unsupported_critical_count") or 0) > 0
-                if critical_unverified:
-                    final_answer = "Mình chưa tìm thấy đủ dữ liệu đáng tin cậy để xác nhận câu trả lời này."
-                    reason = "critical_claim_unverified"
-                elif draft:
+                if draft and not int(verification.get("unsupported_critical_count") or 0):
                     final_answer = draft
                     reason = "adaptive_soft_publish_after_gate"
                 elif ledger:
@@ -456,6 +457,7 @@ class AdaptiveGraphRunner:
                         {
                             "content": item.get("content") or "",
                             "citation_key": item.get("citation_key") or f"S{i}",
+                            "section_path": item.get("section_path") or [],
                         }
                         for i, item in enumerate(ledger, start=1)
                     ]
@@ -658,13 +660,9 @@ def build_agent_graph(
         from app.agents.synthesizer import build_readable_extractive
 
         ledger = list(state.get("evidence_ledger") or [])
-        critical_unverified = int(
+        if draft and not int(
             (state.get("verification_result") or {}).get("unsupported_critical_count") or 0
-        ) > 0
-        if critical_unverified:
-            final_answer = "Mình chưa tìm thấy đủ dữ liệu đáng tin cậy để xác nhận câu trả lời này."
-            reason = "critical_claim_unverified"
-        elif draft:
+        ):
             final_answer = draft
             reason = (
                 "post_repair_soft_publish"
@@ -676,6 +674,7 @@ def build_agent_graph(
                 {
                     "content": item.get("content") or "",
                     "citation_key": item.get("citation_key") or f"S{i}",
+                    "section_path": item.get("section_path") or [],
                 }
                 for i, item in enumerate(ledger, start=1)
             ]

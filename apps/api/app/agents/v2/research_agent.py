@@ -11,6 +11,13 @@ from app.agents.v2.subgoals import decompose_subgoals
 from app.core.config import settings
 
 
+_TIMELINE_MARKERS = ("diễn biến", "niên biểu", "trình tự", "mốc thời gian", "quá trình", "tiến trình")
+
+
+def _is_timeline_query(query: str) -> bool:
+    return any(marker in query.casefold() for marker in _TIMELINE_MARKERS)
+
+
 def plan_research(state: dict[str, Any]) -> dict[str, Any]:
     mode = normalize_execution_mode(
         str(state.get("execution_mode") or state.get("executed_mode") or "adaptive")
@@ -111,7 +118,7 @@ def plan_research(state: dict[str, Any]) -> dict[str, Any]:
 
     # Corrective hop for Ambiguous / Incorrect
     if grade in {"Ambiguous", "Incorrect"} and state.get("evidence_ledger") and not corrective_used:
-        target = gaps[0] if gaps else original
+        target = original if _is_timeline_query(original) else (gaps[0] if gaps else original)
         # Prefer rule rewrite; LLM rewrite is applied asynchronously by workflow if flagged
         rewritten = rule_rewrite_query(original, target)
         pending = {
@@ -129,7 +136,9 @@ def plan_research(state: dict[str, Any]) -> dict[str, Any]:
             "information_gaps": gaps,
             "active_query": rewritten,
             "corrective_hop_used": True,
-            "pending_llm_rewrite": bool(settings.ENABLE_LLM_QUERY_REWRITE and mode != "fast"),
+            "pending_llm_rewrite": bool(
+                settings.ENABLE_LLM_QUERY_REWRITE and mode != "fast" and not _is_timeline_query(original)
+            ),
             "rewrite_seed": target,
             "pending_tool_calls": [pending],
             "next_action": "call_tools",
@@ -138,7 +147,7 @@ def plan_research(state: dict[str, Any]) -> dict[str, Any]:
         }
 
     if gaps or not state.get("evidence_ledger"):
-        target = gaps[0] if gaps else original
+        target = original if _is_timeline_query(original) else (gaps[0] if gaps else original)
         return {
             "research_questions": questions,
             "information_gaps": gaps,

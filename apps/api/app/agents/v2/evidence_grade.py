@@ -93,9 +93,7 @@ def partition_evidence_items(
             continue
         matched_anchors = anchors & _tokenize(blob)
         required_matches = min(2, len(anchors))
-        if query.strip() and (
-            not required_matches or len(matched_anchors) < required_matches
-        ):
+        if query.strip() and anchors and len(matched_anchors) < required_matches:
             rejected.append({"item": item, "reason": "subject_mismatch"})
             continue
         relevant.append(item)

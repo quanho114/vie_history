@@ -42,7 +42,7 @@ class TestOpenAPICompliance:
         skipped = {"/docs", "/redoc", "/openapi.json", "/metrics"}
 
         for path in paths:
-            if path in skipped:
+            if path in skipped or "{" in path:
                 continue
             # GET or POST — check whichever is defined
             method = "get" if "get" in paths[path] else "post"

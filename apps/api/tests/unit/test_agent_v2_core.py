@@ -10,6 +10,7 @@ from app.agents.common.contracts import PublicAgentResult, adapt_result
 from app.agents.v2.evaluator import evaluate_claims, should_publish
 from app.agents.v2.deep_research import resolve_deep_mode
 from app.agents.v2.evidence_builder import build_evidence_ledger
+from app.agents.v2.evidence_grade import partition_evidence_items
 from app.agents.v2.repair import create_repair_plan
 from app.agents.v2.tool_executor import ToolExecutor
 from app.agents.v2.workflow import build_agent_graph
@@ -87,6 +88,32 @@ def test_evidence_builder_deduplicates_and_hashes_content() -> None:
     assert len(update["evidence_ledger"]) == 1
     assert len(update["evidence_ledger"][0]["content_hash"]) == 64
     assert "evidence_grade" in update
+
+
+def test_anchorless_query_retains_matching_year_evidence() -> None:
+    query = "Ý nghĩa của Hiệp Định, 1954 là gì?"
+    evidence = {
+        "content": "Hiệp định Genève 1954 chấm dứt chiến tranh và lập lại hòa bình ở Đông Dương.",
+        "document_title": "Hiệp định Genève 1954",
+    }
+
+    relevant, rejected = partition_evidence_items(query, [evidence])
+
+    assert relevant == [evidence]
+    assert rejected == []
+
+
+def test_anchorless_query_still_rejects_explicit_year_conflict() -> None:
+    query = "Ý nghĩa của Hiệp Định, 1954 là gì?"
+    evidence = {
+        "content": "Hiệp định Paris năm 1973 quy định việc chấm dứt chiến tranh tại Việt Nam.",
+        "document_title": "Hiệp định Paris 1973",
+    }
+
+    relevant, rejected = partition_evidence_items(query, [evidence])
+
+    assert relevant == []
+    assert rejected == [{"item": evidence, "reason": "year_conflict"}]
 
 
 @pytest.mark.asyncio
@@ -233,6 +260,52 @@ async def test_workflow_reverifies_after_local_repair() -> None:
     assert result["repair_attempts"] == 1
     assert "Claim sai" not in result["final_answer"]
     assert result["termination_reason"] == "post_repair_quality_gate_passed"
+
+
+@pytest.mark.asyncio
+async def test_workflow_does_not_abstain_when_anchorless_followup_has_evidence() -> None:
+    async def search_tool(arguments):
+        return [
+            {
+                "document_id": "geneve-1954",
+                "chunk_id": "meaning",
+                "document_title": "Hiệp định Genève 1954",
+                "content": (
+                    "Hiệp định Genève 1954 chấm dứt chiến tranh, lập lại hòa bình ở Đông Dương, "
+                    "công nhận các quyền dân tộc cơ bản và tạo cơ sở pháp lý cho cuộc đấu tranh "
+                    "thống nhất Việt Nam."
+                ),
+                "score": 0.9,
+                "rerank_score": 0.9,
+            }
+        ]
+
+    async def composer(query, evidence):
+        return (
+            "Hiệp định Genève 1954 chấm dứt chiến tranh và lập lại hòa bình ở Đông Dương [S1]."
+        )
+
+    async def source_reader(evidence):
+        return evidence["content"]
+
+    graph = build_agent_graph(
+        executor=ToolExecutor({"hybrid_search": search_tool}),
+        composer=composer,
+        source_reader=source_reader,
+    )
+
+    result = await graph.ainvoke(
+        {
+            "original_query": "Ý nghĩa của Hiệp Định, 1954 là gì?",
+            "active_query": "Ý nghĩa của Hiệp Định, 1954 là gì?",
+            "execution_mode": "adaptive",
+            "evidence_ledger": [],
+            "trace": [],
+        }
+    )
+
+    assert result["evidence_ledger"]
+    assert "chưa tìm thấy đủ dữ liệu" not in result["final_answer"].lower()
 
 
 def test_factory_returns_v2_runner() -> None:

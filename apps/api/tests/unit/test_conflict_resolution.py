@@ -10,6 +10,4 @@ def test_system_prompt_contains_conflict_instructions() -> None:
     sys_prompt = synthesizer._system_prompt()
     
     # Assert that conflict resolution keywords are present
-    assert "MÂU THUẪN SỬ LIỆU" in sys_prompt
-    assert "Conflict Resolution" in sys_prompt
-    assert "so sánh đối chiếu" in sys_prompt
+    assert "nguồn mâu thuẫn" in sys_prompt

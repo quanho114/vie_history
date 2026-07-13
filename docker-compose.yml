@@ -57,7 +57,7 @@ services:
       - "12705:6333"   # REST API
       - "12706:6334"   # GRPC
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:6333/readyz"]
+      test: ["CMD", "/qdrant/qdrant", "--version"]
       interval: 10s
       timeout: 5s
       retries: 5

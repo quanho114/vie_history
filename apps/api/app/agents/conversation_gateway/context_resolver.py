@@ -58,6 +58,15 @@ _HISTORY_HINTS = [
     "ww2",
 ]
 
+_GENERIC_TOPIC_ENTITIES = {
+    "chiến dịch",
+    "hiệp định",
+    "hiệp ước",
+    "lịch sử",
+    "sự kiện",
+    "việt nam",
+}
+
 
 def is_retry_query(query: str) -> bool:
     normalized = " ".join(query.lower().strip(" .,!?:;").split())
@@ -92,6 +101,13 @@ def _summarize(text: str, limit: int = 500) -> str:
     return text[: limit - 1].rstrip() + "…"
 
 
+def _is_informative_topic_entity(value: Any) -> bool:
+    entity = " ".join(str(value or "").strip().split())
+    if not entity or re.fullmatch(r"(?:1\d{3}|20\d{2})", entity):
+        return False
+    return entity.casefold() not in _GENERIC_TOPIC_ENTITIES
+
+
 def _topic_from_messages(
     last_user_queries: list[str],
     last_classification: dict[str, Any] | None,
@@ -99,9 +115,21 @@ def _topic_from_messages(
     last_citations: list[dict[str, Any]] | None = None,
 ) -> str | None:
     if last_classification:
-        entities = last_classification.get("referenced_entities") or []
+        entities = [
+            str(entity)
+            for entity in last_classification.get("referenced_entities") or []
+            if _is_informative_topic_entity(entity)
+        ]
         if entities:
-            return ", ".join(str(e) for e in entities[:3])
+            return ", ".join(entities[:3])
+    # Citation titles are usually the most specific durable topic available.
+    for c in last_citations or []:
+        if not isinstance(c, dict):
+            continue
+        title = str(c.get("document_title") or c.get("title") or "").strip()
+        if title and title.lower() not in {"unknown", "wikipedia", "tài liệu đính kèm"}:
+            return title[:120]
+    if last_classification:
         rq = last_classification.get("resolved_query")
         if rq:
             return str(rq)[:120]
@@ -112,13 +140,6 @@ def _topic_from_messages(
     for q in last_user_queries:
         if _is_reusable_history_query(q):
             return q[:120]
-    # Fallback: document titles from last citations (e.g. "Chiến dịch Điện Biên Phủ")
-    for c in last_citations or []:
-        if not isinstance(c, dict):
-            continue
-        title = str(c.get("document_title") or c.get("title") or "").strip()
-        if title and title.lower() not in {"unknown", "wikipedia", "tài liệu đính kèm"}:
-            return title[:120]
     # Fallback: first informative line / heading of assistant answer
     if last_assistant_answer:
         for line in last_assistant_answer.splitlines():
@@ -362,11 +383,12 @@ def resolve_classification(
             confidence=max(float(data.get("confidence") or 0.5), 0.9),
         )
 
-    if data.get("intent_family") == "follow_up" or data.get("context_relation") in {
-        "follow_up",
-        "refers_previous_answer",
-        "refers_previous_source",
-    }:
+    should_resolve_followup = data.get("intent_family") == "follow_up" or (
+        data.get("intent_family") not in {"answer_transform", "correction"}
+        and data.get("context_relation")
+        in {"follow_up", "refers_previous_answer", "refers_previous_source"}
+    )
+    if should_resolve_followup:
         resolved = _resolve_followup_query(query, session_ctx)
         if resolved:
             data["resolved_query"] = resolved

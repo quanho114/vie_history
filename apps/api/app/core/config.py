@@ -135,7 +135,7 @@ class Settings(BaseSettings):
     ENABLE_RETRIEVAL_CACHE: bool = True
     RETRIEVAL_CACHE_TTL_SECONDS: int = Field(default=900, ge=60, le=86400)
     # Version stamps for cache invalidation (bump when corpus/prompts change)
-    CORPUS_REVISION: str = "dev"
+    CORPUS_REVISION: str = "retrieval-data-plane-20260714"
     RETRIEVAL_VERSION: str = "hybrid-v1"
     PROMPT_VERSION: str = "compose-v1"
     AGENT_POLICY_VERSION: str = "adaptive-v2.1"

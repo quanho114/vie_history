@@ -553,16 +553,21 @@ def classify_rules(
             or session_ctx.has_previous_answer
         )
     )
-    is_ellipsis_followup = _has_any(q, FOLLOWUP_ELLIPSIS_PHRASES) or (
-        has_session_topic
-        and _word_count(q) <= 8
-        and bool(
-            re.search(
-                r"\b(nó|này|đó|vậy|tiếp|thêm|sao|ai|gì|nào)\b",
-                q,
+    has_transform = _has_any(q, TRANSFORM_PHRASES)
+    has_correction = _has_any(q, CORRECTION_PHRASES)
+    is_ellipsis_followup = not (has_transform or has_correction) and (
+        _has_any(q, FOLLOWUP_ELLIPSIS_PHRASES)
+        or (
+            has_session_topic
+            and _word_count(q) <= 8
+            and bool(
+                re.search(
+                    r"\b(nó|này|đó|vậy|tiếp|thêm|sao|ai|gì|nào)\b",
+                    q,
+                )
             )
+            and not _has_history_signal(q)
         )
-        and not _has_history_signal(q)
     )
     if is_ellipsis_followup and has_session_topic:
         task = "consequence"
@@ -591,8 +596,6 @@ def classify_rules(
 
     has_history = _has_history_signal(q)
     has_social_thanks = _has_any(q, THANKS_PHRASES) or _has_any(q, GREETING_KEYWORDS)
-    has_transform = _has_any(q, TRANSFORM_PHRASES)
-    has_correction = _has_any(q, CORRECTION_PHRASES)
     has_oos = _has_any(q, OUT_OF_SCOPE_KEYWORDS)
     has_followup_search = _has_any(q, FOLLOWUP_SEARCH_SIGNALS)
     has_action = _has_any(q, ACTION_SIGNALS) or has_followup_search

@@ -13,8 +13,7 @@ from app.core.exceptions import LLMInvocationError, LLMOutputRejectedError
 async def test_synthesis_does_not_auto_generate_extractive_answer() -> None:
     synthesizer = AnswerSynthesizer()
 
-    with pytest.raises(LLMOutputRejectedError):
-        await synthesizer.synthesize(
+    result = await synthesizer.synthesize(
             query="Điện Biên Phủ có ý nghĩa gì?",
             intent="factual",
             chunks=[
@@ -23,7 +22,10 @@ async def test_synthesis_does_not_auto_generate_extractive_answer() -> None:
                     "content": "Chiến dịch Điện Biên Phủ kết thúc thắng lợi năm 1954 và tác động lớn tới cục diện đàm phán.",
                 }
             ],
-        )
+    )
+    assert result.used_llm is False
+    assert result.validation_passed is False
+    assert "tóm tắt" in result.answer.lower()
 
 
 def test_readable_extractive_prefers_relevant_sentences() -> None:

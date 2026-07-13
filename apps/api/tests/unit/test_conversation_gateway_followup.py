@@ -84,6 +84,43 @@ def test_topic_from_citation_title_when_no_gateway_trace() -> None:
     assert "điện biên" in topic.lower() or "Điện Biên" in topic
 
 
+def test_generic_entities_do_not_hide_specific_citation_topic() -> None:
+    from app.agents.conversation_gateway.context_resolver import _topic_from_messages
+
+    topic = _topic_from_messages(
+        last_user_queries=["Nội dung cốt lõi của Hiệp định Giơ-né-vơ 1954"],
+        last_classification={
+            "referenced_entities": ["Hiệp Định", "1954"],
+            "resolved_query": "Nội dung cốt lõi của Hiệp định Giơ-né-vơ 1954",
+        },
+        last_assistant_answer="Hiệp định có các nội dung chính...",
+        last_citations=[{"document_title": "Hiệp định Genève 1954"}],
+    )
+
+    assert topic == "Hiệp định Genève 1954"
+
+    ctx = SessionContext(
+        has_previous_answer=True,
+        active_topic=topic,
+        last_user_queries=["Nội dung cốt lõi của Hiệp định Giơ-né-vơ 1954"],
+        last_entities=["Hiệp Định", "1954"],
+    )
+    raw = ChatClassification(
+        intent_family="follow_up",
+        task_type="consequence",
+        context_relation="follow_up",
+        answer_policy="adaptive_research",
+        confidence=0.93,
+        reason_code="ELLIPSIS_FOLLOWUP",
+        source="rule",
+    )
+
+    resolved = resolve_classification("ý nghĩa của hiệp định này là gì", raw, ctx)
+
+    assert resolved.resolved_query is not None
+    assert "genève" in resolved.resolved_query.lower()
+
+
 @pytest.mark.asyncio
 async def test_classify_chat_meaning_followup_end_to_end(monkeypatch) -> None:
     async def boom(*a, **k):
