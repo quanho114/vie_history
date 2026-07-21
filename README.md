@@ -29,50 +29,7 @@ The current MVP surface is intentionally narrow: **Agentic Q&A** and **Source Do
 
 ## 🏗 Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                       React + Vite UI                           │
-│                    Chat · Source Documents                      │
-│                    http://localhost:12702                        │
-└────────────────────────────┬────────────────────────────────────┘
-                             │  HTTP / SSE
-┌────────────────────────────▼────────────────────────────────────┐
-│                      FastAPI Backend                            │
-│                    http://localhost:12701                        │
-│                                                                 │
-│  ┌──────────────────────────────────────────────────────────┐  │
-│  │                  Agentic Orchestration                   │  │
-│  │  Complexity Classifier → Domain Classifier → Planner    │  │
-│  └────────────────────────┬─────────────────────────────────┘  │
-│                           │                                     │
-│  ┌────────────────────────▼─────────────────────────────────┐  │
-│  │                  Retrieval Pipeline                      │  │
-│  │                                                          │  │
-│  │  Query Expansion (HyDE / RAG-Fusion)                     │  │
-│  │        │                                                 │  │
-│  │   ┌────▼─────┐      ┌──────────────┐                    │  │
-│  │   │  Qdrant  │      │  Meilisearch │                    │  │
-│  │   │  Dense   │      │  BM25 Lexical│                    │  │
-│  │   │  Vectors │      │  Search      │                    │  │
-│  │   └────┬─────┘      └──────┬───────┘                    │  │
-│  │        └─────────┬─────────┘                            │  │
-│  │              RRF Fusion                                  │  │
-│  │                  │                                       │  │
-│  │         Cross-Encoder Reranker                           │  │
-│  │         (AITeamVN/Vietnamese_Reranker)                   │  │
-│  └────────────────────────┬─────────────────────────────────┘  │
-│                           │                                     │
-│  ┌────────────────────────▼─────────────────────────────────┐  │
-│  │               Generation & Verification                  │  │
-│  │  LLM Synthesis → NLI Citation Verifier → SSE Stream     │  │
-│  └──────────────────────────────────────────────────────────┘  │
-│                                                                 │
-│  ┌──────────┐  ┌──────────┐  ┌───────────┐  ┌─────────────┐  │
-│  │PostgreSQL│  │  Redis   │  │ RQ Worker │  │  Langfuse   │  │
-│  │ (state)  │  │ (cache)  │  │ (ingest)  │  │ (tracing)   │  │
-│  └──────────┘  └──────────┘  └───────────┘  └─────────────┘  │
-└─────────────────────────────────────────────────────────────────┘
-```
+![Architecture Framework](image/framework.png)
 
 ### Query Processing Pipeline
 
