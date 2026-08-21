@@ -235,15 +235,15 @@ class QueryService:
         clean_q = query
         # Remove common conversational query phrasing for BM25 search
         for prefix in [
-            "diễn biến chính của", "diễn biến của", "ý nghĩa lịch sử của", "ý nghĩa của",
-            "những điều khoản chính của", "nội dung chính của", "mục tiêu của",
-            "kết quả của", "nguyên nhân của", "ai là người lãnh đạo", "ai là người chỉ huy",
+            "diễn biến và ý nghĩa chính của", "diễn biến và ý nghĩa của", "diễn biến chính của", "diễn biến của", 
+            "ý nghĩa và kết quả của", "ý nghĩa lịch sử của", "ý nghĩa của", "kết quả của",
+            "những điều khoản chính của", "nội dung chính của", "nội dung và ngày ký kết", "mục tiêu và diễn biến của",
+            "mục tiêu của", "nguyên nhân của", "ai là người lãnh đạo", "ai là người chỉ huy",
             "ai là tổng tư lệnh", "ai là tổng thống", "ai là bộ trưởng", "ai là",
-            "diễn ra vào ngày tháng năm nào", "diễn ra vào năm nào", "diễn ra vào thời gian nào",
+            "diễn ra vào ngày tháng năm nào", "diễn ra vào năm nào", "diễn ra vào thời gian nào", "bắt đầu từ trận đánh nào",
             "diễn ra ở đâu", "diễn ra tại tỉnh nào", "được ký kết giữa ai với ai",
-            "thành lập vào ngày tháng năm nào", "thành lập năm nào", "bắt đầu từ trận đánh nào",
-            "bắt đầu từ ngày nào", "toàn thắng ngày nào", "kết thúc vào năm nào",
-            "là gì", "như thế nào", "ở đâu", "khi nào", "bao nhiêu"
+            "thành lập vào ngày tháng năm nào", "thành lập năm nào", "bắt đầu từ ngày nào",
+            "toàn thắng ngày nào", "kết thúc vào năm nào", "là gì", "như thế nào", "ở đâu", "khi nào", "bao nhiêu"
         ]:
             if prefix in clean_q.lower():
                 pattern = re.compile(re.escape(prefix), re.IGNORECASE)

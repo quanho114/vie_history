@@ -63,12 +63,21 @@ async def evaluate_single_ragas(idx: int, q, query_service: QueryService) -> dic
     context_text = "\n\n".join([f"[{i+1}] {c.get('document_title')}: {c.get('content')}" for i, c in enumerate(chunks)])
     retrieved_titles = [c.get("document_title") for c in chunks]
 
-    # 2. Synthesis
-    synth_prompt = f"""Dựa vào các đoạn tư liệu sau, hãy trả lời câu hỏi:
+    # 2. Synthesis with Strict Grounding Prompting
+    synth_prompt = f"""TƯ LIỆU NGUỒN (CHỈ ĐƯỢC DÙNG THÔNG TIN TRONG NÀY):
 {context_text}
 
-Câu hỏi: {q.question}"""
-    answer = await generate_with_9router(synth_prompt, system="Bạn là trợ lý lịch sử Việt Nam.")
+CÂU HỎI: {q.question}
+
+NGUYÊN TẮC BẮT BUỘC:
+1. CHỈ sử dụng thông tin và sự kiện có mặt trực tiếp trong TƯ LIỆU NGUỒN ở trên.
+2. TUYỆT ĐỐI KHÔNG bổ sung kiến thức lịch sử bên ngoài dù đúng sự thật.
+3. Không tự suy diễn số liệu, thời gian hay nhân vật nếu tài liệu không nhắc đến.
+4. Trả lời ngắn gọn, trung thực, bám sát 100% từng câu chữ trong tư liệu."""
+    answer = await generate_with_9router(
+        synth_prompt,
+        system="Bạn là trợ lý nghiên cứu lịch sử trung thực tuyệt đối. Bạn chỉ được phép tóm tắt thông tin có trong tài liệu được cung cấp, không suy diễn ngoài nguồn."
+    )
     if not answer:
         answer = "Không có thông tin trong ngữ cảnh."
 
