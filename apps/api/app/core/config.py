@@ -47,17 +47,18 @@ class Settings(BaseSettings):
     CORS_ORIGINS: list[str] = ["http://localhost:12702", "http://localhost:3000"]
 
     # === LLM ===
-    LLM_PROVIDER: Literal["openai", "anthropic", "openrouter", "ollama", "gemini", "groq"] = "openai"
+    # Primary supported providers for production and local evaluation:
+    # 1. OpenAI (gpt-4o, gpt-4o-mini) - academic synthesis standard
+    # 2. Google Gemini (gemini-2.0-flash) - high throughput, fast Vietnamese benchmark
+    LLM_PROVIDER: Literal["openai", "gemini", "mock"] = "mock"
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = "gpt-4o"
     OPENAI_BASE_URL: str = "https://api.openai.com/v1"
 
-    ANTHROPIC_API_KEY: str = ""
-    ANTHROPIC_MODEL: str = "claude-sonnet-4-20250514"
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.0-flash"
 
-    OPENROUTER_API_KEY: str = ""
-    OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
-
+    # Optional local fallback
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "llama3.2"
 
@@ -110,9 +111,10 @@ class Settings(BaseSettings):
     RATE_LIMIT_PER_MINUTE: int = Field(default=60, ge=1, le=10000)
 
     # === PIPELINE FEATURE FLAGS ===
+    ENABLE_CONVERSATION_GATEWAY: bool = True
     ENABLE_HYBRID: bool = True
-    ENABLE_RERANKER: bool = True
-    ENABLE_GRAPH: bool = True
+    ENABLE_RERANKER: bool = False
+    ENABLE_GRAPH: bool = False
     ENABLE_VERIFICATION: bool = True
     ENABLE_NLI_VERIFICATION: bool = False
     CITATION_VERIFICATION_TIMEOUT_SECONDS: float = Field(default=8.0, ge=1.0, le=60.0)

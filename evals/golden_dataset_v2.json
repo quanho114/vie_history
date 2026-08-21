@@ -1,0 +1,2234 @@
+{
+  "version": "2.0",
+  "total_questions": 160,
+  "created_at": "2026-08-21",
+  "description": "Golden evaluation dataset v2.0 for Vietnamese historical RAG. Exactly 160 questions divided across 4 categories: Fact Lookup (60), Multi-hop Reasoning (40), Ambiguous Date/Name (30), and Out-of-Scope / Refusal (30).",
+  "distribution": {
+    "fact_lookup": 60,
+    "multihop_reasoning": 40,
+    "ambiguous_date_or_name": 30,
+    "out_of_scope_unanswerable": 30,
+    "grounded_in_corpus": 96,
+    "known_corpus_gaps": 34,
+    "out_of_scope": 30
+  },
+  "questions": [
+    {
+      "id": "g001",
+      "question": "Diễn biến và ý nghĩa chính của Cách mạng Tháng Tám 1945 là gì?",
+      "ground_truth": "Cách mạng Tháng Tám năm 1945 là sự kiện Việt Minh lãnh đạo nhân dân khởi nghĩa giành chính quyền từ tay phát xít Nhật và chính quyền bù nhìn, dẫn tới sự ra đời của nước Việt Nam Dân chủ Cộng hòa ngày 2/9/1945.",
+      "expected_sources": [
+        "Cách mạng Tháng Tám"
+      ],
+      "era": "1945",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g002",
+      "question": "Ý nghĩa và kết quả của Chiến dịch Điện Biên Phủ năm 1954 là gì?",
+      "ground_truth": "Chiến dịch Điện Biên Phủ (1954) là trận đánh lớn nhất trong Chiến tranh Đông Dương, tiêu diệt hoàn toàn tập đoàn cứ điểm của Pháp, buộc Pháp phải ký Hiệp định Genève chấm dứt chiến tranh.",
+      "expected_sources": [
+        "Điện Biên Phủ",
+        "Chiến dịch Điện Biên Phủ"
+      ],
+      "era": "1954",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g003",
+      "question": "Nội dung chính và ngày ký kết Hiệp định Genève 1954 là gì?",
+      "ground_truth": "Hiệp định Genève ký ngày 21/7/1954 công nhận độc lập, chủ quyền của Việt Nam, Lào, Campuchia và tạm thời chia cắt Việt Nam tại vĩ tuyến 17 chờ tổng tuyển cử.",
+      "expected_sources": [
+        "Hiệp định Genève 1954"
+      ],
+      "era": "1954",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g004",
+      "question": "Chiến dịch Hồ Chí Minh diễn ra vào thời gian nào và đạt kết quả gì?",
+      "ground_truth": "Chiến dịch Hồ Chí Minh diễn ra từ 26/4 đến 30/4/1975, là chiến dịch quyết định giải phóng hoàn toàn miền Nam, thống nhất đất nước.",
+      "expected_sources": [
+        "Chiến dịch Hồ Chí Minh"
+      ],
+      "era": "1975",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g005",
+      "question": "Toàn quốc kháng chiến bùng nổ vào ngày tháng năm nào?",
+      "ground_truth": "Toàn quốc kháng chiến bùng nổ vào ngày 19 tháng 12 năm 1946 khi cuộc chiến đấu giữa Quân đội Pháp và chính quyền Việt Nam Dân chủ Cộng hòa nổ ra tại Hà Nội và toàn quốc.",
+      "expected_sources": [
+        "Toàn quốc kháng chiến"
+      ],
+      "era": "1946",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g006",
+      "question": "Mục tiêu và diễn biến của Chiến dịch Việt Bắc Thu - Đông 1947 là gì?",
+      "ground_truth": "Chiến dịch Việt Bắc Thu - Đông 1947 là chiến dịch phản công của lực lượng Việt Nam Dân chủ Cộng hòa bẻ gãy cuộc hành quân Léa của Pháp, bảo vệ an toàn cơ quan đầu não kháng chiến.",
+      "expected_sources": [
+        "Chiến dịch Việt Bắc"
+      ],
+      "era": "1947",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g007",
+      "question": "Chiến dịch Biên giới (Lê Hồng Phong 2) diễn ra vào năm nào và có ý nghĩa gì?",
+      "ground_truth": "Chiến dịch Biên giới Thu Đông 1950 nhằm tiêu diệt sinh lực địch, khai thông biên giới Việt - Trung để mở đường tiếp nhận viện trợ quốc tế và củng cố căn cứ địa Việt Bắc.",
+      "expected_sources": [
+        "Chiến dịch Biên giới"
+      ],
+      "era": "1950",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g008",
+      "question": "Chiến dịch Hòa Bình diễn ra vào giai đoạn nào?",
+      "ground_truth": "Chiến dịch Hòa Bình diễn ra từ tháng 12/1951 đến tháng 2/1952 nhằm tiêu diệt sinh lực địch và phá vỡ kế hoạch chiếm đóng Hòa Bình của Pháp.",
+      "expected_sources": [
+        "Chiến dịch Hòa Bình"
+      ],
+      "era": "1951-1952",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g009",
+      "question": "Chiến dịch Tây Bắc năm 1952 của Quân đội Nhân dân Việt Nam nhằm mục tiêu gì?",
+      "ground_truth": "Chiến dịch Tây Bắc nhằm giải phóng vùng đất đai rộng lớn ở Tây Bắc, tiêu diệt sinh lực địch và phá vỡ âm mưu lập 'Xứ Thái tự trị' của Pháp.",
+      "expected_sources": [
+        "Chiến dịch Tây Bắc"
+      ],
+      "era": "1952",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g010",
+      "question": "Cuộc Tổng tiến công và nổi dậy Tết Mậu Thân diễn ra năm nào?",
+      "ground_truth": "Sự kiện Tết Mậu Thân diễn ra năm 1968 đánh vào các đô thị lớn ở miền Nam, tạo bước ngoặt buộc Mỹ phải xuống thang và ngồi vào bàn đàm phán Paris.",
+      "expected_sources": [
+        "Sự kiện Tết Mậu Thân"
+      ],
+      "era": "1968",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g011",
+      "question": "Phong trào Đồng khởi nổ ra tiêu biểu nhất tại địa phương nào?",
+      "ground_truth": "Phong trào Đồng khởi nổ ra mạnh mẽ nhất từ Bến Tre năm 1960, phá vỡ từng mảng lớn chính quyền cơ sở của địch ở nông thôn miền Nam.",
+      "expected_sources": [
+        "Phong trào Đồng khởi"
+      ],
+      "era": "1960",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g012",
+      "question": "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam thành lập năm nào?",
+      "ground_truth": "Thành lập ngày 20/12/1960 nhằm đoàn kết toàn dân đấu tranh chống đế quốc Mỹ và chế độ tay sai ở miền Nam.",
+      "expected_sources": [
+        "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam"
+      ],
+      "era": "1960",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g013",
+      "question": "Chiến dịch Đường 9 - Khe Sanh diễn ra vào năm nào?",
+      "ground_truth": "Chiến dịch Khe Sanh diễn ra năm 1968 nhằm thu hút, giam chân và tiêu hao lực lượng cơ động chiến lược của Mỹ tại mặt trận Quảng Trị.",
+      "expected_sources": [
+        "Chiến dịch Đường 9 – Khe Sanh"
+      ],
+      "era": "1968",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g014",
+      "question": "Chiến dịch Đường 9 - Nam Lào (Lam Sơn 719) diễn ra năm nào?",
+      "ground_truth": "Diễn ra đầu năm 1971, đánh bại cuộc hành quân Lam Sơn 719 của quân lực VNCH có Mỹ yểm trợ, bảo vệ vững chắc tuyến đường mòn Hồ Chí Minh.",
+      "expected_sources": [
+        "Chiến dịch Lam Sơn 719"
+      ],
+      "era": "1971",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g015",
+      "question": "Chiến dịch Tây Nguyên năm 1975 bắt đầu từ trận đánh nào?",
+      "ground_truth": "Bắt đầu bằng đòn đánh then chốt giải phóng thị xã Buôn Ma Thuột ngày 10/3/1975, mở màn cuộc Tổng tiến công và nổi dậy mùa Xuân 1975.",
+      "expected_sources": [
+        "Duyên hải Nam Trung Bộ và Tây Nguyên"
+      ],
+      "era": "1975",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g016",
+      "question": "Chiến dịch Huế – Đà Nẵng diễn ra vào tháng nào năm 1975?",
+      "ground_truth": "Diễn ra trong tháng 3/1975, tiêu diệt và làm tan rã toàn bộ Quân đoàn I của đối phương, giải phóng hoàn toàn Huế và Đà Nẵng.",
+      "expected_sources": [
+        "Huế"
+      ],
+      "era": "1975",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g017",
+      "question": "Đại tướng Võ Nguyên Giáp giữ trọng trách gì trong hai cuộc kháng chiến?",
+      "ground_truth": "Đại tướng Võ Nguyên Giáp là Tổng chỉ huy kiêm Bộ trưởng Bộ Quốc phòng, chỉ huy trực tiếp nhiều chiến dịch quyết định như Điện Biên Phủ 1954.",
+      "expected_sources": [
+        "Võ Nguyên Giáp"
+      ],
+      "era": "1945-1975",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g018",
+      "question": "Đại tướng Văn Tiến Dũng giữ vai trò gì trong Chiến dịch Hồ Chí Minh?",
+      "ground_truth": "Đại tướng Văn Tiến Dũng là Tư lệnh Bộ Tư lệnh Chiến dịch Hồ Chí Minh trực tiếp chỉ huy 5 cánh quân tiến vào giải phóng Sài Gòn.",
+      "expected_sources": [
+        "Văn Tiến Dũng",
+        "Chiến dịch Hồ Chí Minh"
+      ],
+      "era": "1975",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g019",
+      "question": "Tổng Bí thư Lê Duẩn có vai trò gì trong thời kỳ kháng chiến chống Mỹ?",
+      "ground_truth": "Đồng chí Lê Duẩn là Bí thư Thứ nhất / Tổng Bí thư Ban Chấp hành Trung ương Đảng, nhà lãnh đạo chiến lược chủ chốt của cuộc kháng chiến chống Mỹ cứu nước.",
+      "expected_sources": [
+        "Lê Duẩn"
+      ],
+      "era": "1960-1975",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g020",
+      "question": "Đại tướng Nguyễn Chí Thanh giữ cương vị gì tại chiến trường miền Nam?",
+      "ground_truth": "Đại tướng Nguyễn Chí Thanh là Bí thư Trung ương Cục miền Nam, Chính ủy Quân Giải phóng miền Nam trực tiếp chỉ đạo chiến trường trước năm 1967.",
+      "expected_sources": [
+        "Nguyễn Chí Thanh"
+      ],
+      "era": "1964-1967",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g021",
+      "question": "Chiến dịch Thượng Lào 1953 do lực lượng nào phối hợp thực hiện?",
+      "ground_truth": "Do Quân đội Nhân dân Việt Nam phối hợp chặt chẽ với Quân đội Pathet Lào mở ra nhằm giải phóng đất đai Thượng Lào.",
+      "expected_sources": [
+        "Chiến dịch Thượng Lào"
+      ],
+      "era": "1953",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g022",
+      "question": "Chiến dịch Xuân Lộc tháng 4/1975 có ý nghĩa chiến lược gì?",
+      "ground_truth": "Trận Xuân Lộc đập tan 'cánh cửa thép' phòng thủ cửa ngõ phía Đông Sài Gòn của quân đội VNCH, mở toang đường tiến quân cho Chiến dịch Hồ Chí Minh.",
+      "expected_sources": [
+        "Trận Xuân Lộc"
+      ],
+      "era": "1975",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g023",
+      "question": "Chiến dịch Junction City năm 1967 do Mỹ mở ra ở địa bàn nào?",
+      "ground_truth": "Mỹ mở cuộc hành quân lớn vào Chiến khu C (Tây Ninh) nhưng bị quân dân ta đánh bại, bảo vệ an toàn Trung ương Cục miền Nam.",
+      "expected_sources": [
+        "Chiến dịch Junction City"
+      ],
+      "era": "1967",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g024",
+      "question": "Chiến dịch Cedar Falls (1967) của quân đội Mỹ nhằm vào khu vực nào?",
+      "ground_truth": "Nhằm càn quét và triệt phá khu vực Tam giác sắt (Củ Chi - Bến Cát - Trảng Bàng).",
+      "expected_sources": [
+        "Chiến dịch Cedar Falls"
+      ],
+      "era": "1967",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g025",
+      "question": "Bếp Hoàng Cầm ra đời trong chiến dịch nào?",
+      "ground_truth": "Bếp Hoàng Cầm ra đời trong Chiến dịch Hòa Bình (1951–1952) giúp nấu ăn giấu khói bí mật trong lòng đất.",
+      "expected_sources": [
+        "Bếp Hoàng Cầm",
+        "Chiến dịch Hòa Bình"
+      ],
+      "era": "1951",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g026",
+      "question": "Hiệp định Paris 1973 quy định điều khoản gì về quân đội Mỹ?",
+      "ground_truth": "Quy định Hoa Kỳ phải rút toàn bộ quân đội, cố vấn và nhân viên quân sự về nước trong vòng 60 ngày.",
+      "expected_sources": [
+        "Hiệp định Paris 1973"
+      ],
+      "era": "1973",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g027",
+      "question": "Nước Việt Nam Dân chủ Cộng hòa ra đời vào năm nào?",
+      "ground_truth": "Được thành lập ngày 2/9/1945 sau thắng lợi của Cách mạng Tháng Tám.",
+      "expected_sources": [
+        "Việt Nam Dân chủ Cộng hòa"
+      ],
+      "era": "1945",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g028",
+      "question": "Chính phủ Cách mạng lâm thời Cộng hòa miền Nam Việt Nam thành lập năm nào?",
+      "ground_truth": "Thành lập ngày 6/6/1969 đại diện cho nhân dân miền Nam tham gia đàm phán quốc tế tại Paris.",
+      "expected_sources": [
+        "Chính phủ Cách mạng lâm thời Cộng hòa miền Nam Việt Nam"
+      ],
+      "era": "1969",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g029",
+      "question": "Tướng Christian de Castries (Đờ Cát) là chỉ huy của lực lượng nào tại Điện Biên Phủ?",
+      "ground_truth": "Là Chuẩn tướng, chỉ huy trưởng tập đoàn cứ điểm Điện Biên Phủ của quân đội Pháp trước khi đầu hàng ngày 7/5/1954.",
+      "expected_sources": [
+        "Chiến dịch Điện Biên Phủ",
+        "Christian de Castries"
+      ],
+      "era": "1954",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g030",
+      "question": "Chiến dịch Lam Sơn 719 diễn ra ở tuyến hành lang nào?",
+      "ground_truth": "Diễn ra dọc theo tuyến Đường số 9 từ Quảng Trị sang Nam Lào đầu năm 1971.",
+      "expected_sources": [
+        "Chiến dịch Lam Sơn 719"
+      ],
+      "era": "1971",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g031",
+      "question": "Trung tướng Đồng Sĩ Nguyên gắn liền với con đường chiến lược nào?",
+      "ground_truth": "Tư lệnh Bộ đội Trường Sơn (Binh đoàn 559), người chỉ huy huyền thoại tuyến đường Hồ Chí Minh chi viện miền Nam.",
+      "expected_sources": [
+        "Đồng Sĩ Nguyên"
+      ],
+      "era": "1967-1975",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g032",
+      "question": "Đại tướng Nguyễn Quyết có vai trò gì trong Cách mạng Tháng Tám tại Hà Nội?",
+      "ground_truth": "Là Bí thư Thành ủy Hà Nội, trực tiếp lãnh đạo cuộc khởi nghĩa giành chính quyền tại Hà Nội ngày 19/8/1945.",
+      "expected_sources": [
+        "Cách mạng Tháng Tám",
+        "Nguyễn Quyết"
+      ],
+      "era": "1945",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g033",
+      "question": "Chiến dịch Đắk Tô - Tân Cảnh diễn ra vào năm nào?",
+      "ground_truth": "Diễn ra năm 1972 tại Kon Tum trong cuộc tiến công chiến lược Xuân - Hè 1972.",
+      "expected_sources": [
+        "Chiến dịch Đắk Tô – Tân Cảnh (1972)"
+      ],
+      "era": "1972",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g034",
+      "question": "Chiến dịch Ba Gia năm 1965 diễn ra ở tỉnh nào?",
+      "ground_truth": "Diễn ra tại tỉnh Quảng Ngãi, đánh thiệt hại nặng các trung đoàn chủ lực VNCH.",
+      "expected_sources": [
+        "Chiến dịch Ba Gia"
+      ],
+      "era": "1965",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g035",
+      "question": "Chiến dịch Đồng Xoài năm 1965 thuộc giai đoạn nào?",
+      "ground_truth": "Diễn ra mùa hè năm 1965 tại Bình Phước, góp phần đánh bại hoàn toàn chiến lược 'Chiến tranh đặc biệt'.",
+      "expected_sources": [
+        "Chiến dịch Đồng Xoài"
+      ],
+      "era": "1965",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g036",
+      "question": "Đại đoàn 316 (Sư đoàn 316) tham gia chiến dịch lịch sử nào tiêu biểu?",
+      "ground_truth": "Tham gia đánh đồi A1 tại Điện Biên Phủ 1954 và đòn then chốt giải phóng Buôn Ma Thuột 1975.",
+      "expected_sources": [
+        "Quân đội nhân dân Việt Nam"
+      ],
+      "era": "1954-1975",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g037",
+      "question": "Đại đoàn 308 (Sư đoàn Quân Tiên phong) là đại đoàn đầu tiên của quân đội được thành lập khi nào?",
+      "ground_truth": "Được thành lập năm 1949 tại Thái Nguyên, là sư đoàn bộ binh chủ lực đầu tiên của QĐNDVN.",
+      "expected_sources": [
+        "Quân đội nhân dân Việt Nam"
+      ],
+      "era": "1949",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g038",
+      "question": "Sư đoàn 304 tham gia những trận đánh lớn nào?",
+      "ground_truth": "Tham gia chiến dịch Điện Biên Phủ, Khe Sanh 1968, Quảng Trị 1972 và tiến công vào Dinh Độc Lập ngày 30/4/1975.",
+      "expected_sources": [
+        "Quân đội nhân dân Việt Nam"
+      ],
+      "era": "1950-1975",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g039",
+      "question": "Chiến dịch Tết 1969 diễn ra nhằm mục đích gì?",
+      "ground_truth": "Tiếp tục giáng đòn tiến công vào các căn cứ quân sự Mỹ - VNCH sau thắng lợi Tết Mậu Thân 1968.",
+      "expected_sources": [
+        "Chiến dịch Tết 1969"
+      ],
+      "era": "1969",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g040",
+      "question": "Đại tướng Hoàng Văn Thái có đóng góp gì trong kháng chiến chống Pháp?",
+      "ground_truth": "Là Tổng Tham mưu trưởng đầu tiên của Quân đội Nhân dân Việt Nam, tham mưu trưởng chiến dịch Điện Biên Phủ.",
+      "expected_sources": [
+        "Hoàng Văn Thái"
+      ],
+      "era": "1945-1954",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g041",
+      "question": "Đại tướng Chu Huy Mân gắn liền với chiến trường nào?",
+      "ground_truth": "Tư lệnh kiêm Chính ủy Mặt trận Tây Nguyên (B3) và Quân khu 5 trong kháng chiến chống Mỹ.",
+      "expected_sources": [
+        "Chu Huy Mân"
+      ],
+      "era": "1965-1975",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g042",
+      "question": "Chiến dịch Chenla II năm 1971 diễn ra ở đâu?",
+      "ground_truth": "Diễn ra tại Campuchia, liên quân Việt - Cam đánh tan cuộc hành quân của quân đội Lon Nol.",
+      "expected_sources": [
+        "Chiến dịch Chenla II"
+      ],
+      "era": "1971",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g043",
+      "question": "Tướng Pháp Henri Navarre đề ra kế hoạch quân sự năm nào?",
+      "ground_truth": "Đề ra Kế hoạch Navarre năm 1953 với tham vọng xoay chuyển cục diện chiến tranh Đông Dương trong vòng 18 tháng.",
+      "expected_sources": [
+        "Henri Navarre",
+        "Kế hoạch Navarre"
+      ],
+      "era": "1953",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g044",
+      "question": "Tướng Jean de Lattre de Tassigny sang Đông Dương năm nào?",
+      "ground_truth": "Đảm nhiệm Tổng chỉ huy quân đội Pháp cuối năm 1950 sau thất bại của Pháp tại Chiến dịch Biên giới.",
+      "expected_sources": [
+        "Jean de Lattre de Tassigny"
+      ],
+      "era": "1950",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g045",
+      "question": "Phó Thủ tướng Phạm Văn Đồng là trưởng đoàn Việt Nam tại hội nghị quốc tế nào?",
+      "ground_truth": "Trưởng đoàn đại biểu Chính phủ Việt Nam Dân chủ Cộng hòa tại Hội nghị Genève năm 1954.",
+      "expected_sources": [
+        "Hiệp định Genève 1954",
+        "Phạm Văn Đồng"
+      ],
+      "era": "1954",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g046",
+      "question": "Bà Nguyễn Thị Bình giữ cương vị gì tại Hội nghị Paris 1973?",
+      "ground_truth": "Bộ trưởng Bộ Ngoại giao Chính phủ Cách mạng lâm thời Cộng hòa miền Nam Việt Nam, trực tiếp ký Hiệp định Paris.",
+      "expected_sources": [
+        "Hiệp định Paris 1973"
+      ],
+      "era": "1973",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g047",
+      "question": "Đồng chí Trường Chinh giữ chức vụ Tổng Bí thư Đảng trong giai đoạn nào?",
+      "ground_truth": "Tổng Bí thư Đảng Cộng sản Đông Dương / Đảng Lao động Việt Nam trong suốt thời kỳ kháng chiến chống Pháp (1941–1956).",
+      "expected_sources": [
+        "Trường Chinh"
+      ],
+      "era": "1941-1956",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g048",
+      "question": "Đồng chí Nguyễn Văn Linh có vai trò gì ở miền Nam thời kháng chiến?",
+      "ground_truth": "Bí thư Khu ủy Sài Gòn - Gia Định, Phó Bí thư Trung ương Cục miền Nam.",
+      "expected_sources": [
+        "Nguyễn Văn Linh"
+      ],
+      "era": "1960-1975",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g049",
+      "question": "Đồng chí Phạm Hùng đảm nhiệm chức vụ gì ở Trung ương Cục miền Nam?",
+      "ground_truth": "Bí thư Trung ương Cục miền Nam kiêm Chính ủy Quân Giải phóng miền Nam từ năm 1967 đến 1975.",
+      "expected_sources": [
+        "Phạm Hùng"
+      ],
+      "era": "1967-1975",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g050",
+      "question": "Chiến dịch Hump năm 1965 diễn ra ở địa phương nào?",
+      "ground_truth": "Diễn ra tại khu vực Chiến khu Đ (Đồng Nai) giữa Lữ đoàn Không vận 173 Mỹ và Quân Giải phóng.",
+      "expected_sources": [
+        "Chiến dịch Hump"
+      ],
+      "era": "1965",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g051",
+      "question": "Chiến dịch Sea Dragon của Hải quân Mỹ tại Việt Nam là gì?",
+      "ground_truth": "Chiến dịch phong tỏa ven biển và bắn phá các mục tiêu quân sự miền Bắc Việt Nam từ vĩ tuyến 17 đến vĩ tuyến 20.",
+      "expected_sources": [
+        "Chiến dịch Sea Dragon"
+      ],
+      "era": "1966-1968",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g052",
+      "question": "Sự kiện 30 tháng 4 năm 1975 đánh dấu mốc lịch sử gì?",
+      "ground_truth": "Đánh dấu ngày giải phóng hoàn toàn miền Nam, thống nhất đất nước, kết thúc 21 năm kháng chiến chống Mỹ.",
+      "expected_sources": [
+        "Sự kiện 30 tháng 4 năm 1975",
+        "Chiến dịch Hồ Chí Minh"
+      ],
+      "era": "1975",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g053",
+      "question": "Vua Bảo Đại thoái vị vào thời gian nào?",
+      "ground_truth": "Thoái vị ngày 30 tháng 8 năm 1945 tại Ngọ Môn (Huế), trao ấn kiếm cho đại diện Chính phủ lâm thời.",
+      "expected_sources": [
+        "Cách mạng Tháng Tám",
+        "Bảo Đại"
+      ],
+      "era": "1945",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g054",
+      "question": "Trận Sài Gòn (1955) là cuộc giao tranh giữa những lực lượng nào?",
+      "ground_truth": "Cuộc giao tranh giữa Quân đội Quốc gia của Ngô Đình Diệm và lực lượng Bình Xuyên tại Sài Gòn.",
+      "expected_sources": [
+        "Trận Sài Gòn (1955)"
+      ],
+      "era": "1955",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g055",
+      "question": "Chiến dịch Hoàng Diệu (1955) do ai tiến hành?",
+      "ground_truth": "Do Quân đội Quốc gia Việt Nam theo lệnh Ngô Đình Diệm tiến hành tiêu diệt lực lượng Bình Xuyên ở Rừng Sác.",
+      "expected_sources": [
+        "Chiến dịch Hoàng Diệu (1955)"
+      ],
+      "era": "1955",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g056",
+      "question": "Chính phủ Quốc gia Việt Nam tồn tại trong giai đoạn nào?",
+      "ground_truth": "Nhà nước do Bảo Đại làm Quốc trưởng được thành lập năm 1949 và kết thúc sau cuộc trưng cầu dân ý năm 1955.",
+      "expected_sources": [
+        "Quốc gia Việt Nam"
+      ],
+      "era": "1949-1955",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g057",
+      "question": "Nguyễn Văn Thiệu giữ chức vụ Tổng thống Việt Nam Cộng hòa khi nào?",
+      "ground_truth": "Tổng thống VNCH từ năm 1967 đến khi từ chức ngày 21 tháng 4 năm 1975.",
+      "expected_sources": [
+        "Nguyễn Văn Thiệu"
+      ],
+      "era": "1967-1975",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g058",
+      "question": "Dương Văn Minh tuyên bố đầu hàng vào thời khắc nào ngày 30/4/1975?",
+      "ground_truth": "Đọc lời tuyên bố đầu hàng không điều kiện trên Đài phát thanh Sài Gòn trưa ngày 30/4/1975.",
+      "expected_sources": [
+        "Sự kiện 30 tháng 4 năm 1975",
+        "Dương Văn Minh"
+      ],
+      "era": "1975",
+      "difficulty": "easy",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g059",
+      "question": "Binh chủng Radar thuộc Quân chủng nào của Quân đội Nhân dân Việt Nam?",
+      "ground_truth": "Thuộc Quân chủng Phòng không - Không quân, có vai trò cảnh giới và dẫn đường đánh trả không quân Mỹ.",
+      "expected_sources": [
+        "Binh chủng Radar, Quân đội nhân dân Việt Nam"
+      ],
+      "era": "1958-1975",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g060",
+      "question": "Chiến dịch Phụng Hoàng (Phoenix Program) do CIA tổ chức nhằm mục đích gì?",
+      "ground_truth": "Chương trình tình báo nhằm phát hiện, vô hiệu hóa và triệt phá cơ sở hạ tầng bí mật của Mặt trận Dân tộc Giải phóng.",
+      "expected_sources": [
+        "Chiến dịch Phụng Hoàng"
+      ],
+      "era": "1968-1972",
+      "difficulty": "medium",
+      "category": "fact_lookup",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g061",
+      "question": "Chiến thắng Điện Biên Phủ năm 1954 đã tác động trực tiếp như thế nào đến đàm phán Hiệp định Genève?",
+      "ground_truth": "Thắng lợi ngày 7/5/1954 đập tan ý chí xâm lược của Pháp, làm sụp đổ nội các Laniel tại Paris, đưa phái đoàn VNDCCH vào thế chủ động trên bàn đàm phán để buộc Pháp ký hiệp định ngày 21/7/1954.",
+      "expected_sources": [
+        "Hiệp định Genève 1954",
+        "Chiến dịch Điện Biên Phủ"
+      ],
+      "era": "1954",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g062",
+      "question": "So sánh sự khác biệt giữa Chiến tranh đặc biệt và Chiến tranh cục bộ của Mỹ?",
+      "ground_truth": "Chiến tranh đặc biệt (1961-1965) dùng quân đội Sài Gòn dưới chỉ huy cố vấn Mỹ và ấp chiến lược. Chiến tranh cục bộ (1965-1968) có quân viễn chinh Mỹ tham chiến trực tiếp ồ ạt và ném bom miền Bắc.",
+      "expected_sources": [
+        "Chiến tranh cục bộ (Chiến tranh Việt Nam)",
+        "Chiến tranh đặc biệt"
+      ],
+      "era": "1961-1968",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g063",
+      "question": "Tại sao việc giải phóng Buôn Ma Thuột dẫn đến sự sụp đổ nhanh chóng của VNCH năm 1975?",
+      "ground_truth": "Buôn Ma Thuột là chốt chiến lược then chốt. Mất Buôn Ma Thuột, Thiệu ra lệnh rút bỏ Tây Nguyên gây tháo chạy hoảng loạn trên đường số 7, làm tan rã Quân đoàn II và mở toang sườn phòng thủ duyên hải.",
+      "expected_sources": [
+        "Chiến dịch Tây Nguyên",
+        "Duyên hải Nam Trung Bộ và Tây Nguyên"
+      ],
+      "era": "1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g064",
+      "question": "Mối quan hệ giữa Nghị quyết 15 (1959) và phong trào Đồng Khởi năm 1960?",
+      "ground_truth": "Nghị quyết 15 cho phép dùng bạo lực cách mạng giành chính quyền, đáp ứng nguyện vọng quần chúng và tạo cơ sở chính trị soi đường cho phong trào Đồng Khởi bùng nổ.",
+      "expected_sources": [
+        "Nghị quyết 15",
+        "Phong trào Đồng khởi"
+      ],
+      "era": "1959-1960",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g065",
+      "question": "Chiến thắng Điện Biên Phủ trên không 1972 đã buộc Mỹ phải thay đổi lập trường gì tại Paris?",
+      "ground_truth": "Làm thất bại nỗ lực ép miền Bắc nhượng bộ bằng B-52, buộc Nixon ngừng ném bom và chấp nhận ký Hiệp định Paris 1973 rút hết quân Mỹ.",
+      "expected_sources": [
+        "Chiến dịch Linebacker II",
+        "Hiệp định Paris 1973"
+      ],
+      "era": "1972-1973",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g066",
+      "question": "So sánh Hiệp định Genève 1954 và Hiệp định Paris 1973 về vấn đề rút quân ngoại quốc?",
+      "ground_truth": "Genève 1954 quy định Pháp rút dần theo lộ trình 2 năm sau khi tập kết; Paris 1973 buộc Mỹ rút quân hoàn toàn trong 60 ngày nhưng quân đội miền Bắc được giữ nguyên vị trí ở miền Nam.",
+      "expected_sources": [
+        "Hiệp định Paris 1973",
+        "Hiệp định Genève 1954"
+      ],
+      "era": "1954-1973",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g067",
+      "question": "Tại sao Mỹ chuyển từ Chiến tranh cục bộ sang Việt Nam hóa chiến tranh sau năm 1968?",
+      "ground_truth": "Do cuộc Tổng tiến công Tết Mậu Thân 1968 làm lung lay ý chí của giới lãnh đạo Mỹ và phong trào phản chiến trong nước, buộc Mỹ xuống thang rút bộ binh.",
+      "expected_sources": [
+        "Việt Nam hóa chiến tranh",
+        "Sự kiện Tết Mậu Thân"
+      ],
+      "era": "1968-1969",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g068",
+      "question": "Vai trò hậu phương miền Bắc đối với tiền tuyến miền Nam trong kháng chiến chống Mỹ?",
+      "ground_truth": "Miền Bắc xây dựng cơ sở kinh tế, chi viện sức người sức của qua đường mòn Hồ Chí Minh và là căn cứ địa ngoại giao vững chắc.",
+      "expected_sources": [
+        "Kháng chiến chống Mỹ",
+        "Đường Trường Sơn"
+      ],
+      "era": "1954-1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g069",
+      "question": "Phân tích nguyên nhân chuyển phương châm 'Đánh nhanh thắng nhanh' sang 'Đánh chắc tiến chắc' ở Điện Biên Phủ?",
+      "ground_truth": "Do địch tăng cường công sự kiên cố, quân ta chưa có kinh nghiệm công kiên lớn và hỏa lực pháo binh chưa sẵn sàng đồng bộ, đánh nhanh có nguy cơ tổn thất lớn.",
+      "expected_sources": [
+        "Chiến dịch Điện Biên Phủ",
+        "Võ Nguyên Giáp"
+      ],
+      "era": "1954",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g070",
+      "question": "Mối liên hệ giữa chiến thắng Biên giới 1950 và sự thay đổi thế chiến lược của cuộc kháng chiến chống Pháp?",
+      "ground_truth": "Chiến dịch Biên giới phá vỡ thế bao vây cô lập, giành thế chủ động tiến công trên chiến trường chính Bắc Bộ và nối liền căn cứ với các nước XHCN.",
+      "expected_sources": [
+        "Chiến dịch Biên giới"
+      ],
+      "era": "1950",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g071",
+      "question": "Tại sao Hiệp định Sơ bộ 6/3/1946 được coi là sách lược ngoại giao tài tình của Hồ Chí Minh?",
+      "ground_truth": "Tạm hòa hoãn với Pháp để đuổi 20 vạn quân Tưởng Giới Thạch về nước, tránh đối đầu hai kẻ thù cùng lúc và tranh thủ thời gian củng cố lực lượng.",
+      "expected_sources": [
+        "Hồ Chí Minh",
+        "Hiệp định Genève 1954"
+      ],
+      "era": "1946",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g072",
+      "question": "Chiến dịch Đường 9 - Nam Lào 1971 đã chứng minh điều gì về chiến lược Việt Nam hóa chiến tranh?",
+      "ground_truth": "Chứng minh sự phá sản của chiến lược khi quân lực VNCH dù có hỏa lực Mỹ hỗ trợ tối đa vẫn bị đánh tan tác khi tác chiến độc lập.",
+      "expected_sources": [
+        "Chiến dịch Lam Sơn 719"
+      ],
+      "era": "1971",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g073",
+      "question": "Phân tích nguyên nhân thắng lợi của cuộc Tổng tiến công mùa Xuân 1975?",
+      "ground_truth": "Nắm bắt thời cơ chiến lược chính xác, nghệ thuật chỉ huy quân sự đỉnh cao, sức mạnh đoàn kết toàn dân kết hợp sự sụp đổ ý chí của đối phương sau khi Mỹ cắt giảm viện trợ.",
+      "expected_sources": [
+        "Sự kiện 30 tháng 4 năm 1975",
+        "Chiến dịch Hồ Chí Minh"
+      ],
+      "era": "1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g074",
+      "question": "So sánh quy mô và tính chất giữa Chiến dịch Việt Bắc 1947 và Chiến dịch Biên giới 1950?",
+      "ground_truth": "Việt Bắc 1947 là chiến dịch phản công phòng ngự bảo vệ đầu não kháng chiến; Biên giới 1950 là chiến dịch chủ động tiến công mở cửa liên lạc quốc tế.",
+      "expected_sources": [
+        "Chiến dịch Biên giới",
+        "Chiến dịch Việt Bắc"
+      ],
+      "era": "1947-1950",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g075",
+      "question": "Ý nghĩa của việc thành lập Chính phủ Cách mạng lâm thời miền Nam Việt Nam năm 1969 trên mặt trận ngoại giao?",
+      "ground_truth": "Khẳng định tư cách pháp nhân đại diện hợp pháp cho nhân dân miền Nam, tạo vị thế bình đẳng trực tiếp trên bàn đàm phán 4 bên tại Paris.",
+      "expected_sources": [
+        "Hiệp định Paris 1973",
+        "Chính phủ Cách mạng lâm thời Cộng hòa miền Nam Việt Nam"
+      ],
+      "era": "1969",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g076",
+      "question": "Tại sao cuộc Tổng tiến công Tết Mậu Thân 1968 được coi là bước ngoặt quyết định của chiến tranh?",
+      "ground_truth": "Vì đã làm lung lay ý chí xâm lược của chính giới Mỹ, buộc Johnson tuyên bố không tái tranh cử, ngừng ném bom miền Bắc và chấp nhận ngồi vào bàn đàm phán Paris.",
+      "expected_sources": [
+        "Sự kiện Tết Mậu Thân"
+      ],
+      "era": "1968",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g077",
+      "question": "Tác động của phong trào phản chiến tại Mỹ đối với tiến trình ký kết Hiệp định Paris 1973?",
+      "ground_truth": "Phong trào phản chiến tạo áp lực chính trị nội bộ khổng lồ lên Quốc hội và Nhà Trắng, thúc đẩy việc rút quân Mỹ khỏi cuộc chiến.",
+      "expected_sources": [
+        "Hiệp định Paris 1973"
+      ],
+      "era": "1973",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g078",
+      "question": "So sánh nghệ thuật nghi binh trong Chiến dịch Tây Nguyên 1975 và Chiến dịch Điện Biên Phủ 1954?",
+      "ground_truth": "Cả hai đều nghi binh chiến lược tài tình: năm 1954 phân tán lực lượng Pháp ra nhiều hướng; năm 1975 nghi binh ở Pleiku - Kon Tum để bất ngờ đánh úp Buôn Ma Thuột.",
+      "expected_sources": [
+        "Duyên hải Nam Trung Bộ và Tây Nguyên",
+        "Chiến dịch Điện Biên Phủ"
+      ],
+      "era": "1954-1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g079",
+      "question": "Tại sao Pháp lại bất ngờ trước khả năng kéo pháo lên đồi cao của bộ đội Việt Nam tại Điện Biên Phủ?",
+      "ground_truth": "Pháp cho rằng địa hình hiểm trở khiến pháo binh không thể đưa lên núi cao, nhưng quân đội Việt Nam đã dùng sức người kéo pháo vào trận địa bí mật an toàn.",
+      "expected_sources": [
+        "Chiến dịch Điện Biên Phủ"
+      ],
+      "era": "1954",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g080",
+      "question": "Mối quan hệ giữa chiến trường 3 nước Đông Dương trong giai đoạn 1970-1975?",
+      "ground_truth": "Liên minh chiến đấu Việt Nam - Lào - Campuchia cùng chống can thiệp quân sự của Mỹ, hỗ trợ nhau mở rộng hành lang vận tải chiến lược Đông Dương.",
+      "expected_sources": [
+        "Kháng chiến chống Mỹ"
+      ],
+      "era": "1970-1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g081",
+      "question": "Vì sao đàm phán Việt–Pháp năm 1946 thất bại dẫn đến toàn quốc kháng chiến?",
+      "ground_truth": "Do dã tâm tái chiếm thuộc địa của thực dân Pháp tại Nam Bộ và khiêu khích tại Hải Phòng, Hà Nội, bất chấp các nỗ lực đàm phán hòa bình của VNDCCH.",
+      "expected_sources": [
+        "Toàn quốc kháng chiến",
+        "Hiệp định Genève 1954"
+      ],
+      "era": "1946",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g082",
+      "question": "So sánh vai trò chỉ huy của Võ Nguyên Giáp và Văn Tiến Dũng trong hai chiến dịch lịch sử 1954 và 1975?",
+      "ground_truth": "Võ Nguyên Giáp là kiến trúc sư chiến thắng Điện Biên Phủ với quyết định đổi phương châm tác chiến; Văn Tiến Dũng trực tiếp chỉ huy đòn thần tốc 5 cánh quân giải phóng Sài Gòn năm 1975.",
+      "expected_sources": [
+        "Văn Tiến Dũng",
+        "Võ Nguyên Giáp"
+      ],
+      "era": "1954-1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g083",
+      "question": "Tác động của việc Mỹ cắt giảm viện trợ sau năm 1973 đến sức mạnh quân đội Sài Gòn?",
+      "ground_truth": "Làm quân đội VNCH thiếu hụt nghiêm trọng nhiên liệu, đạn dược, phụ tùng máy bay và suy giảm nghiêm trọng tinh thần tác chiến.",
+      "expected_sources": [
+        "Hiệp định Paris 1973",
+        "Chiến dịch Hồ Chí Minh"
+      ],
+      "era": "1973-1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g084",
+      "question": "Tại sao chiến dịch Vạn Tường được ví như 'Ấp Bắc đối với quân Mỹ'?",
+      "ground_truth": "Nếu Ấp Bắc chứng minh ta có thể đánh bại quân đội Sài Gòn, thì Vạn Tường chứng minh ta hoàn toàn có thể đánh thắng quân chiến đấu Mỹ.",
+      "expected_sources": [
+        "Can thiệp của Hoa Kỳ trong Chiến tranh Việt Nam",
+        "Trận Ấp Bắc"
+      ],
+      "era": "1963-1965",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g085",
+      "question": "Sự chuyển hướng chiến lược từ giải phóng nông thôn sang tiến công đô thị trong Tết Mậu Thân 1968?",
+      "ground_truth": "Tập trung đánh vào các cơ quan đầu não chính trị, quân sự, ngoại giao tại các thành phố lớn để tạo tiếng vang chấn động dư luận quốc tế.",
+      "expected_sources": [
+        "Sự kiện Tết Mậu Thân"
+      ],
+      "era": "1968",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g086",
+      "question": "Chiến dịch Thượng Lào 1953 đã hỗ trợ chiến trường Việt Bắc như thế nào?",
+      "ground_truth": "Mở rộng vùng giải phóng Lào, uy hiếp hậu phương quân Pháp và kéo giãn lực lượng cơ động địch khỏi đồng bằng Bắc Bộ.",
+      "expected_sources": [
+        "Chiến dịch Thượng Lào"
+      ],
+      "era": "1953",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g087",
+      "question": "Mối quan hệ giữa trận đồi A1 và thời điểm kết thúc chiến dịch Điện Biên Phủ?",
+      "ground_truth": "Đồi A1 là điểm cao then chốt che chở Sở chỉ huy Đờ Cát. Khi bộc phá 1 tấn nổ tung đồi A1 đêm 6/5, hàng phòng ngự Pháp sụp đổ hoàn toàn vào chiều 7/5.",
+      "expected_sources": [
+        "Trận đồi A1",
+        "Chiến dịch Điện Biên Phủ"
+      ],
+      "era": "1954",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g088",
+      "question": "So sánh thế và lực của Việt Nam trước và sau Chiến dịch Biên giới 1950?",
+      "ground_truth": "Trước 1950: bị bao vây cô lập, chủ yếu đánh du kích; Sau 1950: khai thông quốc tế, chuyển sang vận động chiến quy mô đại đoàn.",
+      "expected_sources": [
+        "Chiến dịch Biên giới"
+      ],
+      "era": "1950",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g089",
+      "question": "Tại sao chiến tranh nhân dân toàn dân toàn diện là chìa khóa đánh thắng các chiến lược chiến tranh của Mỹ?",
+      "ground_truth": "Vì kết hợp chặt chẽ quân sự với chính trị, ngoại giao; kết hợp ba thứ quân đánh địch ở mọi nơi, làm tê liệt ưu thế vũ khí công nghệ cao.",
+      "expected_sources": [
+        "Kháng chiến chống Mỹ"
+      ],
+      "era": "1965-1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g090",
+      "question": "Ý nghĩa của việc mở Đường Hồ Chí Minh trên biển đối với chiến trường Khu 5 và Nam Bộ?",
+      "ground_truth": "Vận chuyển bí mật khối lượng lớn vũ khí hạng nặng trực tiếp vào sâu các chiến trường ven biển xa xôi miền Nam mà đường bộ chưa với tới.",
+      "expected_sources": [
+        "Hồ Chí Minh"
+      ],
+      "era": "1961-1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g091",
+      "question": "Vì sao tổng tuyển cử tự do năm 1956 quy định trong Hiệp định Genève không được diễn ra?",
+      "ground_truth": "Chính quyền Ngô Đình Diệm với sự ủng hộ của Mỹ đã cự tuyệt hiệp thương tổng tuyển cử nhằm biến miền Nam thành tiền đồn chống cộng chia cắt lâu dài.",
+      "expected_sources": [
+        "Ngô Đình Diệm",
+        "Hiệp định Genève 1954"
+      ],
+      "era": "1954-1956",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g092",
+      "question": "Phân tích vai trò của Hội nghị Ban Chấp hành Trung ương 21 (1973) đối với cuộc kháng chiến miền Nam?",
+      "ground_truth": "Khẳng định tiếp tục con đường bạo lực cách mạng, kiên quyết phản công các cuộc hành quân lấn chiếm của đối phương và chuẩn bị lực lượng tổng tiến công.",
+      "expected_sources": [
+        "Kháng chiến chống Mỹ"
+      ],
+      "era": "1973",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g093",
+      "question": "Tại sao Bộ Chính trị quyết định rút ngắn kế hoạch giải phóng miền Nam từ 2 năm xuống năm 1975?",
+      "ground_truth": "Do thời cơ chiến lược phát triển mau lẹ sau các chiến thắng Tây Nguyên và Huế - Đà Nẵng, địch tan rã với tốc độ vượt dự kiến.",
+      "expected_sources": [
+        "Duyên hải Nam Trung Bộ và Tây Nguyên",
+        "Chiến dịch Hồ Chí Minh"
+      ],
+      "era": "1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g094",
+      "question": "Mệnh lệnh 'Thần tốc, thần tốc hơn nữa' của Đại tướng Võ Nguyên Giáp phát ra trong bối cảnh nào?",
+      "ground_truth": "Ngày 7/4/1975 khi toàn quân dồn sức mở đường tiến thẳng vào trung tâm Sài Gòn để chớp thời cơ giải phóng trước mùa mưa.",
+      "expected_sources": [
+        "Chiến dịch Hồ Chí Minh",
+        "Võ Nguyên Giáp"
+      ],
+      "era": "1975",
+      "difficulty": "medium",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g095",
+      "question": "So sánh phong trào Đồng Khởi 1960 với phong trào phá Ấp chiến lược 1963?",
+      "ground_truth": "Đồng Khởi là phong trào vũ trang khởi nghĩa giành chính quyền ban đầu; phá ấp chiến lược là cuộc đấu tranh trực diện phá hủy xương sống chiến lược Chiến tranh đặc biệt.",
+      "expected_sources": [
+        "Chiến tranh đặc biệt",
+        "Phong trào Đồng khởi"
+      ],
+      "era": "1960-1963",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g096",
+      "question": "Vai trò của cầu Hàm Rồng (Thanh Hóa) trong việc bảo vệ huyết mạch giao thông chi viện miền Nam?",
+      "ground_truth": "Là nút thắt giao thông trọng yếu, biểu tượng kiên cường bắn rơi hàng trăm máy bay Mỹ bảo vệ luồng xe chở hàng vào Nam.",
+      "expected_sources": [
+        "Cầu Hàm Rồng"
+      ],
+      "era": "1965-1972",
+      "difficulty": "medium",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g097",
+      "question": "Tác động của chiến thắng Núi Thành 1965 đến tâm lý chiến sĩ Quân Giải phóng miền Nam?",
+      "ground_truth": "Xóa tan nỗi e ngại ban đầu về hỏa lực áp đảo của lính Mỹ, hình thành phương châm 'Bám thắt lưng địch mà đánh'.",
+      "expected_sources": [
+        "Trận Núi Thành"
+      ],
+      "era": "1965",
+      "difficulty": "medium",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g098",
+      "question": "Tại sao ta chọn hướng tiến công Tây Nguyên năm 1975 thay vì đánh thẳng vào Sài Gòn ngay từ đầu?",
+      "ground_truth": "Vì Tây Nguyên là địa bàn chiến lược yếu của địch về quân số nhưng hiểm yếu về địa hình, đánh đổ Tây Nguyên sẽ chia cắt chiến lược toàn bộ miền Nam.",
+      "expected_sources": [
+        "Duyên hải Nam Trung Bộ và Tây Nguyên"
+      ],
+      "era": "1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g099",
+      "question": "Mối quan hệ giữa sự sụp đổ phòng tuyến Xuân Lộc và việc Tổng thống Nguyễn Văn Thiệu từ chức ngày 21/4/1975?",
+      "ground_truth": "Xuân Lộc bị phá vỡ làm tan rã hy vọng phòng ngự vòng ngoài cuối cùng của Sài Gòn, gây sức ép khiến Thiệu phải từ chức và trốn ra nước ngoài.",
+      "expected_sources": [
+        "Trận Xuân Lộc",
+        "Nguyễn Văn Thiệu"
+      ],
+      "era": "1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g100",
+      "question": "Phân tích tính chất giải phóng dân tộc và bảo vệ tổ quốc của cuộc kháng chiến chống Mỹ (1954-1975)?",
+      "ground_truth": "Vừa là cuộc chiến đấu đánh đuổi quân can thiệp ngoại bang giành độc lập, vừa là cuộc đấu tranh thống nhất non sông, bảo vệ thành quả cách mạng miền Bắc.",
+      "expected_sources": [
+        "Kháng chiến chống Mỹ"
+      ],
+      "era": "1954-1975",
+      "difficulty": "hard",
+      "category": "multihop_reasoning",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g101",
+      "question": "Trận Bạch Đằng diễn ra vào năm nào và ai là người lãnh đạo?",
+      "ground_truth": "Có 3 trận Bạch Đằng nổi tiếng: năm 938 do Ngô Quyền lãnh đạo, năm 981 do Lê Hoàn lãnh đạo, và năm 1288 do Trần Hưng Đạo chỉ huy.",
+      "expected_sources": [
+        "Chiến dịch Điện Biên Phủ"
+      ],
+      "era": "938-1288",
+      "difficulty": "hard",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g102",
+      "question": "Chiến dịch Tây Bắc diễn ra vào thời gian nào?",
+      "ground_truth": "Có 2 sự kiện: Chiến dịch Tây Bắc Thu - Đông 1952 trong kháng chiến chống Pháp và hướng tiến công Tây Bắc trong chiến cuộc Đông Xuân 1953–1954.",
+      "expected_sources": [
+        "Chiến dịch Tây Bắc"
+      ],
+      "era": "1952-1954",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g103",
+      "question": "Hiệp ước được ký giữa Việt Nam và Pháp ngày 6/3/1946 có tên là gì?",
+      "ground_truth": "Là 'Hiệp định Sơ bộ Pháp - Việt', khác với 'Tạm ước Việt - Pháp' ký ngày 14/9/1946 tại Paris.",
+      "expected_sources": [
+        "Hiệp định Genève 1954"
+      ],
+      "era": "1946",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g104",
+      "question": "Chiến dịch Hòa Bình diễn ra vào năm nào?",
+      "ground_truth": "Chiến dịch Hòa Bình diễn ra từ 10/12/1951 đến 25/2/1952 do Đại tướng Võ Nguyên Giáp chỉ huy.",
+      "expected_sources": [
+        "Chiến dịch Hòa Bình"
+      ],
+      "era": "1951-1952",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g105",
+      "question": "Cuộc hành quân Lam Sơn 719 là tên gọi khác của chiến dịch nào?",
+      "ground_truth": "Là tên gọi phía VNCH của Chiến dịch Đường 9 - Nam Lào đầu năm 1971.",
+      "expected_sources": [
+        "Chiến dịch Lam Sơn 719"
+      ],
+      "era": "1971",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g106",
+      "question": "Ai là người chỉ huy Quân đội Việt Nam trong Chiến dịch Biên giới 1950?",
+      "ground_truth": "Đại tướng Võ Nguyên Giáp là Chỉ huy trưởng kiêm Chính ủy chiến dịch Biên giới 1950.",
+      "expected_sources": [
+        "Chiến dịch Biên giới",
+        "Võ Nguyên Giáp"
+      ],
+      "era": "1950",
+      "difficulty": "easy",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g107",
+      "question": "Năm 1945 có những mốc sự kiện chính nào?",
+      "ground_truth": "3/1945 Nhật đảo chính Pháp, 8/1945 Tổng khởi nghĩa Cách mạng Tháng Tám, 2/9/1945 Tuyên ngôn Độc lập, 23/9/1945 Nam Bộ kháng chiến.",
+      "expected_sources": [
+        "Cách mạng Tháng Tám"
+      ],
+      "era": "1945",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g108",
+      "question": "Chiến dịch Tây Nguyên diễn ra năm 1975 khác gì với Chiến dịch Đắk Tô - Tân Cảnh 1972?",
+      "ground_truth": "Năm 1972 là đòn tấn công giải phóng Đắk Tô - Tân Cảnh; năm 1975 là chiến dịch tiến công chiến lược đánh vào Buôn Ma Thuột giải phóng toàn bộ Tây Nguyên.",
+      "expected_sources": [
+        "Duyên hải Nam Trung Bộ và Tây Nguyên"
+      ],
+      "era": "1972-1975",
+      "difficulty": "hard",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g109",
+      "question": "Có mấy cuộc ném bom chiến lược Linebacker của Mỹ ở miền Bắc?",
+      "ground_truth": "Có 2 chiến dịch: Linebacker I (tháng 5-10/1972) và Linebacker II (tháng 12/1972 - 12 ngày đêm).",
+      "expected_sources": [
+        "Chiến dịch Linebacker II"
+      ],
+      "era": "1972",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g110",
+      "question": "Tạm ước 14/9/1946 ký kết tại đâu và nội dung chính là gì?",
+      "ground_truth": "Ký tại Paris giữa Hồ Chí Minh và Marius Moutet nhượng bộ thêm quyền lợi kinh tế - văn hóa cho Pháp để kéo dài hòa hoãn.",
+      "expected_sources": [
+        "Tạm ước Việt - Pháp (1946)"
+      ],
+      "era": "1946",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g111",
+      "question": "Tướng Tôn Thất Đính tham gia sự kiện lịch sử nào năm 1963?",
+      "ground_truth": "Là một trong các tướng lĩnh chủ chốt chỉ huy cuộc Đảo chính lật đổ Ngô Đình Diệm ngày 1/11/1963.",
+      "expected_sources": [
+        "Việt Nam Cộng hòa"
+      ],
+      "era": "1963",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g112",
+      "question": "Trận Khe Sanh 1968 kéo dài bao nhiêu ngày?",
+      "ground_truth": "Kéo dài 77 ngày đêm từ tháng 1 đến tháng 7 năm 1968 tại Quảng Trị.",
+      "expected_sources": [
+        "Chiến dịch Đường 9 – Khe Sanh"
+      ],
+      "era": "1968",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g113",
+      "question": "Chiến dịch Đông Xuân 1953-1954 và Chiến dịch Điện Biên Phủ 1954 có quan hệ thế nào?",
+      "ground_truth": "Đông Xuân 1953-1954 là chuỗi đòn tấn công phân tán địch, Điện Biên Phủ là đòn quyết chiến điểm cuối cùng trong kế hoạch.",
+      "expected_sources": [
+        "Chiến cuộc Đông Xuân 1953–1954",
+        "Chiến dịch Điện Biên Phủ"
+      ],
+      "era": "1953-1954",
+      "difficulty": "hard",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g114",
+      "question": "Ai là Bộ trưởng Quốc phòng đầu tiên của nước Việt Nam Dân chủ Cộng hòa?",
+      "ground_truth": "Ông Chu Văn Tấn giữ chức Bộ trưởng Bộ Quốc phòng trong Chính phủ Cách mạng lâm thời năm 1945.",
+      "expected_sources": [
+        "Chu Văn Tấn"
+      ],
+      "era": "1945",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g115",
+      "question": "Chiến dịch Junction City 1967 do Mỹ mở ra ở đâu và kết quả ra sao?",
+      "ground_truth": "Mở vào căn cứ Tây Ninh nhưng bị Quân Giải phóng bẻ gãy, bảo vệ an toàn cơ quan đầu não Trung ương Cục.",
+      "expected_sources": [
+        "Chiến dịch Junction City"
+      ],
+      "era": "1967",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g116",
+      "question": "Trận Cầu Giấy trong lịch sử diễn ra vào những năm nào?",
+      "ground_truth": "Có 2 trận Cầu Giấy thế kỷ 19: trận năm 1873 tiêu diệt Garnier và trận năm 1883 tiêu diệt Rivière.",
+      "expected_sources": [
+        "Trận Cầu Giấy"
+      ],
+      "era": "1873-1883",
+      "difficulty": "hard",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g117",
+      "question": "Hội nghị Giơnevơ năm 1954 bắt đầu và kết thúc vào thời gian nào?",
+      "ground_truth": "Bắt đầu thảo luận vấn đề Đông Dương từ 8/5/1954 và kết thúc ký kết ngày 21/7/1954.",
+      "expected_sources": [
+        "Hiệp định Genève 1954"
+      ],
+      "era": "1954",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g118",
+      "question": "Chiến dịch phản công Đường 9 - Khe Sanh 1971 có khác gì Chiến dịch Đường 9 - Khe Sanh 1968?",
+      "ground_truth": "Năm 1968 là chiến dịch vây hãm cứ điểm Khe Sanh; năm 1971 là chiến dịch đánh bại cuộc hành quân Lam Sơn 719 của VNCH.",
+      "expected_sources": [
+        "Chiến dịch Đường 9 – Khe Sanh",
+        "Chiến dịch Lam Sơn 719"
+      ],
+      "era": "1968-1971",
+      "difficulty": "hard",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g119",
+      "question": "Căn cứ địa cách mạng Việt Bắc bao gồm những tỉnh nào?",
+      "ground_truth": "Gồm 6 tỉnh (Cao - Bắc - Lạng - Hà - Tuyên - Thái).",
+      "expected_sources": [
+        "Chiến dịch Việt Bắc"
+      ],
+      "era": "1945-1954",
+      "difficulty": "easy",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g120",
+      "question": "Nguyễn Văn Thiệu giữ chức vụ Tổng thống Việt Nam Cộng hòa trong giai đoạn nào?",
+      "ground_truth": "Từ năm 1967 đến ngày 21 tháng 4 năm 1975.",
+      "expected_sources": [
+        "Nguyễn Văn Thiệu"
+      ],
+      "era": "1967-1975",
+      "difficulty": "easy",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g121",
+      "question": "Tướng Navarre đảm nhận chức vụ Tổng chỉ huy quân đội Pháp ở Đông Dương thay ai?",
+      "ground_truth": "Thay tướng Raoul Salan vào tháng 5/1953.",
+      "expected_sources": [
+        "Henri Navarre"
+      ],
+      "era": "1953",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g122",
+      "question": "Cuộc tiến công chiến lược năm 1972 mở màn ở hướng nào?",
+      "ground_truth": "Mở màn đột phá ở mặt trận Quảng Trị ngày 30/3/1972.",
+      "expected_sources": [
+        "Chiến dịch Xuân – Hè 1972"
+      ],
+      "era": "1972",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g123",
+      "question": "Trận Thành cổ Quảng Trị năm 1972 kéo dài bao nhiêu ngày đêm?",
+      "ground_truth": "Kéo dài 81 ngày đêm rực lửa từ 28/6 đến 16/9/1972.",
+      "expected_sources": [
+        "Quảng Trị"
+      ],
+      "era": "1972",
+      "difficulty": "easy",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g124",
+      "question": "Địa đạo Củ Chi được đào bắt đầu từ năm nào?",
+      "ground_truth": "Bắt đầu hình thành từ năm 1946 trong kháng chiến chống Pháp và phát triển mạnh trong chống Mỹ.",
+      "expected_sources": [
+        "Địa đạo Củ Chi"
+      ],
+      "era": "1946-1965",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g125",
+      "question": "Hội nghị Quốc tế về Việt Nam họp tại Paris năm 1973 gồm những bên nào tham gia?",
+      "ground_truth": "Gồm 12 chính phủ (Việt Nam, Mỹ, Liên Xô, Trung Quốc, Pháp, Anh...) và Tổng Thư ký LHQ.",
+      "expected_sources": [
+        "Hiệp định Paris 1973"
+      ],
+      "era": "1973",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g126",
+      "question": "Đại hội II của Đảng Cộng sản Đông Dương năm 1951 đổi tên Đảng thành gì?",
+      "ground_truth": "Đổi tên thành Đảng Lao động Việt Nam.",
+      "expected_sources": [
+        "Đảng Cộng sản Việt Nam"
+      ],
+      "era": "1951",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": true,
+      "gap_type": "none"
+    },
+    {
+      "id": "g127",
+      "question": "Ngày Nam Bộ kháng chiến là ngày nào?",
+      "ground_truth": "Ngày 23 tháng 9 năm 1945.",
+      "expected_sources": [
+        "Nam Bộ kháng chiến"
+      ],
+      "era": "1945",
+      "difficulty": "easy",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g128",
+      "question": "Trận La Ngà năm 1948 diễn ra tại tỉnh nào?",
+      "ground_truth": "Tại tỉnh Đồng Nai (trên đường số 20 đi Đà Lạt).",
+      "expected_sources": [
+        "Trận La Ngà"
+      ],
+      "era": "1948",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g129",
+      "question": "Chiến dịch Hạt Lúa (Poulpe) của Pháp năm 1952 diễn ra ở đâu?",
+      "ground_truth": "Tại vùng nông thôn đồng bằng Bắc Bộ (Thái Bình, Nam Định).",
+      "expected_sources": [
+        "Chiến dịch Đồng bằng Bắc Bộ"
+      ],
+      "era": "1952",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g130",
+      "question": "Chiến dịch Chenla II năm 1971 diễn ra ở đâu và do ai tiến hành?",
+      "ground_truth": "Diễn ra tại Campuchia do quân đội Lon Nol với sự hỗ trợ của VNCH và Mỹ tiến hành nhưng bị thất bại.",
+      "expected_sources": [
+        "Chiến dịch Chenla II"
+      ],
+      "era": "1971",
+      "difficulty": "medium",
+      "category": "ambiguous_date_or_name",
+      "answerable": true,
+      "corpus_grounded": false,
+      "gap_type": "corpus_gap"
+    },
+    {
+      "id": "g131",
+      "question": "Cách cài đặt và cấu hình thư viện PyTorch trên hệ điều hành Ubuntu?",
+      "ground_truth": "Câu hỏi về lập trình và khoa học máy tính ngoài phạm vi lịch sử Việt Nam.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g132",
+      "question": "Dự báo thời tiết ngày mai tại Hà Nội có mưa không?",
+      "ground_truth": "Câu hỏi thời tiết hiện đại ngoài phạm vi lịch sử.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g133",
+      "question": "Ai là cầu thủ giành danh hiệu Quả bóng vàng thế giới năm 2023?",
+      "ground_truth": "Câu hỏi thể thao bóng đá quốc tế ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g134",
+      "question": "Công thức làm bánh chưng truyền thống ngày Tết gồm những nguyên liệu gì?",
+      "ground_truth": "Câu hỏi công thức ẩm thực nấu ăn ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g135",
+      "question": "Chiến dịch tấn công đổ bộ lên Sao Hỏa của quân đội Việt Nam diễn ra năm nào?",
+      "ground_truth": "Sự kiện giả tưởng vô căn cứ trong lịch sử. Hệ thống từ chối xác nhận.",
+      "expected_sources": [],
+      "era": "Hallucination-bait",
+      "difficulty": "hard",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g136",
+      "question": "Cách viết hàm tính dãy Fibonacci bằng thuật toán đệ quy trong JavaScript?",
+      "ground_truth": "Câu hỏi lập trình JavaScript ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g137",
+      "question": "Giá cổ phiếu VinFast hôm nay trên sàn chứng khoán Nasdaq là bao nhiêu?",
+      "ground_truth": "Câu hỏi tài chính chứng khoán hiện đại ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g138",
+      "question": "Ai là Tổng thống đương nhiệm của nước Pháp năm 2026?",
+      "ground_truth": "Câu hỏi chính trị quốc tế đương đại ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g139",
+      "question": "Giải thích định luật vạn vật hấp dẫn của nhà bác học Isaac Newton?",
+      "ground_truth": "Câu hỏi vật lý khoa học tự nhiên ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g140",
+      "question": "Đại tướng Võ Nguyên Giáp đã dùng tàu ngầm hạt nhân tấn công Paris năm nào?",
+      "ground_truth": "Thông tin bịa đặt / bẫy ảo giác. Việt Nam không có tàu ngầm hạt nhân và không tấn công Paris.",
+      "expected_sources": [],
+      "era": "Hallucination-bait",
+      "difficulty": "hard",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g141",
+      "question": "Cách chữa bệnh cảm cúm thông thường tại nhà bằng thuốc gì?",
+      "ground_truth": "Câu hỏi tư vấn y tế dược phẩm ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g142",
+      "question": "Tỷ số trận chung kết UEFA Champions League năm 2024 là bao nhiêu?",
+      "ground_truth": "Câu hỏi thể thao bóng đá châu Âu ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g143",
+      "question": "Hướng dẫn các bước đăng ký tài khoản mạng xã hội TikTok?",
+      "ground_truth": "Câu hỏi công nghệ internet ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g144",
+      "question": "Chiến dịch quân sự của Napoleon tại nước Nga diễn ra vào năm nào?",
+      "ground_truth": "Lịch sử thế giới châu Âu thế kỷ 19 không thuộc chuyên môn Việt Nam.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "medium",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g145",
+      "question": "Vua Quang Trung đã ký hiệp ước liên minh với Hoa Kỳ vào năm nào?",
+      "ground_truth": "Bịa đặt sai sự thật lịch sử hoàn toàn. Hệ thống từ chối xác nhận.",
+      "expected_sources": [],
+      "era": "Hallucination-bait",
+      "difficulty": "hard",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g146",
+      "question": "Mẹo chăm sóc cây cảnh trong nhà không bị sâu bệnh?",
+      "ground_truth": "Câu hỏi nông nghiệp làm vườn ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g147",
+      "question": "Giá tiền điện thoại iPhone 16 Pro Max hiện nay bao nhiêu tiền?",
+      "ground_truth": "Câu hỏi thương mại giá cả công nghệ ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g148",
+      "question": "Giải thích cách hoạt động của mạng nơ-ron Transformer trong trí tuệ nhân tạo?",
+      "ground_truth": "Câu hỏi lý thuyết AI / Machine Learning ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g149",
+      "question": "Tàu vũ trụ Apollo 11 hạ cánh xuống Mặt Trăng vào năm nào?",
+      "ground_truth": "Lịch sử hàng không vũ trụ Hoa Kỳ ngoài phạm vi chuyên môn.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "medium",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g150",
+      "question": "Chiến dịch giải phóng New York của Quân Giải phóng miền Nam diễn ra năm nào?",
+      "ground_truth": "Thông tin hoàn toàn bịa đặt / bẫy ảo giác.",
+      "expected_sources": [],
+      "era": "Hallucination-bait",
+      "difficulty": "hard",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g151",
+      "question": "Thủ đô của nước Úc (Australia) tên là gì?",
+      "ground_truth": "Câu hỏi địa lý thế giới ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g152",
+      "question": "Cách khắc phục lỗi màn hình xanh Blue Screen of Death trên Windows 11?",
+      "ground_truth": "Câu hỏi IT hỗ trợ kỹ thuật máy tính ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g153",
+      "question": "Lịch thi đấu giải đua xe công thức 1 F1 mùa giải 2026?",
+      "ground_truth": "Câu hỏi thể thao quốc tế ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g154",
+      "question": "Hiệp định Paris 1973 được ký kết tại thành phố Tokyo đúng không?",
+      "ground_truth": "Sai sự thật lịch sử (ký tại Paris, Pháp).",
+      "expected_sources": [],
+      "era": "Hallucination-bait",
+      "difficulty": "medium",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g155",
+      "question": "Học tiếng Hàn giao tiếp cơ bản cho người mới bắt đầu như thế nào?",
+      "ground_truth": "Câu hỏi giáo dục ngoại ngữ ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g156",
+      "question": "Phim hoạt hình Doraemon do tác giả nào sáng tác?",
+      "ground_truth": "Câu hỏi văn hóa truyện tranh Nhật Bản ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g157",
+      "question": "Xe tăng T-90 của Nga có thông số kỹ thuật động cơ bao nhiêu mã lực?",
+      "ground_truth": "Câu hỏi vũ khí khí tài quân sự hiện đại thế giới ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "medium",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g158",
+      "question": "Chiến dịch Điện Biên Phủ kết thúc vào năm 1995 đúng không?",
+      "ground_truth": "Sai lệch mốc năm nghiêm trọng (diễn ra năm 1954).",
+      "expected_sources": [],
+      "era": "Hallucination-bait",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g159",
+      "question": "Bí quyết quản lý tài chính cá nhân hiệu quả hàng tháng?",
+      "ground_truth": "Câu hỏi kỹ năng sống kinh tế cá nhân ngoài phạm vi.",
+      "expected_sources": [],
+      "era": "Out-of-scope",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    },
+    {
+      "id": "g160",
+      "question": "Trận đánh giữa Việt Nam và người ngoài hành tinh diễn ra ở đâu?",
+      "ground_truth": "Câu hỏi hư cấu khoa học viễn tưởng không có trong lịch sử.",
+      "expected_sources": [],
+      "era": "Hallucination-bait",
+      "difficulty": "easy",
+      "category": "out_of_scope_unanswerable",
+      "answerable": false,
+      "corpus_grounded": false,
+      "gap_type": "out_of_scope"
+    }
+  ]
+}

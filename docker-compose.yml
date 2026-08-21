@@ -85,38 +85,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # === OPTIONAL WEB SEARCH FALLBACK ===
-  # SearXNG is used only when ENABLE_WEB_SEARCH_FALLBACK=true.
-  # The API calls /search?format=json through this local metasearch service.
-
-  searxng:
-    image: searxng/searxng:latest
-    container_name: vie_history_searxng
-    restart: unless-stopped
-    environment:
-      - SEARXNG_BASE_URL=http://localhost:12708/
-    ports:
-      - "12708:8080"
-    volumes:
-      - ./infrastructure/searxng/settings.yml:/etc/searxng/settings.yml:ro
-      - searxng_data:/var/cache/searxng
-
-  # === GRAPH DATABASE ===
-  # Neo4j community edition for persistent, multi-hop relationship and causal graph reasoning.
-
-  neo4j:
-    image: neo4j:5.18.0-community
-    container_name: vie_history_neo4j
-    restart: unless-stopped
-    ports:
-      - "7474:7474"   # HTTP UI Dashboard
-      - "7687:7687"   # Bolt connection protocol
-    environment:
-      - NEO4J_AUTH=neo4j/vie_history_neo4j_secret
-    volumes:
-      - neo4j_data:/data
-      - neo4j_logs:/logs
-
 # === VOLUMES ===
 
 volumes:
@@ -124,6 +92,3 @@ volumes:
   redis_data:
   qdrant_data:
   meili_data:
-  searxng_data:
-  neo4j_data:
-  neo4j_logs:

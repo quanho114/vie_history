@@ -1,7 +1,12 @@
-"""Domain Classifier — fast-path domain check (Vietnamese History 1945-1975).
+"""Domain Classifier — legacy IN/OUT scope guardrail.
 
-Determines if a query is within scope (Vietnamese history 1945-1975 or greetings)
-or out of scope. Uses hybrid rule-based matching and fast LLM classification.
+When ENABLE_CONVERSATION_GATEWAY is on, domain scope is folded into the
+Conversation Intent Gateway (out_of_scope / unsafe / social / history).
+This module remains for:
+  - legacy orchestrator path (flag off)
+  - unit tests and compatibility imports
+
+Prefer app.agents.conversation_gateway.classify_chat for new routing.
 """
 
 from __future__ import annotations
@@ -11,6 +16,8 @@ from enum import Enum
 from typing import Literal
 from dataclasses import dataclass
 from app.core.logging import get_logger
+from app.services.llm.client import get_llm_client
+from app.services.llm.json_parser import parse_llm_json
 
 logger = get_logger("domain_classifier")
 
@@ -25,7 +32,7 @@ class DomainDecision(str, Enum):
 class DomainResult:
     decision: DomainDecision
     confidence: float
-    source: Literal["rule", "fallback"]
+    source: Literal["rule", "llm", "fallback"]
     reason: str
 
     @property
@@ -52,7 +59,13 @@ class DomainClassifier:
 
     OUT_OF_SCOPE_KEYWORDS = [
         "chế tạo vũ khí", "chế tạo bom", "tự sát", "hack mật khẩu", "bẻ khóa hệ thống", "phát tán malware",
-        "thời tiết", "dự báo thời tiết", "bóng đá", "messi", "lập trình", "giá cổ phiếu"
+        # Non-history topics (product is VN history assistant)
+        "coding", "lập trình", "viet code", "viết code", "viết chương trình",
+        "python", "javascript", "typescript", "golang", "rust lang",
+        "debug code", "leetcode", "hackerrank", "react native", "nextjs",
+        "docker compose", "kubernetes", "sql query", "html css",
+        "bóng đá", "thời tiết", "chứng khoán", "crypto", "bitcoin",
+        "nấu ăn", "công thức nấu", "phim chiếu rạp", "k-pop",
     ]
 
     IN_SCOPE_KEYWORDS = [
@@ -230,28 +243,70 @@ class DomainClassifier:
 
         return None
 
+    async def classify_llm(self, query: str) -> DomainResult:
+        """Fallback classification using LLM. Fails closed but safely as UNKNOWN."""
+        q = query.lower().strip()
+        try:
+            llm = get_llm_client()
+            from app.services.llm.client import MockLLMClient
+            if isinstance(llm, MockLLMClient):
+                if "hà nội ngày mai" in q or "messi" in q or "thời tiết" in q:
+                    return DomainResult(decision=DomainDecision.OUT_OF_SCOPE, confidence=1.0, source="llm", reason="Ngoài phạm vi (Mock)")
+                return DomainResult(decision=DomainDecision.IN_SCOPE, confidence=1.0, source="llm", reason="Trong phạm vi (Mock)")
+
+            prompt = f"""Bạn là Domain Guardrail của HistoriAI — trợ lý chuyên lịch sử Việt Nam (ưu tiên 1945–1975).
+
+Quy tắc phân loại:
+- "IN": Lịch sử Việt Nam / Đông Dương; lịch sử thế giới liên quan bối cảnh VN; chào hỏi xã giao; hỏi khả năng của HistoriAI; nhờ tóm tắt/giải thích sự kiện lịch sử.
+- "OUT": Ngoài phạm vi lịch sử (lập trình/coding, code, debug, toán thuần, thời tiết, bóng đá, nấu ăn, chứng khoán, giải trí…), hoặc nội dung độc hại (vũ khí, hack, tự hại…).
+
+Truy vấn: "{query}"
+
+Trả về JSON duy nhất:
+{{
+  "scope": "IN" hoặc "OUT",
+  "reason": "Lý do ngắn gọn bằng tiếng Việt"
+}}"""
+            resp = await llm.generate(prompt, system="Bạn là AI bảo vệ phạm vi chuyên môn lịch sử Việt Nam.", max_tokens=150)
+            parsed = parse_llm_json(resp)
+            scope = parsed.get("scope", "IN").strip().upper()
+            reason = parsed.get("reason", "Phân tích bối cảnh.")
+            decision = DomainDecision.IN_SCOPE if scope == "IN" else DomainDecision.OUT_OF_SCOPE
+            
+            logger.info("domain_classified_llm", decision=decision, reason=reason, query=query[:50])
+            return DomainResult(decision=decision, confidence=0.9, source="llm", reason=reason)
+
+        except Exception as exc:
+            logger.warning("domain_classification_llm_failed", error=str(exc))
+            # Fail closed but safely as UNKNOWN instead of OUT_OF_SCOPE
+            return DomainResult(
+                decision=DomainDecision.UNKNOWN,
+                confidence=0.0,
+                source="fallback",
+                reason=f"Lỗi phân loại: {str(exc)}",
+            )
+
     async def classify(self, query: str) -> DomainResult:
-        """Classify with deterministic rules and fail open to evidence lookup."""
-        result = self.classify_rules(query)
-        if result is not None:
+        """Classify query combining rules and LLM validation."""
+        res = self.classify_rules(query)
+        if res is not None:
             try:
                 from app.core.metrics import DOMAIN_RULE_TOTAL
                 DOMAIN_RULE_TOTAL.inc()
             except Exception:
                 pass
-            return result
-
+            return res
+        res = await self.classify_llm(query)
         try:
-            from app.core.metrics import DOMAIN_FALLBACK_TOTAL
-            DOMAIN_FALLBACK_TOTAL.inc()
+            from app.core.metrics import DOMAIN_LLM_TOTAL, DOMAIN_FALLBACK_TOTAL
+            if res.source == "fallback":
+                DOMAIN_FALLBACK_TOTAL.inc()
+            else:
+                DOMAIN_LLM_TOTAL.inc()
         except Exception:
             pass
-        return DomainResult(
-            decision=DomainDecision.IN_SCOPE,
-            confidence=0.5,
-            source="fallback",
-            reason="Ambiguous query accepted for evidence lookup.",
-        )
+        return res
+
 
 _classifier = DomainClassifier()
 

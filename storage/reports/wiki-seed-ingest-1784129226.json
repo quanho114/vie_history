@@ -1,0 +1,906 @@
+{
+  "ok": 95,
+  "fail": 5,
+  "results": [
+    {
+      "title": "Cách mạng Tháng Tám",
+      "url": "https://vi.wikipedia.org/wiki/C%C3%A1ch_m%E1%BA%A1ng_Th%C3%A1ng_T%C3%A1m",
+      "status": "done",
+      "stage": "done",
+      "document_id": "80f5e69e-778c-4cba-bdb6-7cf13f5260cf",
+      "error": null,
+      "seconds": 15.33
+    },
+    {
+      "title": "Toàn quốc kháng chiến",
+      "url": "https://vi.wikipedia.org/wiki/To%C3%A0n_qu%E1%BB%91c_kh%C3%A1ng_chi%E1%BA%BFn",
+      "status": "done",
+      "stage": "done",
+      "document_id": "201070ab-633d-4a84-8ace-2ce6705452db",
+      "error": null,
+      "seconds": 0.79
+    },
+    {
+      "title": "Chiến dịch Việt Bắc",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Vi%E1%BB%87t_B%E1%BA%AFc",
+      "status": "done",
+      "stage": "done",
+      "document_id": "2b44a269-4320-4ac2-8fa7-629d1697b4f0",
+      "error": null,
+      "seconds": 0.7
+    },
+    {
+      "title": "Chiến dịch Biên giới",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Bi%C3%AAn_gi%E1%BB%9Bi",
+      "status": "done",
+      "stage": "done",
+      "document_id": "e2cb6c85-fd02-4e83-a398-d9d12054e7ad",
+      "error": null,
+      "seconds": 1.1
+    },
+    {
+      "title": "Chiến dịch Hòa Bình",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_H%C3%B2a_B%C3%ACnh",
+      "status": "done",
+      "stage": "done",
+      "document_id": "894b010d-1934-4010-b680-7fe8fe5e9d1c",
+      "error": null,
+      "seconds": 0.78
+    },
+    {
+      "title": "Chiến dịch Tây Bắc",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_T%C3%A2y_B%E1%BA%AFc",
+      "status": "done",
+      "stage": "done",
+      "document_id": "131eddce-579e-490d-8535-87d658a032b1",
+      "error": null,
+      "seconds": 0.68
+    },
+    {
+      "title": "Chiến dịch Điện Biên Phủ",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_%C4%90i%E1%BB%87n_Bi%C3%AAn_Ph%E1%BB%A7",
+      "status": "done",
+      "stage": "done",
+      "document_id": "e50eb71a-f0ee-4d46-95e7-c4f0614310cc",
+      "error": null,
+      "seconds": 3.5
+    },
+    {
+      "title": "Hiệp định Genève 1954",
+      "url": "https://vi.wikipedia.org/wiki/Hi%E1%BB%87p_%C4%91%E1%BB%8Bnh_Gen%C3%A8ve_1954",
+      "status": "done",
+      "stage": "done",
+      "document_id": "50147e0e-d6ca-47d8-ae8a-ce3c6a42d3ab",
+      "error": null,
+      "seconds": 1.55
+    },
+    {
+      "title": "Việt Nam Dân chủ Cộng hòa",
+      "url": "https://vi.wikipedia.org/wiki/Vi%E1%BB%87t_Nam_D%C3%A2n_ch%E1%BB%A7_C%E1%BB%99ng_h%C3%B2a",
+      "status": "done",
+      "stage": "done",
+      "document_id": "3c6bef06-20ff-49a6-a31f-a21c5df083c7",
+      "error": null,
+      "seconds": 2.39
+    },
+    {
+      "title": "Việt Nam Cộng hòa",
+      "url": "https://vi.wikipedia.org/wiki/Vi%E1%BB%87t_Nam_C%E1%BB%99ng_h%C3%B2a",
+      "status": "done",
+      "stage": "done",
+      "document_id": "956f78db-3cb3-42eb-bea7-439aa3a641a0",
+      "error": null,
+      "seconds": 2.97
+    },
+    {
+      "title": "Quốc gia Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/Qu%E1%BB%91c_gia_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "2a4ef5c6-3bdb-44c7-962d-a9116f355295",
+      "error": null,
+      "seconds": 2.36
+    },
+    {
+      "title": "Ngô Đình Diệm",
+      "url": "https://vi.wikipedia.org/wiki/Ng%C3%B4_%C4%90%C3%ACnh_Di%E1%BB%87m",
+      "status": "done",
+      "stage": "done",
+      "document_id": "945199ba-5ded-4e38-942c-cefea001e63d",
+      "error": null,
+      "seconds": 3.38
+    },
+    {
+      "title": "Phong trào Đồng khởi",
+      "url": "https://vi.wikipedia.org/wiki/Phong_tr%C3%A0o_%C4%90%E1%BB%93ng_kh%E1%BB%9Fi",
+      "status": "done",
+      "stage": "done",
+      "document_id": "5ef93833-241c-43b9-8719-e7887c283e1a",
+      "error": null,
+      "seconds": 1.28
+    },
+    {
+      "title": "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/M%E1%BA%B7t_tr%E1%BA%ADn_D%C3%A2n_t%E1%BB%99c_Gi%E1%BA%A3i_ph%C3%B3ng_mi%E1%BB%81n_Nam_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "235c8366-736d-47ab-ae32-9ac318f55d6f",
+      "error": null,
+      "seconds": 2.1
+    },
+    {
+      "title": "Đường Trường Sơn",
+      "url": "https://vi.wikipedia.org/wiki/%C4%90%C6%B0%E1%BB%9Dng_Tr%C6%B0%E1%BB%9Dng_S%C6%A1n",
+      "status": "done",
+      "stage": "done",
+      "document_id": "120b23a9-0b77-4b01-94a4-790aaa6ac701",
+      "error": null,
+      "seconds": 2.17
+    },
+    {
+      "title": "Sự kiện Vịnh Bắc Bộ",
+      "url": "https://vi.wikipedia.org/wiki/S%E1%BB%B1_ki%E1%BB%87n_V%E1%BB%8Bnh_B%E1%BA%AFc_B%E1%BB%99",
+      "status": "done",
+      "stage": "done",
+      "document_id": "bb0ed311-9af1-4fa6-a06d-6aac99f91b64",
+      "error": null,
+      "seconds": 2.06
+    },
+    {
+      "title": "Chiến tranh Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "96a0bad0-4350-4955-b03b-a80cc34de9ef",
+      "error": null,
+      "seconds": 4.89
+    },
+    {
+      "title": "Sự kiện Tết Mậu Thân",
+      "url": "https://vi.wikipedia.org/wiki/S%E1%BB%B1_ki%E1%BB%87n_T%E1%BA%BFt_M%E1%BA%ADu_Th%C3%A2n",
+      "status": "done",
+      "stage": "done",
+      "document_id": "40633a2f-1ecc-4217-91a7-b0b8a0842f71",
+      "error": null,
+      "seconds": 2.67
+    },
+    {
+      "title": "Việt Nam hóa chiến tranh",
+      "url": "https://vi.wikipedia.org/wiki/Vi%E1%BB%87t_Nam_h%C3%B3a_chi%E1%BA%BFn_tranh",
+      "status": "done",
+      "stage": "done",
+      "document_id": "63a636b8-b29c-4ec1-af2c-ed22a15dd185",
+      "error": null,
+      "seconds": 2.2
+    },
+    {
+      "title": "Hiệp định Paris 1973",
+      "url": "https://vi.wikipedia.org/wiki/Hi%E1%BB%87p_%C4%91%E1%BB%8Bnh_Paris_1973",
+      "status": "done",
+      "stage": "done",
+      "document_id": "159e427f-4d21-4896-aa10-c60789e37153",
+      "error": null,
+      "seconds": 1.98
+    },
+    {
+      "title": "Chiến dịch Hồ Chí Minh",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_H%E1%BB%93_Ch%C3%AD_Minh",
+      "status": "done",
+      "stage": "done",
+      "document_id": "5c8280a2-fc72-4bdf-9e58-2385ae6940e3",
+      "error": null,
+      "seconds": 2.73
+    },
+    {
+      "title": "Sự kiện 30 tháng 4 năm 1975",
+      "url": "https://vi.wikipedia.org/wiki/S%E1%BB%B1_ki%E1%BB%87n_30_th%C3%A1ng_4_n%C4%83m_1975",
+      "status": "done",
+      "stage": "done",
+      "document_id": "137ee533-f84f-446e-a71d-ceef55465a9b",
+      "error": null,
+      "seconds": 2.54
+    },
+    {
+      "title": "Hồ Chí Minh",
+      "url": "https://vi.wikipedia.org/wiki/H%E1%BB%93_Ch%C3%AD_Minh",
+      "status": "done",
+      "stage": "done",
+      "document_id": "6001a145-8ab3-41da-9b77-8d948eceb2b3",
+      "error": null,
+      "seconds": 3.6
+    },
+    {
+      "title": "Võ Nguyên Giáp",
+      "url": "https://vi.wikipedia.org/wiki/V%C3%B5_Nguy%C3%AAn_Gi%C3%A1p",
+      "status": "done",
+      "stage": "done",
+      "document_id": "c83182f3-e5c8-4444-8c98-20b6c9e994bd",
+      "error": null,
+      "seconds": 2.68
+    },
+    {
+      "title": "Phạm Văn Đồng",
+      "url": "https://vi.wikipedia.org/wiki/Ph%E1%BA%A1m_V%C4%83n_%C4%90%E1%BB%93ng",
+      "status": "done",
+      "stage": "done",
+      "document_id": "626898e2-a2b7-497d-9492-8b87bb9af378",
+      "error": null,
+      "seconds": 1.9
+    },
+    {
+      "title": "Lê Duẩn",
+      "url": "https://vi.wikipedia.org/wiki/L%C3%AA_Du%E1%BA%A9n",
+      "status": "done",
+      "stage": "done",
+      "document_id": "69aafd8e-45af-4d10-94d9-41ff38bdeb22",
+      "error": null,
+      "seconds": 3.35
+    },
+    {
+      "title": "Trường Chinh",
+      "url": "https://vi.wikipedia.org/wiki/Tr%C6%B0%E1%BB%9Dng_Chinh",
+      "status": "done",
+      "stage": "done",
+      "document_id": "17ef2cce-c0c9-4e9a-b2af-9a17031141de",
+      "error": null,
+      "seconds": 1.68
+    },
+    {
+      "title": "Nguyễn Văn Thiệu",
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_Thi%E1%BB%87u",
+      "status": "done",
+      "stage": "done",
+      "document_id": "3577e31a-e55f-49eb-ae11-d53dd1dc8550",
+      "error": null,
+      "seconds": 3.29
+    },
+    {
+      "title": "Nguyễn Cao Kỳ",
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_Cao_K%E1%BB%B3",
+      "status": "done",
+      "stage": "done",
+      "document_id": "1be85bd4-bdcf-4a14-b706-b5b004dff547",
+      "error": null,
+      "seconds": 1.54
+    },
+    {
+      "title": "Dương Văn Minh",
+      "url": "https://vi.wikipedia.org/wiki/D%C6%B0%C6%A1ng_V%C4%83n_Minh",
+      "status": "done",
+      "stage": "done",
+      "document_id": "7529c7ec-5406-4c11-812d-bc1506da8eb3",
+      "error": null,
+      "seconds": 1.32
+    },
+    {
+      "title": "Bảo Đại",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_%C4%90%E1%BA%A1i",
+      "status": "done",
+      "stage": "done",
+      "document_id": "65404cc9-c57d-4134-86ed-5913f353cf3c",
+      "error": null,
+      "seconds": 2.77
+    },
+    {
+      "title": "Henri Navarre",
+      "url": "https://vi.wikipedia.org/wiki/Henri_Navarre",
+      "status": "done",
+      "stage": "done",
+      "document_id": "64475111-cec0-4218-81b9-265397729e8f",
+      "error": null,
+      "seconds": 1.11
+    },
+    {
+      "title": "Christian de Castries",
+      "url": "https://vi.wikipedia.org/wiki/Christian_de_Castries",
+      "status": "done",
+      "stage": "done",
+      "document_id": "26c55f8d-5ea1-4323-a877-6a6082ed6c16",
+      "error": null,
+      "seconds": 11.25
+    },
+    {
+      "title": "Quân đội nhân dân Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/Qu%C3%A2n_%C4%91%E1%BB%99i_nh%C3%A2n_d%C3%A2n_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "55c43cc5-115e-4715-aea2-c63d79eeb2b2",
+      "error": null,
+      "seconds": 12.56
+    },
+    {
+      "title": "Quân lực Việt Nam Cộng hòa",
+      "url": "https://vi.wikipedia.org/wiki/Qu%C3%A2n_l%E1%BB%B1c_Vi%E1%BB%87t_Nam_C%E1%BB%99ng_h%C3%B2a",
+      "status": "done",
+      "stage": "done",
+      "document_id": "c2cdb884-fb4b-4ee8-906f-11c82e170ccd",
+      "error": null,
+      "seconds": 11.49
+    },
+    {
+      "title": "Việt Minh",
+      "url": "https://vi.wikipedia.org/wiki/Vi%E1%BB%87t_Minh",
+      "status": "done",
+      "stage": "done",
+      "document_id": "a45a7683-6b7e-434c-9e79-a6f643940e57",
+      "error": null,
+      "seconds": 12.54
+    },
+    {
+      "title": "Đảng Cộng sản Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%A3ng_C%E1%BB%99ng_s%E1%BA%A3n_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "8fbfd9e5-1cf5-401a-bd95-75130a85ea67",
+      "error": null,
+      "seconds": 12.69
+    },
+    {
+      "title": "Hà Nội",
+      "url": "https://vi.wikipedia.org/wiki/H%C3%A0_N%E1%BB%99i",
+      "status": "done",
+      "stage": "done",
+      "document_id": "e25680c5-35d1-44e3-8692-d23fba9204f3",
+      "error": null,
+      "seconds": 13.28
+    },
+    {
+      "title": "Sài Gòn",
+      "url": "https://vi.wikipedia.org/wiki/S%C3%A0i_G%C3%B2n",
+      "status": "done",
+      "stage": "done",
+      "document_id": "5fa23ec1-27c0-4f53-87d7-20dc83970d60",
+      "error": null,
+      "seconds": 11.1
+    },
+    {
+      "title": "Huế",
+      "url": "https://vi.wikipedia.org/wiki/Hu%E1%BA%BF",
+      "status": "done",
+      "stage": "done",
+      "document_id": "7823d11e-c4db-4f86-a59d-5a81f79d2df6",
+      "error": null,
+      "seconds": 15.67
+    },
+    {
+      "title": "Điện Biên Phủ",
+      "url": "https://vi.wikipedia.org/wiki/%C4%90i%E1%BB%87n_Bi%C3%AAn_Ph%E1%BB%A7",
+      "status": "done",
+      "stage": "done",
+      "document_id": "05761677-c0a8-42c9-88c1-5b18143b73cf",
+      "error": null,
+      "seconds": 10.92
+    },
+    {
+      "title": "Khe Sanh",
+      "url": "https://vi.wikipedia.org/wiki/Khe_Sanh",
+      "status": "done",
+      "stage": "done",
+      "document_id": "4078acbd-1433-4c2c-8811-d1a56f8ec0d1",
+      "error": null,
+      "seconds": 11.53
+    },
+    {
+      "title": "Quảng Trị",
+      "url": "https://vi.wikipedia.org/wiki/Qu%E1%BA%A3ng_Tr%E1%BB%8B",
+      "status": "done",
+      "stage": "done",
+      "document_id": "9137acab-f127-4460-b5de-0412866bde9c",
+      "error": null,
+      "seconds": 12.31
+    },
+    {
+      "title": "Duyên hải Nam Trung Bộ và Tây Nguyên",
+      "url": "https://vi.wikipedia.org/wiki/Duy%C3%AAn_h%E1%BA%A3i_Nam_Trung_B%E1%BB%99_v%C3%A0_T%C3%A2y_Nguy%C3%AAn",
+      "status": "done",
+      "stage": "done",
+      "document_id": "d1e9212a-3d1f-4f73-8174-4b920fe8dab1",
+      "error": null,
+      "seconds": 12.11
+    },
+    {
+      "title": "Bản mẫu:Chủ đề chiến tranh Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_m%E1%BA%ABu%3ACh%E1%BB%A7_%C4%91%E1%BB%81_chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "59e49a2e-e439-4103-a74f-92e70f77c627",
+      "error": null,
+      "seconds": 10.84
+    },
+    {
+      "title": "Bản mẫu:Chiến tranh Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_m%E1%BA%ABu%3AChi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam",
+      "status": "failed",
+      "stage": "quality_validation",
+      "document_id": null,
+      "error": "Content too short: 264 chars (min: 500)",
+      "seconds": 0.89
+    },
+    {
+      "title": "Bản mẫu:Chiến tranh Việt Nam/sandbox",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_m%E1%BA%ABu%3AChi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam%2Fsandbox",
+      "status": "failed",
+      "stage": "quality_validation",
+      "document_id": null,
+      "error": "Content too short: 415 chars (min: 500)",
+      "seconds": 1.06
+    },
+    {
+      "title": "Bản mẫu:Chiến tranh Việt Nam/testcases",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_m%E1%BA%ABu%3AChi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam%2Ftestcases",
+      "status": "failed",
+      "stage": "quality_validation",
+      "document_id": null,
+      "error": "Content too short: 43 chars (min: 500)",
+      "seconds": 0.68
+    },
+    {
+      "title": "16 tấn vàng của Việt Nam Cộng hòa",
+      "url": "https://vi.wikipedia.org/wiki/16_t%E1%BA%A5n_v%C3%A0ng_c%E1%BB%A7a_Vi%E1%BB%87t_Nam_C%E1%BB%99ng_h%C3%B2a",
+      "status": "done",
+      "stage": "done",
+      "document_id": "d8cae1c0-1bc3-4ac9-befc-8b854d41b642",
+      "error": null,
+      "seconds": 11.43
+    },
+    {
+      "title": "Trường Cộng đồng Mỹ tại Sài Gòn",
+      "url": "https://vi.wikipedia.org/wiki/Tr%C6%B0%E1%BB%9Dng_C%E1%BB%99ng_%C4%91%E1%BB%93ng_M%E1%BB%B9_t%E1%BA%A1i_S%C3%A0i_G%C3%B2n",
+      "status": "done",
+      "stage": "done",
+      "document_id": "454a3a45-2242-4e20-982a-f0854f88bcd9",
+      "error": null,
+      "seconds": 11.33
+    },
+    {
+      "title": "Ăn cơm quốc gia thờ ma cộng sản",
+      "url": "https://vi.wikipedia.org/wiki/%C4%82n_c%C6%A1m_qu%E1%BB%91c_gia_th%E1%BB%9D_ma_c%E1%BB%99ng_s%E1%BA%A3n",
+      "status": "done",
+      "stage": "done",
+      "document_id": "eaa4b1f0-6d34-4e13-80c6-c64522b0f06b",
+      "error": null,
+      "seconds": 11.51
+    },
+    {
+      "title": "Ấp Chiến lược",
+      "url": "https://vi.wikipedia.org/wiki/%E1%BA%A4p_Chi%E1%BA%BFn_l%C6%B0%E1%BB%A3c",
+      "status": "done",
+      "stage": "done",
+      "document_id": "d687be85-0639-4f87-a70c-30a4c4be6469",
+      "error": null,
+      "seconds": 11.41
+    },
+    {
+      "title": "Bản ghi nhớ Zilch",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_ghi_nh%E1%BB%9B_Zilch",
+      "status": "done",
+      "stage": "done",
+      "document_id": "f15b914c-4cb1-4fbb-9359-5d35ad6e2d76",
+      "error": null,
+      "seconds": 11.01
+    },
+    {
+      "title": "Bảo quốc Huân chương",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_qu%E1%BB%91c_Hu%C3%A2n_ch%C6%B0%C6%A1ng",
+      "status": "done",
+      "stage": "done",
+      "document_id": "45118237-c588-45d3-8063-96f4e3a9aa3c",
+      "error": null,
+      "seconds": 11.28
+    },
+    {
+      "title": "Bão Wendy (1968)",
+      "url": "https://vi.wikipedia.org/wiki/B%C3%A3o_Wendy_(1968)",
+      "status": "done",
+      "stage": "done",
+      "document_id": "a3ac08b0-ba09-4d1b-b16b-e402da24960b",
+      "error": null,
+      "seconds": 11.61
+    },
+    {
+      "title": "Bắc Triều Tiên trong Chiến tranh Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%AFc_Tri%E1%BB%81u_Ti%C3%AAn_trong_Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "95923f18-c2b9-4368-8771-d1554cd2615d",
+      "error": null,
+      "seconds": 11.29
+    },
+    {
+      "title": "Bến Thủy",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%BFn_Th%E1%BB%A7y",
+      "status": "done",
+      "stage": "done",
+      "document_id": "2a7b422d-0c9b-4c06-b766-ae25480eb797",
+      "error": null,
+      "seconds": 11.03
+    },
+    {
+      "title": "Bếp Hoàng Cầm",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%BFp_Ho%C3%A0ng_C%E1%BA%A7m",
+      "status": "done",
+      "stage": "done",
+      "document_id": "1fccd8d7-ec5e-4362-8949-11b2d6afdeb9",
+      "error": null,
+      "seconds": 11.06
+    },
+    {
+      "title": "Biến cố Phật giáo 1963",
+      "url": "https://vi.wikipedia.org/wiki/Bi%E1%BA%BFn_c%E1%BB%91_Ph%E1%BA%ADt_gi%C3%A1o_1963",
+      "status": "done",
+      "stage": "done",
+      "document_id": "a266bdff-b112-4a26-9db4-e2bf8cc67dc0",
+      "error": null,
+      "seconds": 12.37
+    },
+    {
+      "title": "Chiến tranh biên giới Việt Nam – Campuchia",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_bi%C3%AAn_gi%E1%BB%9Bi_Vi%E1%BB%87t_Nam_%E2%80%93_Campuchia",
+      "status": "done",
+      "stage": "done",
+      "document_id": "9b5d3b59-434a-4ea4-8265-23004d796032",
+      "error": null,
+      "seconds": 12.67
+    },
+    {
+      "title": "Biệt chính Nhân dân",
+      "url": "https://vi.wikipedia.org/wiki/Bi%E1%BB%87t_ch%C3%ADnh_Nh%C3%A2n_d%C3%A2n",
+      "status": "done",
+      "stage": "done",
+      "document_id": "3dee8057-421c-4efc-95ff-09a164d780fb",
+      "error": null,
+      "seconds": 10.88
+    },
+    {
+      "title": "Biệt đội Thiên Nga",
+      "url": "https://vi.wikipedia.org/wiki/Bi%E1%BB%87t_%C4%91%E1%BB%99i_Thi%C3%AAn_Nga",
+      "status": "done",
+      "stage": "done",
+      "document_id": "e4451597-a0d4-4683-a603-ba2a099a1b10",
+      "error": null,
+      "seconds": 11.42
+    },
+    {
+      "title": "Biệt động Sài Gòn",
+      "url": "https://vi.wikipedia.org/wiki/Bi%E1%BB%87t_%C4%91%E1%BB%99ng_S%C3%A0i_G%C3%B2n",
+      "status": "done",
+      "stage": "done",
+      "document_id": "5d54261d-3b3e-4bc8-bf20-475bb6e31fda",
+      "error": null,
+      "seconds": 11.28
+    },
+    {
+      "title": "Bộ chỉ huy Quân sự Hàn Quốc tại Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BB%99_ch%E1%BB%89_huy_Qu%C3%A2n_s%E1%BB%B1_H%C3%A0n_Qu%E1%BB%91c_t%E1%BA%A1i_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "83dd7766-584e-4fa1-a510-64b57ae12f5b",
+      "error": null,
+      "seconds": 11.62
+    },
+    {
+      "title": "Bộ chỉ huy Viện trợ Quân sự Mỹ tại Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BB%99_ch%E1%BB%89_huy_Vi%E1%BB%87n_tr%E1%BB%A3_Qu%C3%A2n_s%E1%BB%B1_M%E1%BB%B9_t%E1%BA%A1i_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "50a897d5-5786-431f-87c6-ea49e00f4849",
+      "error": null,
+      "seconds": 11.14
+    },
+    {
+      "title": "Bộ đội Bình Xuyên",
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BB%99_%C4%91%E1%BB%99i_B%C3%ACnh_Xuy%C3%AAn",
+      "status": "done",
+      "stage": "done",
+      "document_id": "30d9487b-da95-439a-8243-6fad97f06729",
+      "error": null,
+      "seconds": 11.61
+    },
+    {
+      "title": "Chiến tranh Việt Nam (miền Nam, 1954–1959)",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam_(mi%E1%BB%81n_Nam%2C_1954%E2%80%931959)",
+      "status": "done",
+      "stage": "done",
+      "document_id": "a75a109b-d779-4305-80f5-51962e6106cb",
+      "error": null,
+      "seconds": 11.8
+    },
+    {
+      "title": "Chiến tranh Việt Nam (quốc tế, 1960–1965)",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam_(qu%E1%BB%91c_t%E1%BA%BF%2C_1960%E2%80%931965)",
+      "status": "done",
+      "stage": "done",
+      "document_id": "ed4cac7a-cee7-46ab-8695-93cf844e3adf",
+      "error": null,
+      "seconds": 11.08
+    },
+    {
+      "title": "Các địa bàn quân sự của Quân Giải phóng miền Nam Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/C%C3%A1c_%C4%91%E1%BB%8Ba_b%C3%A0n_qu%C3%A2n_s%E1%BB%B1_c%E1%BB%A7a_Qu%C3%A2n_Gi%E1%BA%A3i_ph%C3%B3ng_mi%E1%BB%81n_Nam_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "47d7a63b-851d-4dcd-ae38-832f469d14c3",
+      "error": null,
+      "seconds": 11.31
+    },
+    {
+      "title": "Các nước lớn trong chiến cục 1972 tại Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/C%C3%A1c_n%C6%B0%E1%BB%9Bc_l%E1%BB%9Bn_trong_chi%E1%BA%BFn_c%E1%BB%A5c_1972_t%E1%BA%A1i_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "35eafc03-d4a0-46d8-bfcb-801449ab2458",
+      "error": null,
+      "seconds": 10.98
+    },
+    {
+      "title": "Cải tạo lao động",
+      "url": "https://vi.wikipedia.org/wiki/C%E1%BA%A3i_t%E1%BA%A1o_lao_%C4%91%E1%BB%99ng",
+      "status": "done",
+      "stage": "done",
+      "document_id": "69304920-db27-48a7-a2bd-8865e951ec8d",
+      "error": null,
+      "seconds": 11.11
+    },
+    {
+      "title": "Can thiệp của Hoa Kỳ trong Chiến tranh Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/Can_thi%E1%BB%87p_c%E1%BB%A7a_Hoa_K%E1%BB%B3_trong_Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "373de3ea-fa49-44c3-9d1f-512d71112d28",
+      "error": null,
+      "seconds": 12.25
+    },
+    {
+      "title": "Căn cứ không quân Bình Thủy",
+      "url": "https://vi.wikipedia.org/wiki/C%C4%83n_c%E1%BB%A9_kh%C3%B4ng_qu%C3%A2n_B%C3%ACnh_Th%E1%BB%A7y",
+      "status": "done",
+      "stage": "done",
+      "document_id": "28f903c8-1440-4c44-b6c9-e2e1ac5dcc70",
+      "error": null,
+      "seconds": 11.17
+    },
+    {
+      "title": "Căn cứ không quân Tân Sơn Nhứt",
+      "url": "https://vi.wikipedia.org/wiki/C%C4%83n_c%E1%BB%A9_kh%C3%B4ng_qu%C3%A2n_T%C3%A2n_S%C6%A1n_Nh%E1%BB%A9t",
+      "status": "done",
+      "stage": "done",
+      "document_id": "2998f1c7-581b-4e89-b128-c7e4a76b936d",
+      "error": null,
+      "seconds": 10.8
+    },
+    {
+      "title": "Câu lạc bộ Du thuyền Vịnh Bắc Bộ",
+      "url": "https://vi.wikipedia.org/wiki/C%C3%A2u_l%E1%BA%A1c_b%E1%BB%99_Du_thuy%E1%BB%81n_V%E1%BB%8Bnh_B%E1%BA%AFc_B%E1%BB%99",
+      "status": "done",
+      "stage": "done",
+      "document_id": "0762e9f0-0be7-431a-a41f-c2c175768385",
+      "error": null,
+      "seconds": 11.04
+    },
+    {
+      "title": "Chia cắt Việt Nam",
+      "url": "https://vi.wikipedia.org/wiki/Chia_c%E1%BA%AFt_Vi%E1%BB%87t_Nam",
+      "status": "done",
+      "stage": "done",
+      "document_id": "3d2e96cb-0954-4aee-8f18-c5dae7daff60",
+      "error": null,
+      "seconds": 11.38
+    },
+    {
+      "title": "Chiến dịch Brotherhood",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Brotherhood",
+      "status": "done",
+      "stage": "done",
+      "document_id": "e40372a9-b200-428f-9125-eabf98f649d0",
+      "error": null,
+      "seconds": 11.04
+    },
+    {
+      "title": "Chiến dịch Đường 9 – Khe Sanh",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_%C4%90%C6%B0%E1%BB%9Dng_9_%E2%80%93_Khe_Sanh",
+      "status": "done",
+      "stage": "done",
+      "document_id": "ce3c7c9d-da9e-4bdf-87ac-9b28af573c01",
+      "error": null,
+      "seconds": 12.57
+    },
+    {
+      "title": "Chiến dịch Enhance và Enhance Plus",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Enhance_v%C3%A0_Enhance_Plus",
+      "status": "done",
+      "stage": "done",
+      "document_id": "502af0ad-b006-4bb1-91e2-06abb2199fab",
+      "error": null,
+      "seconds": 11.07
+    },
+    {
+      "title": "Chiến dịch Golden Flow",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Golden_Flow",
+      "status": "done",
+      "stage": "done",
+      "document_id": "ba3f35ed-a7bc-49fd-93c3-edc55e95b798",
+      "error": null,
+      "seconds": 11.04
+    },
+    {
+      "title": "Chiến dịch Homecoming",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Homecoming",
+      "status": "done",
+      "stage": "done",
+      "document_id": "65c1410f-442b-486a-8410-80e0628ba21f",
+      "error": null,
+      "seconds": 11.07
+    },
+    {
+      "title": "Chiến dịch Hòn La",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_H%C3%B2n_La",
+      "status": "failed",
+      "stage": "quality_validation",
+      "document_id": null,
+      "error": "Too much boilerplate content: 72.0%",
+      "seconds": 1.12
+    },
+    {
+      "title": "Chiến dịch Hump",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Hump",
+      "status": "done",
+      "stage": "done",
+      "document_id": "2fbb3ef8-66e4-4d64-9a0b-99f452b8dc0b",
+      "error": null,
+      "seconds": 11.45
+    },
+    {
+      "title": "Chiến dịch K8",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_K8",
+      "status": "done",
+      "stage": "done",
+      "document_id": "d4900ebb-1e98-448f-9ad3-4c7ad0c3340e",
+      "error": null,
+      "seconds": 11.28
+    },
+    {
+      "title": "Chiến dịch Lam Sơn 719",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Lam_S%C6%A1n_719",
+      "status": "done",
+      "stage": "done",
+      "document_id": "a7014192-7fea-4b73-a5e7-cca808c1968c",
+      "error": null,
+      "seconds": 12.28
+    },
+    {
+      "title": "Chiến dịch Lộc Ninh (1967)",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_L%E1%BB%99c_Ninh_(1967)",
+      "status": "done",
+      "stage": "done",
+      "document_id": "068290eb-695e-46b2-af18-ce13867901b9",
+      "error": null,
+      "seconds": 11.19
+    },
+    {
+      "title": "Chiến dịch Marigold",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Marigold",
+      "status": "done",
+      "stage": "done",
+      "document_id": "9bd096ed-22a3-4efd-8dc5-0a54fb8e6ad0",
+      "error": null,
+      "seconds": 10.99
+    },
+    {
+      "title": "Chiến dịch Market Time",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Market_Time",
+      "status": "done",
+      "stage": "done",
+      "document_id": "9a60a76a-699a-4f3a-8edf-1284ca299280",
+      "error": null,
+      "seconds": 11.09
+    },
+    {
+      "title": "Chiến dịch Nước Lũ",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_N%C6%B0%E1%BB%9Bc_L%C5%A9",
+      "status": "done",
+      "stage": "done",
+      "document_id": "7b640ac1-686a-4e5d-9548-855c0bd13966",
+      "error": null,
+      "seconds": 12.24
+    },
+    {
+      "title": "Chiến dịch Phụng Hoàng",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Ph%E1%BB%A5ng_Ho%C3%A0ng",
+      "status": "done",
+      "stage": "done",
+      "document_id": "990e5248-92ca-4825-8fce-fe774533332a",
+      "error": null,
+      "seconds": 11.67
+    },
+    {
+      "title": "Chiến dịch Sa Thầy (1966)",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Sa_Th%E1%BA%A7y_(1966)",
+      "status": "failed",
+      "stage": "quality_validation",
+      "document_id": null,
+      "error": "Too much boilerplate content: 70.6%",
+      "seconds": 1.46
+    },
+    {
+      "title": "Chiến dịch Sa Thầy (1967)",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Sa_Th%E1%BA%A7y_(1967)",
+      "status": "done",
+      "stage": "done",
+      "document_id": "f91681db-d7f4-4f85-988c-d5b1c2718fc5",
+      "error": null,
+      "seconds": 11.6
+    },
+    {
+      "title": "Chiến dịch Sea Dragon",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Sea_Dragon",
+      "status": "done",
+      "stage": "done",
+      "document_id": "ffb3b0aa-edd1-4d02-bb86-6155263b02e9",
+      "error": null,
+      "seconds": 11.31
+    },
+    {
+      "title": "Chiến dịch Tết 1969",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_T%E1%BA%BFt_1969",
+      "status": "done",
+      "stage": "done",
+      "document_id": "d546d5e4-3f25-4a61-bb3a-4f8e21d0bfce",
+      "error": null,
+      "seconds": 11.28
+    },
+    {
+      "title": "Chiến khu C",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_khu_C",
+      "status": "done",
+      "stage": "done",
+      "document_id": "21377362-ed83-4624-a151-bb1c3b32116d",
+      "error": null,
+      "seconds": 10.99
+    },
+    {
+      "title": "Chiến khu Đ",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_khu_%C4%90",
+      "status": "done",
+      "stage": "done",
+      "document_id": "00501fed-5bd6-416d-9afe-e166023fb6ca",
+      "error": null,
+      "seconds": 11.39
+    },
+    {
+      "title": "Chiến lược tìm và diệt",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_l%C6%B0%E1%BB%A3c_t%C3%ACm_v%C3%A0_di%E1%BB%87t",
+      "status": "done",
+      "stage": "done",
+      "document_id": "cff969d5-c66a-40c9-8062-f53e0d712995",
+      "error": null,
+      "seconds": 10.99
+    },
+    {
+      "title": "Chiến tranh cục bộ (Chiến tranh Việt Nam)",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_c%E1%BB%A5c_b%E1%BB%99_(Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam)",
+      "status": "done",
+      "stage": "done",
+      "document_id": "177ab164-e87d-449a-b533-2cbeb13d382f",
+      "error": null,
+      "seconds": 12.24
+    },
+    {
+      "title": "Chiến tranh nhân dân",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_nh%C3%A2n_d%C3%A2n",
+      "status": "done",
+      "stage": "done",
+      "document_id": "0f89146c-e402-4e53-afac-75846b0648dc",
+      "error": null,
+      "seconds": 11.75
+    },
+    {
+      "title": "Chiến tranh phá hoại",
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_ph%C3%A1_ho%E1%BA%A1i",
+      "status": "done",
+      "stage": "done",
+      "document_id": "fc9da3bf-700f-449f-94a9-67c2584f1685",
+      "error": null,
+      "seconds": 11.06
+    }
+  ]
+}

@@ -18,9 +18,15 @@ class FakeLLM:
 
 @pytest.mark.asyncio
 async def test_casual_greeting_stream_bypasses_llm(monkeypatch) -> None:
-    # Set fake LLM and mock credentials verification to bypass key check
-    fake_llm = FakeLLM(["Xin chào, ", "mình là ", "HistoriAI."])
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "ENABLE_CONVERSATION_GATEWAY", False)
+    # Set fake LLM with long enough greeting response
+    fake_llm = FakeLLM([
+        "Xin chào bạn! Mình là HistoriAI — trợ lý nghiên cứu Lịch sử Việt Nam giai đoạn 1945–1975. "
+        "Bạn cần tra cứu sự kiện, nhân vật hay giai đoạn lịch sử nào hôm nay?"
+    ])
     monkeypatch.setattr("app.services.llm.client.get_llm_client", lambda: fake_llm)
+    monkeypatch.setattr("app.core.credentials.CredentialValidator.ensure_llm_available", AsyncMock())
 
     orchestrator = AgentOrchestrator(enable_safety=False)
     events = []
@@ -36,8 +42,13 @@ async def test_casual_greeting_stream_bypasses_llm(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_loose_casual_greeting_stream_bypasses_llm(monkeypatch) -> None:
-    fake_llm = FakeLLM(["Chào bạn, ", "mình là ", "HistoriAI."])
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "ENABLE_CONVERSATION_GATEWAY", False)
+    fake_llm = FakeLLM([
+        "Chào bạn! Mình là HistoriAI, rất vui được đồng hành cùng bạn tìm hiểu lịch sử Việt Nam 1945–1975 có kiểm chứng nguồn."
+    ])
     monkeypatch.setattr("app.services.llm.client.get_llm_client", lambda: fake_llm)
+    monkeypatch.setattr("app.core.credentials.CredentialValidator.ensure_llm_available", AsyncMock())
 
     orchestrator = AgentOrchestrator(enable_safety=False)
     events = []
@@ -54,6 +65,13 @@ async def test_loose_casual_greeting_stream_bypasses_llm(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_low_signal_text_stream_bypasses_llm(monkeypatch) -> None:
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "ENABLE_CONVERSATION_GATEWAY", False)
+    fake_llm = FakeLLM([
+        "Mình chưa hiểu rõ câu hỏi của bạn. HistoriAI chuyên về nghiên cứu lịch sử Việt Nam 1945–1975. Bạn có thể hỏi về các sự kiện hoặc nhân vật lịch sử."
+    ])
+    monkeypatch.setattr("app.services.llm.client.get_llm_client", lambda: fake_llm)
+    monkeypatch.setattr("app.core.credentials.CredentialValidator.ensure_llm_available", AsyncMock())
     # Low-signal text still goes to standard out-of-scope bypass or rules
     orchestrator = AgentOrchestrator(enable_safety=False)
     events = []
@@ -70,8 +88,15 @@ async def test_low_signal_text_stream_bypasses_llm(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_capability_stream_bypasses_llm(monkeypatch) -> None:
-    fake_llm = FakeLLM(["Mình là ", "HistoriAI và ", "có khả năng giúp bạn."])
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "ENABLE_CONVERSATION_GATEWAY", False)
+    fake_llm = FakeLLM([
+        "Mình là HistoriAI, trợ lý nghiên cứu Lịch sử Việt Nam chuyên sâu giai đoạn 1945–1975. "
+        "Hệ thống hỗ trợ tra cứu tư liệu, đối chiếu nguồn lịch sử có trích dẫn và phân tích đa chiều "
+        "nhằm đảm bảo thông tin chuẩn xác và đáng tin cậy nhất cho quá trình học tập và nghiên cứu của bạn."
+    ])
     monkeypatch.setattr("app.services.llm.client.get_llm_client", lambda: fake_llm)
+    monkeypatch.setattr("app.core.credentials.CredentialValidator.ensure_llm_available", AsyncMock())
 
     orchestrator = AgentOrchestrator(enable_safety=False)
     events = []

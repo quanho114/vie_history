@@ -245,7 +245,7 @@ function ModelChecklist({
 
   if (models.length === 0) {
     return (
-      <div className="mt-3.5 border border-dashed border-hairline/65 rounded-xl p-4 bg-surface-soft/10 dark:bg-stone-850/30 flex flex-col items-center justify-center text-center gap-3">
+      <div className="mt-3.5 border border-dashed border-hairline/65 rounded-xl p-4 bg-surface-soft/10 flex flex-col items-center justify-center text-center gap-3">
         <span className="text-[12px] text-muted leading-relaxed max-w-[280px]">
           Chưa quét thấy mô hình nào. Hãy đảm bảo API Key/URL kết nối chính xác. Hệ thống sẽ tự động quét nền hoặc bấm nút dưới để quét thủ công.
         </span>
@@ -254,7 +254,7 @@ function ModelChecklist({
             type="button"
             onClick={onDetectModels}
             disabled={detectingModels}
-            className="px-4 py-1.5 bg-[#cc785c] hover:bg-[#b05e43] text-white rounded-lg text-xs font-semibold transition-colors border-0 cursor-pointer shadow-sm flex items-center gap-1.5 disabled:opacity-50"
+            className="px-4 py-1.5 bg-coral hover:bg-coral-hover text-white rounded-lg text-xs font-semibold transition-colors border-0 cursor-pointer shadow-sm flex items-center gap-1.5 disabled:opacity-50"
           >
             {detectingModels ? (
               <>
@@ -271,7 +271,7 @@ function ModelChecklist({
   }
 
   return (
-    <div className="mt-3.5 border border-hairline/65 rounded-xl p-3 bg-surface-soft/10 dark:bg-stone-850/30 space-y-3">
+    <div className="mt-3.5 border border-hairline/65 rounded-xl p-3 bg-surface-soft/10 space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-[12px] font-bold text-ink uppercase tracking-wider opacity-85">
           Tùy chọn hiển thị mô hình ({selectedModels ? selectedModels.length : models.length}/{models.length})
@@ -283,7 +283,7 @@ function ModelChecklist({
                 type="button"
                 onClick={onDetectModels}
                 disabled={detectingModels}
-                className="text-[11px] text-[#cc785c] hover:underline font-semibold bg-transparent border-0 cursor-pointer transition-all disabled:opacity-50 flex items-center gap-1"
+                className="text-[11px] text-coral hover:underline font-semibold bg-transparent border-0 cursor-pointer transition-all disabled:opacity-50 flex items-center gap-1"
               >
                 {detectingModels ? (
                   <Loader2 className="animate-spin w-3 h-3" />
@@ -297,7 +297,7 @@ function ModelChecklist({
           <button
             type="button"
             onClick={handleSelectAll}
-            className="text-[11px] text-[#cc785c] hover:underline font-semibold bg-transparent border-0 cursor-pointer transition-all"
+            className="text-[11px] text-coral hover:underline font-semibold bg-transparent border-0 cursor-pointer transition-all"
           >
             Chọn tất cả
           </button>
@@ -321,11 +321,11 @@ function ModelChecklist({
           placeholder="Tìm kiếm mô hình thông minh (ví dụ: 'llama 3 70b')..."
           value={searchVal}
           onChange={(e) => setSearchVal(e.target.value)}
-          className="w-full bg-surface-soft/30 border border-hairline rounded-lg pl-8 pr-3 py-1.5 text-[12px] text-ink outline-none focus:border-[#cc785c] transition-all"
+          className="w-full bg-surface-soft/30 border border-hairline rounded-lg pl-8 pr-3 py-1.5 text-[12px] text-ink outline-none focus:border-coral transition-all"
         />
       </div>
 
-      <div className="max-h-[160px] overflow-y-auto border border-hairline/45 rounded-lg bg-surface-soft/20 dark:bg-stone-900/10 divide-y divide-hairline/40">
+      <div className="max-h-[160px] overflow-y-auto border border-hairline/45 rounded-lg bg-surface-soft/20 divide-y divide-hairline/40">
         {filteredModels.length === 0 ? (
           <div className="text-center py-6 text-muted text-[11.5px] leading-relaxed">
             Không tìm thấy mô hình nào khớp từ khóa.
@@ -345,13 +345,13 @@ function ModelChecklist({
                     type="checkbox"
                     checked={isChecked}
                     readOnly
-                    className="w-3.5 h-3.5 text-[#cc785c] border-[#cc785c] rounded focus:ring-[#cc785c] cursor-pointer"
+                    className="w-3.5 h-3.5 text-coral border-coral rounded focus:ring-coral cursor-pointer"
                   />
                   <span className="font-mono text-[11.5px] truncate select-none">{m}</span>
                 </div>
                 <div onClick={(e) => e.stopPropagation()}>
                   {isActive ? (
-                    <span className="text-[10px] bg-[#cc785c]/10 text-[#cc785c] px-1.5 py-0.5 rounded font-bold">
+                    <span className="text-[10px] bg-coral/10 text-coral px-1.5 py-0.5 rounded font-bold">
                       Đang chạy
                     </span>
                   ) : (
@@ -363,7 +363,7 @@ function ModelChecklist({
                         window.dispatchEvent(new Event("llm_settings_changed"));
                         setToast({ type: "success", message: `Đã chọn mô hình chạy: ${m}` });
                       }}
-                      className="text-[10px] text-muted hover:text-[#cc785c] bg-surface-soft hover:bg-[#cc785c]/10 px-1.5 py-0.5 rounded font-medium transition-colors border-0 cursor-pointer md:opacity-0 group-hover:opacity-100"
+                      className="text-[10px] text-muted hover:text-coral bg-surface-soft hover:bg-coral/10 px-1.5 py-0.5 rounded font-medium transition-colors border-0 cursor-pointer md:opacity-0 group-hover:opacity-100"
                     >
                       Chọn
                     </button>
@@ -876,8 +876,9 @@ export function Sidebar({
       >
         {/* Mobile Close Button */}
         <div className="flex items-center justify-between p-4 border-b border-hairline md:hidden">
-          <div className="flex items-center">
-            <span className="font-semibold text-[18px] text-[#1C2120]" style={{ fontFamily: "var(--font-heading)" }}>
+          <div className="flex items-center gap-2">
+            <SpikeMarkLogo size={20} className="text-coral" />
+            <span className="font-display font-semibold text-[18px] text-ink tracking-tight">
               HistoriAI
             </span>
           </div>
@@ -888,8 +889,8 @@ export function Sidebar({
           <div className="px-5 py-4 flex items-center justify-between flex-shrink-0">
             {/* App Name */}
             <div className="flex items-center gap-2.5">
-              <SpikeMarkLogo size={22} className="text-[#D4AF37]" />
-              <span className="font-semibold text-xl text-[#1C2120]" style={{ fontFamily: "var(--font-heading)" }}>
+              <SpikeMarkLogo size={22} className="text-coral" />
+              <span className="font-display font-semibold text-xl text-ink tracking-tight">
                 HistoriAI
               </span>
             </div>
@@ -899,7 +900,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="w-[28px] h-[28px] rounded-lg flex items-center justify-center text-[#737A77] hover:text-[#1C2120] hover:bg-white/40 transition-colors"
+                className="w-[28px] h-[28px] rounded-lg flex items-center justify-center text-soft hover:text-ink hover:bg-surface-strong/50 transition-colors"
                 title="Thu nhỏ sidebar"
                 aria-label="Thu nhỏ sidebar"
               >
@@ -917,7 +918,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#737A77] hover:text-[#1C2120] hover:bg-white/40 transition-all duration-150"
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-soft hover:text-ink hover:bg-surface-strong/50 transition-all duration-150"
                 title="Mở rộng sidebar"
                 aria-label="Mở rộng sidebar"
               >
@@ -925,7 +926,7 @@ export function Sidebar({
               </button>
             ) : (
               <div className="w-9 h-9 flex items-center justify-center">
-                <SpikeMarkLogo size={24} className="text-[#D4AF37]" />
+                <SpikeMarkLogo size={24} className="text-coral" />
               </div>
             )}
           </div>
@@ -937,16 +938,16 @@ export function Sidebar({
             type="button"
             onClick={handleNewChat}
             className={cn(
-              "flex items-center justify-center transition-all duration-200 cursor-pointer font-medium border active:scale-[0.98] shadow-sm w-full",
+              "flex items-center justify-center transition-all duration-200 cursor-pointer font-medium border active:scale-[0.98] w-full text-ink",
               isCollapsed
-                ? "w-8 h-8 mx-auto bg-white hover:bg-neutral-50 text-[#1C2120] rounded-lg border border-[#1C2120]/10"
-                : "gap-2 px-3 py-1.5 bg-white hover:bg-neutral-50 text-[#1C2120] rounded-lg border border-[#1C2120]/10 text-[13px]"
+                ? "w-8 h-8 mx-auto bg-surface-input hover:bg-surface-soft rounded-lg border-hairline hover:border-coral/40"
+                : "gap-2 px-3 py-2 bg-surface-input hover:bg-surface-soft rounded-xl border-hairline hover:border-coral/40 text-[13px] shadow-sm"
             )}
             title={language === "en" ? "New Chat" : "Cuộc trò chuyện mới"}
             aria-label={language === "en" ? "New Chat" : "Cuộc trò chuyện mới"}
           >
-            <Plus className="w-3.5 h-3.5 text-[#D4AF37] flex-shrink-0" />
-            {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>Cuộc trò chuyện mới</span>}
+            <Plus className="w-3.5 h-3.5 flex-shrink-0" />
+            {!isCollapsed && <span>Cuộc trò chuyện mới</span>}
           </button>
         </div>
 
@@ -960,7 +961,7 @@ export function Sidebar({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Tìm cuộc trò chuyện..."
-                className="w-full pl-9 pr-8 py-2 rounded-xl border border-hairline/60 bg-surface-soft/40 focus:bg-white focus:border-[#cc785c]/60 focus:shadow-[0_0_0_2px_rgba(204,120,92,0.06)] text-[12.5px] text-ink placeholder:text-muted/70 transition-all outline-none font-sans"
+                className="w-full pl-9 pr-8 py-2 rounded-xl border border-hairline/60 bg-surface-soft/40 focus:bg-surface-input focus:border-coral/60 focus:shadow-[0_0_0_2px_rgba(204,120,92,0.06)] text-[12.5px] text-ink placeholder:text-muted/70 transition-all outline-none font-sans"
               />
               {searchTerm && (
                 <button
@@ -993,8 +994,8 @@ export function Sidebar({
                       "flex items-center rounded-lg text-[13.5px] font-medium transition-all duration-200 hover:translate-x-1",
                       isCollapsed ? "justify-center w-8 h-8 mx-auto py-0 px-0 hover:translate-x-0" : "gap-2.5 px-3 py-2",
                       isActive
-                        ? "bg-[#EBE7E0]/85 text-[#0B3030] shadow-sm font-semibold border border-white/20"
-                        : "text-[#1C2120]/80 hover:bg-white/40 hover:text-[#1C2120]"
+                        ? "bg-surface-strong/60 text-ink font-semibold"
+                        : "text-ink/75 hover:bg-surface-strong/40 hover:text-ink"
                     )
                   }
                   onClick={onClose}
@@ -1005,10 +1006,10 @@ export function Sidebar({
                       <item.icon
                         className={cn(
                           "w-[18px] h-[18px] flex-shrink-0",
-                          isActive ? "text-[#D4AF37]" : "text-[#737A77]"
+                          isActive ? "text-ink" : "text-soft"
                         )}
                       />
-                      {!isCollapsed && <span style={{ fontFamily: "var(--font-body-custom)" }}>{translatedLabel(item.to, item.label)}</span>}
+                      {!isCollapsed && <span>{translatedLabel(item.to, item.label)}</span>}
                     </>
                   )}
                 </NavLink>
@@ -1025,14 +1026,14 @@ export function Sidebar({
           <div className="flex-1 min-h-0 overflow-y-auto px-3">
             {/* Section Label */}
             <div className="flex items-center justify-between pt-3 pb-1">
-              <span className="text-[10px] font-semibold text-soft uppercase tracking-wider" style={{ fontFamily: "var(--font-body-custom)" }}>
+              <span className="text-[10px] font-semibold text-soft uppercase tracking-wider">
                 {language === "en" ? "Recent Chats" : "Lịch sử chat"}
               </span>
               {sessions.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteAll(true)}
-                  className="flex items-center gap-1 text-[10px] text-muted hover:text-red-500 transition-colors rounded px-1.5 py-0.5 hover:bg-red-50 dark:hover:bg-red-950/20"
+                  className="flex items-center gap-1 text-[10px] text-muted hover:text-error transition-colors rounded px-1.5 py-0.5 hover:bg-error/10"
                   title={language === "en" ? "Delete all chats" : "Xóa tất cả đoạn chat"}
                   aria-label={language === "en" ? "Delete all chats" : "Xóa tất cả đoạn chat"}
                 >
@@ -1045,7 +1046,7 @@ export function Sidebar({
             {/* Session List - Interactive rows */}
             <div className="space-y-1">
               {sessionError && (
-                <p className="text-[11px] text-red-600 bg-red-50 border border-red-100 rounded-md px-2 py-1.5">
+                <p className="text-[11px] text-error bg-error/10 border border-error/20 rounded-md px-2 py-1.5">
                   {sessionError}
                 </p>
               )}
@@ -1071,12 +1072,12 @@ export function Sidebar({
                             setEditingSessionId(null);
                           }
                         }}
-                        className="flex-1 bg-white border border-[#e6dfd8] rounded-lg px-2 py-1 text-[12px] text-ink outline-none font-sans"
+                        className="flex-1 bg-surface-input border border-hairline rounded-lg px-2 py-1 text-[12px] text-ink outline-none font-sans"
                         autoFocus
                       />
                       <button
                         onClick={() => handleSaveRename(session.id)}
-                        className="text-[#5db872] hover:text-[#5db872]/85 p-0.5"
+                        className="text-success hover:text-success/85 p-0.5"
                         title={language === "en" ? "Save" : "Lưu"}
                         aria-label={language === "en" ? "Save rename" : "Lưu đổi tên"}
                       >
@@ -1084,7 +1085,7 @@ export function Sidebar({
                       </button>
                       <button
                         onClick={() => setEditingSessionId(null)}
-                        className="text-[#c64545] hover:text-[#c64545]/85 p-0.5"
+                        className="text-error hover:text-error/85 p-0.5"
                         title={language === "en" ? "Cancel" : "Hủy"}
                         aria-label={language === "en" ? "Cancel rename" : "Hủy đổi tên"}
                       >
@@ -1100,14 +1101,21 @@ export function Sidebar({
                     className={cn(
                       "group relative w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] transition-all duration-150 border border-transparent",
                       isActive
-                        ? "bg-[#EBE7E0]/85 text-[#0B3030] font-semibold border-white/20 shadow-sm"
-                        : "text-[#1C2120]/80 hover:bg-[#0B3030]/5 hover:text-[#0B3030]"
+                        ? "bg-surface-strong/70 text-ink font-medium"
+                        : "text-body hover:bg-surface-strong/40 hover:text-ink"
                     )}
                     onClick={() => handleSessionClick(session.id)}
                     style={{ cursor: "pointer" }}
                   >
+                    {/* Active indicator bar */}
+                    {isActive && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full bg-coral" />
+                    )}
                     <div className="flex items-center min-w-0 flex-1">
-                      <MessageSquare className="w-3.5 h-3.5 mr-2.5 text-muted/80 group-hover:text-[#0B3030] transition-colors flex-shrink-0" />
+                      <MessageSquare className={cn(
+                        "w-3.5 h-3.5 mr-2.5 flex-shrink-0 transition-colors",
+                        isActive ? "text-soft" : "text-muted/70 group-hover:text-ink"
+                      )} />
                       <span className="truncate pr-8 select-none font-sans">
                         {session.title || (language === "en" ? "Untitled Chat" : "Cuộc trò chuyện")}
                       </span>
@@ -1117,8 +1125,8 @@ export function Sidebar({
                     <div className={cn(
                       "absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 flex items-center gap-1.5 pl-4 bg-gradient-to-l to-transparent transition-opacity duration-150",
                       isActive
-                        ? "from-[#EBE7E0] via-[#EBE7E0]/90"
-                        : "from-[#f5f0ea] via-[#f5f0ea]/90"
+                        ? "from-surface-strong/70 via-surface-strong/60"
+                        : "from-surface-strong/40 via-surface-strong/30"
                     )}>
                       <button
                         type="button"
@@ -1127,7 +1135,7 @@ export function Sidebar({
                           setEditingSessionId(session.id);
                           setEditTitle(session.title || "");
                         }}
-                        className="text-muted hover:text-[#0B3030] p-0.5 transition-colors"
+                        className="text-muted hover:text-ink p-0.5 transition-colors"
                         title={language === "en" ? "Rename" : "Đổi tên"}
                         aria-label={language === "en" ? "Rename chat" : "Đổi tên đoạn chat"}
                       >
@@ -1140,7 +1148,7 @@ export function Sidebar({
                           handleDeleteSession(session.id);
                         }}
                         disabled={isDeleting}
-                        className="text-muted hover:text-[#c64545] p-0.5 transition-colors"
+                        className="text-muted hover:text-error p-0.5 transition-colors"
                         title={language === "en" ? "Delete" : "Xóa"}
                         aria-label={language === "en" ? "Delete chat" : "Xóa đoạn chat"}
                       >
@@ -1182,25 +1190,25 @@ export function Sidebar({
             type="button"
             onClick={() => setSettingsOpen(true)}
             className={cn(
-              "flex items-center rounded-xl hover:bg-white/40 transition-all duration-150 group",
+              "flex items-center rounded-xl hover:bg-surface-strong/50 transition-all duration-150 group",
               isCollapsed ? "justify-center w-8 h-8 p-0" : "gap-3 w-full text-left p-1.5"
             )}
             title={user?.username || "Guest"}
           >
             {/* Avatar */}
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#D4AF37] to-amber-500 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-150 shadow-sm border border-amber-100/20">
-              <span className="text-white text-[13px] font-bold leading-none select-none flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-surface-strong flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-150 border border-hairline/50">
+              <span className="text-coral text-[13px] font-bold leading-none select-none flex items-center justify-center">
                 {user?.username?.[0]?.toUpperCase() || "?"}
               </span>
             </div>
 
             {/* Name */}
             {!isCollapsed && (
-              <div className="flex-1 min-w-0" style={{ fontFamily: "var(--font-body-custom)" }}>
-                <p className="text-[13px] font-semibold text-[#1C2120] truncate leading-tight">
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-semibold text-ink truncate leading-tight">
                   {user?.username || "Guest"}
                 </p>
-                <p className="text-[10px] text-[#737A77] mt-0.5 truncate">
+                <p className="text-[10px] text-soft mt-0.5 truncate">
                   {t("settings")}
                 </p>
               </div>
@@ -1208,7 +1216,7 @@ export function Sidebar({
 
             {/* Dots Icon */}
             {!isCollapsed && (
-              <div className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-[#737A77] group-hover:text-[#1C2120] transition-colors">
+              <div className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-soft group-hover:text-ink transition-colors">
                 <IconDots className="w-[18px] h-[18px]" />
               </div>
             )}
@@ -1225,7 +1233,7 @@ export function Sidebar({
           <div className="bg-canvas dark:bg-surface-soft border border-hairline rounded-2xl w-full max-w-md p-6 shadow-2xl relative animate-scale-up flex flex-col gap-4">
             {/* Warning Icon & Title */}
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-red-950/30 flex items-center justify-center flex-shrink-0 text-[#c64545] dark:text-red-400">
+              <div className="w-10 h-10 rounded-full bg-error/10 flex items-center justify-center flex-shrink-0 text-error">
                 <AlertTriangle className="w-5 h-5 animate-pulse" />
               </div>
               <div className="flex-1">
@@ -1246,7 +1254,7 @@ export function Sidebar({
                 type="button"
                 onClick={() => setConfirmDeleteAll(false)}
                 disabled={isDeletingAll}
-                className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium text-body hover:bg-surface-strong/60 dark:hover:bg-white/5 border border-hairline transition-all duration-150"
+                className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium text-body hover:bg-surface-strong/60 border border-hairline transition-all duration-150"
               >
                 {language === "en" ? "Cancel" : "Hủy"}
               </button>
@@ -1257,7 +1265,7 @@ export function Sidebar({
                   setConfirmDeleteAll(false);
                 }}
                 disabled={isDeletingAll}
-                className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold text-white bg-[#c64545] hover:bg-[#b03d3d] transition-all duration-150 flex items-center gap-1.5 shadow-sm disabled:opacity-60"
+                className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold text-white bg-error hover:bg-error/90 transition-all duration-150 flex items-center gap-1.5 shadow-sm disabled:opacity-60"
               >
                 {isDeletingAll ? (
                   <span>{language === "en" ? "Clearing..." : "Đang xóa..."}</span>
@@ -1281,7 +1289,7 @@ export function Sidebar({
           <div className="bg-canvas dark:bg-surface-soft border border-hairline rounded-2xl w-full max-w-3xl h-[560px] max-h-[85vh] overflow-hidden shadow-2xl relative animate-scale-up flex flex-col">
             {/* Header */}
             <div className="px-5 py-3.5 border-b border-hairline flex items-center justify-between bg-surface-soft/40">
-              <div className="flex items-center gap-2 text-[#cc785c]">
+              <div className="flex items-center gap-2 text-coral">
                 <Settings className="w-4.5 h-4.5 animate-spin-slow" />
                 <h3 className="font-display text-[16px] font-semibold text-ink">
                   {t("settings")}
@@ -1322,7 +1330,7 @@ export function Sidebar({
                             : "text-body-text hover:bg-surface-strong/40"
                         )}
                       >
-                        <Icon className={cn("w-4.5 h-4.5", isActive ? "text-[#cc785c]" : "text-muted")} />
+                        <Icon className={cn("w-4.5 h-4.5", isActive ? "text-coral" : "text-muted")} />
                         <span>{tab.label}</span>
                       </button>
                     );
@@ -1337,7 +1345,7 @@ export function Sidebar({
                       logout();
                       setSettingsOpen(false);
                     }}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-normal text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-left w-full border-0 cursor-pointer bg-transparent"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-normal text-error hover:bg-error/10 transition-colors text-left w-full border-0 cursor-pointer bg-transparent"
                     aria-label={t("logout")}
                   >
                     <LogOut className="w-4.5 h-4.5" />
@@ -1347,7 +1355,7 @@ export function Sidebar({
               </div>
 
               {/* Right Column: Tab Content */}
-              <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-white dark:bg-canvas">
+              <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-canvas">
                 {/* Profile Tab */}
                 {activeTab === "profile" && (
                   <div className="space-y-4 animate-fade-in">
@@ -1361,7 +1369,7 @@ export function Sidebar({
                           type="text"
                           value={username}
                           onChange={(e) => setUsername(e.target.value)}
-                          className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                          className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                         />
                       </div>
                       <div className="space-y-1">
@@ -1370,7 +1378,7 @@ export function Sidebar({
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                          className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                         />
                       </div>
                       <div className="space-y-1">
@@ -1383,18 +1391,18 @@ export function Sidebar({
                           placeholder={t("new_password_placeholder")}
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                          className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                         />
                       </div>
                     </div>
 
                     {/* Danger Zone */}
                     <div className="pt-2 border-t border-hairline space-y-2">
-                      <h4 className="font-display text-[13px] font-semibold text-red-600 flex items-center gap-1.5">
+                      <h4 className="font-display text-[13px] font-semibold text-error flex items-center gap-1.5">
                         <Trash2 className="w-3.5 h-3.5" />
                         {language === "en" ? "Danger Zone" : "Vùng nguy hiểm"}
                       </h4>
-                      <div className="flex items-center justify-between p-3 rounded-xl border border-red-100 bg-red-50/40">
+                      <div className="flex items-center justify-between p-3 rounded-xl border border-error/20 bg-error/10">
                         <div>
                           <p className="text-[12px] font-medium text-ink">
                             {language === "en" ? "Delete all chats" : "Xóa tất cả đoạn chat"}
@@ -1409,7 +1417,7 @@ export function Sidebar({
                           type="button"
                           onClick={() => setConfirmDeleteAll(true)}
                           disabled={sessions.length === 0 || isDeletingAll}
-                          className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium text-red-600 border border-red-200 hover:bg-red-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium text-error border border-error/30 hover:bg-error/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                           aria-label={language === "en" ? "Delete all chats" : "Xóa tất cả đoạn chat"}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1444,11 +1452,11 @@ export function Sidebar({
                             className={cn(
                               "flex flex-col items-center justify-center p-2.5 rounded-xl border transition-all duration-200 gap-1.5",
                               isActive
-                                ? "border-[#cc785c] bg-white dark:bg-canvas text-[#cc785c] shadow-sm font-semibold"
+                                ? "border-coral bg-canvas text-coral shadow-sm font-semibold"
                                 : "border-hairline bg-surface-soft/30 text-muted hover:text-ink hover:bg-surface-soft/80"
                             )}
                           >
-                            <Icon size={16} className={isActive ? "text-[#cc785c]" : "text-soft"} />
+                            <Icon size={16} className={isActive ? "text-coral" : "text-soft"} />
                             <span className="text-xs">{prov.name}</span>
                           </button>
                         );
@@ -1468,7 +1476,7 @@ export function Sidebar({
                               onClick={() => setGeminiEnabled(!geminiEnabled)}
                               className={cn(
                                 "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                                geminiEnabled ? "bg-[#cc785c]" : "bg-surface-strong"
+                                geminiEnabled ? "bg-coral" : "bg-surface-strong"
                               )}
                             >
                               <span
@@ -1487,7 +1495,7 @@ export function Sidebar({
                                 placeholder="AIzaSy..."
                                 value={geminiKey}
                                 onChange={(e) => setGeminiKey(e.target.value)}
-                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-10 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-10 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                               />
                               <button
                                 type="button"
@@ -1504,7 +1512,7 @@ export function Sidebar({
                             <select
                               value={geminiModel}
                               onChange={(e) => setGeminiModel(e.target.value)}
-                              className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                              className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                             >
                               <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
                               <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
@@ -1526,7 +1534,7 @@ export function Sidebar({
                               onClick={() => setGroqEnabled(!groqEnabled)}
                               className={cn(
                                 "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                                groqEnabled ? "bg-[#cc785c]" : "bg-surface-strong"
+                                groqEnabled ? "bg-coral" : "bg-surface-strong"
                               )}
                             >
                               <span
@@ -1545,7 +1553,7 @@ export function Sidebar({
                                 placeholder="gsk_..."
                                 value={groqKey}
                                 onChange={(e) => setGroqKey(e.target.value)}
-                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-10 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-10 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                               />
                               <button
                                 type="button"
@@ -1562,7 +1570,7 @@ export function Sidebar({
                             <select
                               value={groqModel}
                               onChange={(e) => setGroqModel(e.target.value)}
-                              className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                              className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                             >
                               <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile</option>
                               <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant</option>
@@ -1584,7 +1592,7 @@ export function Sidebar({
                               onClick={() => setOpenaiEnabled(!openaiEnabled)}
                               className={cn(
                                 "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                                openaiEnabled ? "bg-[#cc785c]" : "bg-surface-strong"
+                                openaiEnabled ? "bg-coral" : "bg-surface-strong"
                               )}
                             >
                               <span
@@ -1603,7 +1611,7 @@ export function Sidebar({
                                 placeholder="sk-proj-..."
                                 value={openaiKey}
                                 onChange={(e) => setOpenAIKey(e.target.value)}
-                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-10 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-10 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                               />
                               <button
                                 type="button"
@@ -1622,12 +1630,12 @@ export function Sidebar({
                               placeholder="https://api.openai.com/v1 (hoặc custom proxy)"
                               value={openaiBaseUrl}
                               onChange={(e) => setOpenaiBaseUrl(e.target.value)}
-                              className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                              className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                             />
                           </div>
-                          <div className="flex items-center justify-between text-[13px] border border-hairline/40 rounded-xl p-3 bg-surface-soft/10 dark:bg-stone-850/10">
+                          <div className="flex items-center justify-between text-[13px] border border-hairline/40 rounded-xl p-3 bg-surface-soft/10">
                             <span className="font-semibold text-body-strong">Mô hình đang chạy:</span>
-                            <span className="font-mono text-[12px] font-bold bg-[#cc785c]/10 text-[#cc785c] px-2 py-0.5 rounded">
+                            <span className="font-mono text-[12px] font-bold bg-coral/10 text-coral px-2 py-0.5 rounded">
                               {openaiModel || "Chưa chọn (auto)"}
                             </span>
                           </div>
@@ -1661,7 +1669,7 @@ export function Sidebar({
                               onClick={() => setOllamaEnabled(!ollamaEnabled)}
                               className={cn(
                                 "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                                ollamaEnabled ? "bg-[#cc785c]" : "bg-surface-strong"
+                                ollamaEnabled ? "bg-coral" : "bg-surface-strong"
                               )}
                             >
                               <span
@@ -1679,12 +1687,12 @@ export function Sidebar({
                               placeholder="http://localhost:11434"
                               value={ollamaUrl}
                               onChange={(e) => setOllamaUrl(e.target.value)}
-                              className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                              className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                             />
                           </div>
-                          <div className="flex items-center justify-between text-[13px] border border-hairline/40 rounded-xl p-3 bg-surface-soft/10 dark:bg-stone-850/10">
+                          <div className="flex items-center justify-between text-[13px] border border-hairline/40 rounded-xl p-3 bg-surface-soft/10">
                             <span className="font-semibold text-body-strong">Mô hình đang chạy:</span>
-                            <span className="font-mono text-[12px] font-bold bg-[#cc785c]/10 text-[#cc785c] px-2 py-0.5 rounded">
+                            <span className="font-mono text-[12px] font-bold bg-coral/10 text-coral px-2 py-0.5 rounded">
                               {ollamaModel || "Chưa chọn (auto)"}
                             </span>
                           </div>
@@ -1718,7 +1726,7 @@ export function Sidebar({
                               onClick={() => setRouterEnabled(!routerEnabled)}
                               className={cn(
                                 "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                                routerEnabled ? "bg-[#cc785c]" : "bg-surface-strong"
+                                routerEnabled ? "bg-coral" : "bg-surface-strong"
                               )}
                             >
                               <span
@@ -1737,7 +1745,7 @@ export function Sidebar({
                                 placeholder="sk-..."
                                 value={routerKey}
                                 onChange={(e) => setRouterKey(e.target.value)}
-                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-10 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                                className="w-full bg-surface-soft/20 border border-hairline rounded-lg pl-3 pr-10 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                               />
                               <button
                                 type="button"
@@ -1756,12 +1764,12 @@ export function Sidebar({
                               placeholder="http://localhost:20128/v1"
                               value={routerUrl}
                               onChange={(e) => setRouterUrl(e.target.value)}
-                              className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-[#cc785c] transition-all"
+                              className="w-full bg-surface-soft/20 border border-hairline rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-coral transition-all"
                             />
                           </div>
-                          <div className="flex items-center justify-between text-[13px] border border-hairline/40 rounded-xl p-3 bg-surface-soft/10 dark:bg-stone-850/10">
+                          <div className="flex items-center justify-between text-[13px] border border-hairline/40 rounded-xl p-3 bg-surface-soft/10">
                             <span className="font-semibold text-body-strong">Mô hình đang chạy:</span>
-                            <span className="font-mono text-[12px] font-bold bg-[#cc785c]/10 text-[#cc785c] px-2 py-0.5 rounded">
+                            <span className="font-mono text-[12px] font-bold bg-coral/10 text-coral px-2 py-0.5 rounded">
                               {routerModel || "Chưa chọn (auto)"}
                             </span>
                           </div>
@@ -1806,11 +1814,11 @@ export function Sidebar({
                           className={cn(
                             "w-full text-left p-3 rounded-xl border transition-all duration-200 flex flex-col gap-1",
                             ragMode === mode.id
-                              ? "border-[#cc785c] bg-white dark:bg-canvas shadow-sm"
+                              ? "border-coral bg-canvas shadow-sm"
                               : "border-hairline bg-surface-soft/30 hover:bg-surface-soft/60"
                           )}
                         >
-                          <span className={cn("text-xs font-semibold", ragMode === mode.id ? "text-[#cc785c]" : "text-ink")}>
+                          <span className={cn("text-xs font-semibold", ragMode === mode.id ? "text-coral" : "text-ink")}>
                             {mode.title}
                           </span>
                           <span className="text-[11px] text-muted leading-relaxed">
@@ -1825,7 +1833,7 @@ export function Sidebar({
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
                           <label className="font-medium text-body-strong">{t("chunk_limit")}</label>
-                          <span className="font-mono text-[#cc785c] font-semibold bg-[#cc785c]/10 px-2 py-0.5 rounded">
+                          <span className="font-mono text-coral font-semibold bg-coral/10 px-2 py-0.5 rounded">
                             {chunkLimit} chunks
                           </span>
                         </div>
@@ -1835,7 +1843,7 @@ export function Sidebar({
                           max="20"
                           value={chunkLimit}
                           onChange={(e) => setChunkLimit(Number(e.target.value))}
-                          className="w-full h-1.5 bg-surface-soft rounded-lg appearance-none cursor-pointer accent-[#cc785c]"
+                          className="w-full h-1.5 bg-surface-soft rounded-lg appearance-none cursor-pointer accent-coral"
                         />
                       </div>
 
@@ -1843,7 +1851,7 @@ export function Sidebar({
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
                           <label className="font-medium text-body-strong">{t("temperature")}</label>
-                          <span className="font-mono text-[#cc785c] font-semibold bg-[#cc785c]/10 px-2 py-0.5 rounded">
+                          <span className="font-mono text-coral font-semibold bg-coral/10 px-2 py-0.5 rounded">
                             {llmTemperature.toFixed(1)}
                           </span>
                         </div>
@@ -1854,7 +1862,7 @@ export function Sidebar({
                           step="0.1"
                           value={llmTemperature}
                           onChange={(e) => setLlmTemperature(Number(e.target.value))}
-                          className="w-full h-1.5 bg-surface-soft rounded-lg appearance-none cursor-pointer accent-[#cc785c]"
+                          className="w-full h-1.5 bg-surface-soft rounded-lg appearance-none cursor-pointer accent-coral"
                         />
                       </div>
                     </div>
@@ -1876,7 +1884,7 @@ export function Sidebar({
                           className={cn(
                             "flex flex-col items-center gap-2.5 p-4 rounded-xl border text-center transition-all duration-200 select-none",
                             theme === "light"
-                              ? "border-[#cc785c] bg-white dark:bg-canvas text-[#cc785c] shadow-sm font-medium"
+                              ? "border-coral bg-canvas text-coral shadow-sm font-medium"
                               : "border-hairline bg-surface-soft/30 text-muted hover:text-ink hover:bg-surface-soft/80"
                           )}
                         >
@@ -1889,7 +1897,7 @@ export function Sidebar({
                           className={cn(
                             "flex flex-col items-center gap-2.5 p-4 rounded-xl border text-center transition-all duration-200 select-none",
                             theme === "dark"
-                              ? "border-[#cc785c] bg-white dark:bg-canvas text-[#cc785c] shadow-sm font-medium"
+                              ? "border-coral bg-canvas text-coral shadow-sm font-medium"
                               : "border-hairline bg-surface-soft/30 text-muted hover:text-ink hover:bg-surface-soft/80"
                           )}
                         >
@@ -1911,7 +1919,7 @@ export function Sidebar({
                           className={cn(
                             "flex items-center justify-center gap-3 p-4 rounded-xl border transition-all duration-200 select-none",
                             language === "vi"
-                              ? "border-[#cc785c] bg-white dark:bg-canvas text-[#cc785c] shadow-sm font-medium"
+                              ? "border-coral bg-canvas text-coral shadow-sm font-medium"
                               : "border-hairline bg-surface-soft/30 text-muted hover:text-ink hover:bg-surface-soft/80"
                           )}
                         >
@@ -1924,7 +1932,7 @@ export function Sidebar({
                           className={cn(
                             "flex items-center justify-center gap-3 p-4 rounded-xl border transition-all duration-200 select-none",
                             language === "en"
-                              ? "border-[#cc785c] bg-white dark:bg-canvas text-[#cc785c] shadow-sm font-medium"
+                              ? "border-coral bg-canvas text-coral shadow-sm font-medium"
                               : "border-hairline bg-surface-soft/30 text-muted hover:text-ink hover:bg-surface-soft/80"
                           )}
                         >
@@ -1947,7 +1955,7 @@ export function Sidebar({
                     "flex items-center gap-2 p-2 rounded-lg text-xs font-medium animate-fade-in transition-all",
                     toast.type === "success"
                       ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-800 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-900/40"
-                      : "bg-red-50 dark:bg-red-950/20 text-red-800 dark:text-red-400 border border-red-200/50 dark:border-red-900/40"
+                      : "bg-error/10 dark:bg-red-950/20 text-red-800 border border-error/30/50 dark:border-red-900/40"
                   )}>
                     {toast.type === "success" ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
                     <span className="truncate">{toast.message}</span>
@@ -1969,7 +1977,7 @@ export function Sidebar({
                   type="button"
                   disabled={saving}
                   onClick={handleSaveAllSettings}
-                  className="px-4 py-1.5 rounded-lg text-[13px] font-medium bg-[#cc785c] text-white hover:bg-[#a9583e] transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-75 select-none"
+                  className="px-4 py-1.5 rounded-lg text-[13px] font-medium bg-coral text-on-primary hover:bg-coral-hover transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-75 select-none"
                 >
                   {saving ? (
                     <>

@@ -1,12 +1,15 @@
 """
-Complexity Classifier — zero-token, keyword-based query router.
+Complexity Classifier — zero-token, keyword-based research-depth router.
 
-Routes queries to one of three execution modes without any LLM calls:
-  - fast    (80–90% traffic): factual, greeting, out_of_scope
-  - graph   (10–15% traffic): compare, timeline, relation, multi_hop
-  - agentic (1–5%  traffic): causal, geopolitical, deep analysis
+When ENABLE_CONVERSATION_GATEWAY is on, Conversation Intent Gateway owns
+social / help / transform / correction / OOS policy. This module should only
+be called for history_pipeline queries to choose research depth:
+  - fast_rag / fast
+  - agentic / adaptive
+  - deep_research / deep
 
-This is the architectural entry gate for the entire pipeline.
+Greeting and out_of_scope short-circuits remain for legacy path
+(ENABLE_CONVERSATION_GATEWAY=false) and direct unit tests.
 No LLM is ever called here.
 """
 
@@ -116,10 +119,16 @@ _DEEP_RESEARCH_PATTERNS = [
     "/research", "@research", "/deep_research", "@deep_research"
 ]
 
+# Keep OOS narrow — broad tokens like "công nghệ" false-positive on military history.
 _OUT_OF_SCOPE_PATTERNS = [
     "2025", "2026", "2027", "hiện nay", "bây giờ", "hôm nay",
-    "thời sự", "bóng đá", "kinh tế hiện đại", "covid", "ai tools",
-    "chatgpt", "openai", "công nghệ", "lập trình",
+    "thời sự", "bóng đá", "kinh tế hiện đại", "covid-19", "ai tools",
+    "chatgpt", "openai", "lập trình python", "lập trình javascript",
+    "coding leetcode", "viết code", "viet code", "viết chương trình",
+    "leetcode", "debug code",
+    "docker compose", "kubernetes", "reactjs", "nextjs", "html css",
+    "thời tiết hôm nay", "chứng khoán", "crypto", "bitcoin", "nấu ăn",
+    "cách nấu", "tỉ số bóng đá", "kết quả bóng đá",
 ]
 
 _HISTORY_HINTS = [
@@ -182,13 +191,20 @@ class ComplexityClassifier:
                        hits=agentic_hits, query=query[:60])
             return ComplexityResult(mode="agentic", intent="causal_analysis", confidence=confidence)
 
-        # ── 3. Graph/timeline (check BEFORE greeting — relational queries win) ─────
+        # ── 3. List / "có những gì" → Fast RAG (not full agentic)
+        # These are inventory/list questions; agentic was overkill and often fell
+        # back to raw extractive dumps after a failed quality gate.
         timeline_hits = sum(1 for kw in _TIMELINE_LIST_PATTERNS if kw in q)
         if timeline_hits >= 1:
             confidence = min(0.75 + timeline_hits * 0.1, 0.98)
-            logger.info("complexity_classified", mode="agentic", intent="timeline",
-                       hits=timeline_hits, query=query[:60])
-            return ComplexityResult(mode="agentic", intent="timeline", confidence=confidence)
+            logger.info(
+                "complexity_classified",
+                mode="fast_rag",
+                intent="factual",
+                hits=timeline_hits,
+                query=query[:60],
+            )
+            return ComplexityResult(mode="fast_rag", intent="factual", confidence=confidence)
 
         graph_hits = sum(1 for kw in _GRAPH_PATTERNS if kw in q)
         if graph_hits >= 1:

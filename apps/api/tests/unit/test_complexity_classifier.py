@@ -19,22 +19,22 @@ def test_historical_factoid_routes_to_fast_rag() -> None:
     assert result.intent == "factual"
 
 
-def test_event_list_query_routes_to_agentic_timeline() -> None:
+def test_event_list_query_routes_to_fast_rag() -> None:
     result = classify_complexity("chiến dịch hồ chí minh đang có những sự kiện gì")
-    assert result.mode == "agentic"
-    assert result.intent == "timeline"
+    assert result.mode == "fast_rag"
+    assert result.intent == "factual"
 
 
-def test_open_ended_campaign_listing_routes_to_agentic_timeline() -> None:
+def test_open_ended_campaign_listing_routes_to_fast_rag() -> None:
     result = classify_complexity("chiến dịch hồ chí minh có những gì")
-    assert result.mode == "agentic"
-    assert result.intent == "timeline"
+    assert result.mode == "fast_rag"
+    assert result.intent == "factual"
 
 
-def test_campaign_content_listing_with_typo_routes_to_agentic_timeline() -> None:
+def test_campaign_content_listing_with_typo_routes_to_fast_rag() -> None:
     result = classify_complexity("chiến dịch hồ chí minh gồm những nội dung gif")
-    assert result.mode == "agentic"
-    assert result.intent == "timeline"
+    assert result.mode == "fast_rag"
+    assert result.intent == "factual"
 
 
 def test_comparison_routes_to_agentic() -> None:
@@ -54,10 +54,10 @@ def test_classify_complexity_v2_mappings() -> None:
     # Greetings & simple factual map to fast
     assert classify_complexity_v2("ê bạn").mode == "fast"
     assert classify_complexity_v2("Chiến thắng Điện Biên Phủ năm nào?").mode == "fast"
+    assert classify_complexity_v2("chiến dịch hồ chí minh đang có những sự kiện gì").mode == "fast"
     
     # Complex queries map to adaptive
     assert classify_complexity_v2("So sánh chiến dịch Điện Biên Phủ và chiến dịch Hồ Chí Minh").mode == "adaptive"
-    assert classify_complexity_v2("chiến dịch hồ chí minh đang có những sự kiện gì").mode == "adaptive"
     
     # Deep research maps to deep
     assert classify_complexity_v2("nghiên cứu sâu nguyên nhân thất bại của Kế hoạch Navarre").mode == "deep"

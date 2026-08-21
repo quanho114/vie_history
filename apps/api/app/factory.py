@@ -198,11 +198,11 @@ def _configure_middleware(app: FastAPI, settings: Settings) -> None:
 
 
 def _register_routes(app: FastAPI) -> None:
-    """Register all API routers on the app."""
+    """Register active core API routers on the app."""
     from app.api.routes import (
         auth_router, documents_router, feedback_router,
         ingest_router, query_router, sessions_router,
-        projects_router, safety_router,
+        safety_router,
     )
 
     app.include_router(auth_router, prefix="/api/v1/auth", tags=["Authentication"])
@@ -211,7 +211,6 @@ def _register_routes(app: FastAPI) -> None:
     app.include_router(ingest_router, prefix="/api/v1/ingest", tags=["Ingestion"])
     app.include_router(documents_router, prefix="/api/v1/documents", tags=["Documents"])
     app.include_router(feedback_router, prefix="/api/v1/feedback", tags=["Feedback"])
-    app.include_router(projects_router, prefix="/api/v1/projects", tags=["Project Workspaces"])
     app.include_router(safety_router, prefix="/api/v1/safety", tags=["Safety & Agent Operations"])
 
 

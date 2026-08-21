@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom"
 import { AppShell } from "@/components/layout"
 import { useAuthStore } from "@/stores/authStore"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
-import { PageSkeleton } from "@/components/ui"
+import { PageSkeleton } from "@/components/UI"
 import { ToastContainer } from "@/components/UI/ToastContainer"
 import { ConfirmModal } from "@/components/UI/ConfirmModal"
 

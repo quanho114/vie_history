@@ -169,14 +169,16 @@ class MeilisearchBM25:
             )
 
             results = []
-            for hit in response.hits:
+            for rank_idx, hit in enumerate(response.hits, 1):
                 # Format highlights
                 formatted = hit.get("_formatted", {})
                 highlights = [formatted.get("content")] if formatted.get("content") else []
+                ranking_score = hit.get("_rankingScore")
+                score = float(ranking_score) if ranking_score is not None else (1.0 / (rank_idx + 1))
 
                 results.append({
                     "id":             hit.get("chunk_id"),
-                    "score":          float(hit.get("_rankingScore", 1.0)),
+                    "score":          score,
                     "content":        hit.get("content", ""),
                     "document_id":     hit.get("document_id"),
                     "document_title":  hit.get("document_title", "Unknown"),

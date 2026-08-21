@@ -71,6 +71,30 @@ class LLMError(HistoriAIException):
     pass
 
 
+class LLMInvocationError(LLMError):
+    """LLM call execution or parsing error."""
+
+    def __init__(self, message: str = "LLM invocation error", details: dict | None = None, **kwargs: Any):
+        full_details = {**(details or {}), **kwargs}
+        super().__init__(
+            message=message,
+            details=full_details,
+            public_message="Không thể kết nối hoặc nhận phản hồi từ mô hình ngôn ngữ.",
+        )
+
+
+class LLMOutputRejectedError(LLMError):
+    """LLM output was empty, malformed, or rejected by quality policy."""
+
+    def __init__(self, message: str = "LLM output rejected", details: dict | None = None, **kwargs: Any):
+        full_details = {**(details or {}), **kwargs}
+        super().__init__(
+            message=message,
+            details=full_details,
+            public_message="Câu trả lời từ mô hình không đạt tiêu chuẩn chất lượng.",
+        )
+
+
 class LLMAPIKeyMissingError(LLMError):
     """No LLM API key configured."""
 

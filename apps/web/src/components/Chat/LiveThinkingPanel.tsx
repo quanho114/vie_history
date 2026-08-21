@@ -47,25 +47,25 @@ interface LiveThinkingPanelProps {
 
 // ── Agent Icon Selector ──────────────────────────────────────
 function getAgentIcon(agentName: string, isActive: boolean = false) {
-  const name = agentName.toLowerCase()
+  const name = (agentName ?? "").toLowerCase()
   const cls = "w-3.5 h-3.5"
   if (name.includes("supervisor") || name.includes("planner") || name.includes("greeting") || name.includes("fast") || name.includes("graph mode") || name.includes("agentic"))
-    return <Compass className={cn(cls, isActive ? "text-amber-500" : "text-amber-600/70")} />
+    return <Compass className={cn(cls, isActive ? "text-warning" : "text-warning/70")} />
   if (name.includes("retrieval"))
-    return <Search className={cn(cls, isActive ? "text-blue-500" : "text-blue-600/70")} />
+    return <Search className={cn(cls, isActive ? "text-teal" : "text-teal/70")} />
   if (name.includes("timeline"))
-    return <Calendar className={cn(cls, isActive ? "text-emerald-500" : "text-emerald-600/70")} />
+    return <Calendar className={cn(cls, isActive ? "text-success" : "text-success/70")} />
   if (name.includes("graph"))
-    return <GitCommit className={cn(cls, isActive ? "text-indigo-500" : "text-indigo-600/70")} />
+    return <GitCommit className={cn(cls, isActive ? "text-coral" : "text-coral/70")} />
   if (name.includes("world"))
-    return <Sparkles className={cn(cls, isActive ? "text-violet-500" : "text-violet-600/70")} />
+    return <Sparkles className={cn(cls, isActive ? "text-teal" : "text-teal/70")} />
   if (name.includes("reasoning") || name.includes("synthesizer"))
-    return <Brain className={cn(cls, isActive ? "text-rose-500" : "text-rose-600/70")} />
+    return <Brain className={cn(cls, isActive ? "text-coral" : "text-coral/70")} />
   if (name.includes("critic") || name.includes("reflection") || name.includes("early stop"))
-    return <AlertTriangle className={cn(cls, isActive ? "text-orange-500" : "text-orange-600/70")} />
+    return <AlertTriangle className={cn(cls, isActive ? "text-warning" : "text-warning/70")} />
   if (name.includes("memory") || name.includes("consolidation"))
-    return <Database className={cn(cls, isActive ? "text-teal-500" : "text-teal-600/70")} />
-  return <BookOpen className={cn(cls, isActive ? "text-stone-500" : "text-stone-500/70")} />
+    return <Database className={cn(cls, isActive ? "text-teal" : "text-teal/70")} />
+  return <BookOpen className={cn(cls, isActive ? "text-soft" : "text-soft/70")} />
 }
 
 // ── Elapsed Timer ────────────────────────────────────────────
@@ -94,13 +94,13 @@ function ThinkingStep({ step, isActive }: { step: AgentTraceItem; isActive: bool
   const isPending = step.status === "pending"
 
   return (
-    <div className={cn("flex items-start gap-2.5 text-[12px] transition-all duration-500", isActive ? "opacity-100" : "opacity-60")}>
+    <div className={cn("trace-rail flex items-start gap-2.5 text-[12px] transition-all duration-500", isActive ? "opacity-100" : "opacity-60")}>
       <div
         className={cn(
-          "w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5",
-          isFailed ? "bg-red-50 border border-red-200" :
-          isPending ? "bg-amber-50 border border-amber-200" :
-          "bg-[#faf8f5] border border-[#e6dfd8]"
+          "w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5 bg-canvas border border-hairline",
+          isFailed && "bg-error/10 border-error/30",
+          isPending && "bg-warning/10 border-warning/30",
+          isActive && "trace-step-pulse border-coral/50"
         )}
       >
         {getAgentIcon(step.agent, isActive)}
@@ -111,7 +111,7 @@ function ThinkingStep({ step, isActive }: { step: AgentTraceItem; isActive: bool
             {step.agent}
           </span>
           {isFailed && (
-            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-100 font-bold uppercase tracking-wider">
+            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-error/10 text-error border border-error/20 font-bold uppercase tracking-wider">
               retry
             </span>
           )}
@@ -132,7 +132,7 @@ function TypingDots() {
         {[0, 0.15, 0.3].map((delay, i) => (
           <span
             key={i}
-            className="w-1.5 h-1.5 rounded-full bg-[#cc785c]"
+            className="w-1.5 h-1.5 rounded-full bg-coral"
             style={{ animation: `pulse 1s ease-in-out infinite`, animationDelay: `${delay}s` }}
           />
         ))}
@@ -201,9 +201,9 @@ export function LiveThinkingPanel({ liveTrace, isStreaming, finalTrace }: LiveTh
             ? "1px solid var(--hairline)"
             : "none",
         backgroundColor: isLive
-          ? "rgba(254, 252, 250, 0.97)"
+          ? "var(--surface-input)"
           : isExpanded
-            ? "rgba(250, 249, 245, 0.85)"
+            ? "var(--surface-soft)"
             : "transparent",
         transition: "border-color 0.3s, background-color 0.3s",
       }}
@@ -213,7 +213,7 @@ export function LiveThinkingPanel({ liveTrace, isStreaming, finalTrace }: LiveTh
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] transition-colors hover:bg-[#f5f1ea] border-none bg-transparent"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] transition-colors hover:bg-surface-soft border-none bg-transparent"
           style={{ cursor: "pointer", color: "var(--soft)" }}
         >
           <span className="font-medium">
@@ -235,8 +235,8 @@ export function LiveThinkingPanel({ liveTrace, isStreaming, finalTrace }: LiveTh
           style={{ cursor: "default" }}
         >
           <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded-md bg-[#cc785c]/10 flex items-center justify-center">
-              <Loader2 className="w-3 h-3 text-[#cc785c] animate-spin" />
+            <div className="w-5 h-5 rounded-md bg-coral/10 flex items-center justify-center">
+              <Loader2 className="w-3 h-3 text-coral animate-spin" />
             </div>
 
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -295,14 +295,14 @@ export function LiveThinkingPanel({ liveTrace, isStreaming, finalTrace }: LiveTh
               className="mt-3 rounded-lg border px-3 py-2"
               style={{
                 borderColor: "var(--hairline)",
-                backgroundColor: "rgba(255,255,255,0.55)",
+                backgroundColor: "var(--surface-card)",
               }}
             >
               <div className="flex items-center gap-2">
                 {finalGate?.pass ? (
-                  <CheckCircle className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                  <CheckCircle className="w-3.5 h-3.5 text-success flex-shrink-0" />
                 ) : (
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                  <AlertTriangle className="w-3.5 h-3.5 text-warning flex-shrink-0" />
                 )}
                 <span className="font-semibold text-[11.5px]" style={{ color: "var(--ink)" }}>
                   Citation verification
@@ -336,7 +336,7 @@ export function LiveThinkingPanel({ liveTrace, isStreaming, finalTrace }: LiveTh
                 {[0, "0.2s", "0.4s"].map((delay, i) => (
                   <span
                     key={i}
-                    className="w-1.5 h-1.5 rounded-full bg-[#cc785c] animate-pulse"
+                    className="w-1.5 h-1.5 rounded-full bg-coral animate-pulse"
                     style={{ animationDelay: String(delay) }}
                   />
                 ))}
@@ -352,21 +352,21 @@ export function LiveThinkingPanel({ liveTrace, isStreaming, finalTrace }: LiveTh
             <div className="flex items-center gap-2 mt-2.5">
               {hasHardFailure ? (
                 <>
-                  <AlertTriangle className="w-3 h-3 text-red-500 flex-shrink-0" />
-                  <span className="text-[10px] italic text-red-600">
+                  <AlertTriangle className="w-3 h-3 text-error flex-shrink-0" />
+                  <span className="text-[10px] italic text-error">
                     Pipeline bị gián đoạn. Vui lòng kiểm tra lại cấu hình kết nối AI.
                   </span>
                 </>
               ) : isSafeFallback ? (
                 <>
-                  <AlertTriangle className="w-3 h-3 text-amber-500 flex-shrink-0" />
+                  <AlertTriangle className="w-3 h-3 text-warning flex-shrink-0" />
                   <span className="text-[10px] italic" style={{ color: "var(--muted)" }}>
                     Pipeline hoàn tất, nhưng quality gate chuyển sang trả lời thận trọng vì thiếu bằng chứng.
                   </span>
                 </>
               ) : (
                 <>
-                  <CheckCircle className="w-3 h-3 text-emerald-500 flex-shrink-0" />
+                  <CheckCircle className="w-3 h-3 text-success flex-shrink-0" />
                   <span className="text-[10px] italic" style={{ color: "var(--muted)" }}>
                     Pipeline hoàn tất. Trả về kết quả tổng hợp.
                   </span>

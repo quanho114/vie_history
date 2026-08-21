@@ -36,15 +36,14 @@ PROTECTED_ENTITY_PHRASES = {
 # Known Can Chi historical years mapped to Solar year candidates
 CAN_CHI_YEARS = {
     "ky dau": ["1789", "1909", "1969"],
-    "mau than": ["1788", "1908", "1968"],
-    "at dau": ["1945", "1885", "2005"],
-    "canh ty": ["40", "1960", "2020"],
-    "giap ngo": ["1954", "1894", "2014"],
-    "binh than": ["1956", "1896", "2016"],
-    "nham tuat": ["1802", "1982", "1922"],
-    "giap thin": ["1964", "1904", "2024"],
-    "dinh suu": ["1997", "1937"],
-    "nham ty": ["1972", "1912"]
+    "mau than": ["1968"],
+    "at dau": ["1945"],
+    "canh ty": ["1960"],
+    "giap ngo": ["1954"],
+    "binh than": ["1956"],
+    "nham tuat": ["1802"],
+    "giap thin": ["1964"],
+    "nham ty": ["1972"]
 }
 
 

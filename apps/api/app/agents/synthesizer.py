@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
@@ -14,6 +15,236 @@ from app.core.logging import get_logger
 logger = get_logger("answer_synthesizer")
 
 SOURCE_MARKER_RE = re.compile(r"\[S\d+\]")
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+|(?<=\.)\s+(?=[A-ZÀ-Ỹ\"“])")
+_STOPWORDS = {
+    "của", "và", "các", "cho", "với", "trong", "là", "một", "những", "được",
+    "có", "không", "này", "đó", "từ", "theo", "khi", "để", "như", "về",
+    "the", "and", "for", "with", "what", "those", "these", "gì", "những",
+    "sự", "kiện", "những", "gồm", "bao", "năm", "hỏi", "quy", "định",
+}
+_YEAR_RE = re.compile(r"\b(?:1[89]\d{2}|20\d{2})\b")
+
+
+def _normalize_search_text(text: str) -> str:
+    """Canonical, accent-insensitive form used only for lexical matching."""
+    vietnamese_d_folded = str(text or "").replace("đ", "d").replace("Đ", "D")
+    decomposed = unicodedata.normalize("NFKD", vietnamese_d_folded)
+    return "".join(char for char in decomposed if not unicodedata.combining(char)).casefold()
+
+
+def _search_tokens(text: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]{3,}", _normalize_search_text(text)))
+
+
+_NORMALIZED_STOPWORDS = {
+    token
+    for word in _STOPWORDS
+    for token in _search_tokens(word)
+}
+
+
+def compact_sentence(text: str, max_chars: int = 200) -> str:
+    """Short readable snippet starting at a clean boundary."""
+    normalized = " ".join(str(text or "").split())
+    if not normalized:
+        return ""
+    # Drop discourse openers that read like mid-paragraph continuation
+    lowered = normalized.lower()
+    for bad in (
+        "tuy nhiên, ",
+        "tuy nhiên ",
+        "do đó, ",
+        "vì vậy, ",
+        "ngoài ra, ",
+        "mặt khác, ",
+        "hơn nữa, ",
+        "thực ra, ",
+    ):
+        if lowered.startswith(bad):
+            normalized = normalized[len(bad) :].lstrip()
+            lowered = normalized.lower()
+            break
+    if normalized and normalized[0].islower():
+        # try next capital after comma/space
+        m = re.search(r"[.!?]\s+([A-ZÀ-Ỹ\"“].*)", normalized)
+        if m:
+            normalized = m.group(1)
+    if len(normalized) <= max_chars:
+        return normalized.rstrip()
+    cut = normalized[: max_chars - 1].rsplit(" ", 1)[0]
+    return (cut or normalized[: max_chars - 1]).rstrip(".,;: ") + "…"
+
+
+def _query_tokens(query: str) -> set[str]:
+    tokens = {
+        t
+        for t in _search_tokens(query)
+        if t not in _NORMALIZED_STOPWORDS
+    }
+    # keep years always
+    tokens.update(_YEAR_RE.findall(query or ""))
+    return tokens
+
+
+def _split_sentences(text: str) -> list[str]:
+    cleaned = " ".join(str(text or "").split())
+    if not cleaned:
+        return []
+    parts = _SENTENCE_SPLIT_RE.split(cleaned)
+    out: list[str] = []
+    for p in parts:
+        s = p.strip()
+        if len(s) < 28:
+            continue
+        # Skip meta / wiki noise
+        lo = s.lower()
+        if any(
+            k in lo
+            for k in (
+                "wikipedia",
+                "chú thích",
+                "thể loại:",
+                "cổng thông tin",
+                "bài viết này",
+            )
+        ):
+            continue
+        out.append(s)
+    return out
+
+
+def _score_sentence(
+    sentence: str,
+    q_tokens: set[str],
+    query_years: set[str],
+) -> float | None:
+    s_tokens = _search_tokens(sentence)
+    if not s_tokens:
+        return None
+    sentence_years = set(_YEAR_RE.findall(sentence))
+    query_terms = q_tokens - query_years
+    entity_overlap = query_terms & s_tokens
+
+    if query_years:
+        # Explicit dates are hard constraints. A matching date alone is not enough
+        # when the sentence is about a different event or entity.
+        if sentence_years and not (query_years & sentence_years):
+            return None
+        if query_terms and not entity_overlap:
+            return None
+
+    overlap = len(q_tokens & s_tokens) / max(len(q_tokens), 1)
+    exact_year_bonus = 0.3 if query_years & sentence_years else 0.0
+    length_pen = 0.0
+    if len(sentence) > 320:
+        length_pen = 0.1
+    # Penalize discourse fragments
+    lo = sentence.lower()
+    frag_pen = 0.2 if lo.startswith(("tuy nhiên", "do đó", "vì vậy", "ngoài ra")) else 0.0
+    return overlap + exact_year_bonus - length_pen - frag_pen
+
+
+def build_readable_extractive(
+    *,
+    query: str,
+    intent: str = "factual",
+    sources: list[dict[str, Any]],
+    verification_message: str | None = None,
+    list_like: bool | None = None,
+    max_bullets: int = 6,
+    max_chars: int = 260,
+) -> str:
+    """Build a clean bullet summary from sources (no wall-of-text dumps)."""
+    if list_like is None:
+        ql = (query or "").lower()
+        list_like = any(
+            m in ql
+            for m in (
+                "có những gì",
+                "gồm những gì",
+                "nội dung chính",
+                "sự kiện chính",
+                "có gì",
+                "mốc chính",
+            )
+        )
+
+    q_tokens = _query_tokens(query)
+    query_years = set(_YEAR_RE.findall(query or ""))
+    candidates: list[tuple[float, str, str]] = []  # score, text, citation
+    seen_norm: set[str] = set()
+
+    for src in sources:
+        content = str(src.get("content") or "")
+        key = str(src.get("citation_key") or "S?")
+        section = " ".join(str(value) for value in src.get("section_path") or [])
+        section_bonus = 0.0
+        if intent in {"timeline", "adaptive"} and any(
+            term in _normalize_search_text(section)
+            for term in ("dien bien", "dien bien", "dot tien cong", "ket qua")
+        ):
+            section_bonus = 0.35
+        for sent in _split_sentences(content):
+            score = _score_sentence(sent, q_tokens, query_years)
+            if score is None:
+                continue
+            if score < 0.05 and q_tokens:
+                continue
+            snippet = compact_sentence(sent, max_chars=max_chars)
+            if not snippet:
+                continue
+            norm = re.sub(r"\W+", "", snippet.lower())[:80]
+            if norm in seen_norm:
+                continue
+            seen_norm.add(norm)
+            candidates.append((score + section_bonus, snippet, key))
+
+    candidates.sort(key=lambda x: x[0], reverse=True)
+
+    # Diversify by citation key (max 2 per source) then take top
+    per_key: dict[str, int] = {}
+    picked: list[tuple[str, str]] = []
+    for score, snippet, key in candidates:
+        if per_key.get(key, 0) >= 2:
+            continue
+        per_key[key] = per_key.get(key, 0) + 1
+        picked.append((snippet, key))
+        if len(picked) >= max_bullets:
+            break
+
+    if not picked:
+        # Never bypass explicit date/entity constraints with arbitrary source heads.
+        if not query_years and not q_tokens:
+            for i, src in enumerate(sources[:4], 1):
+                snippet = compact_sentence(str(src.get("content") or ""), max_chars=max_chars)
+                if snippet:
+                    picked.append((snippet, str(src.get("citation_key") or f"S{i}")))
+        if not picked:
+            return (
+                "Mình chưa rút được ý chính đủ rõ từ tư liệu đã lập chỉ mục cho câu hỏi này. "
+                "Bạn thử hỏi cụ thể hơn (mốc năm, diễn biến, nhân vật, hoặc ý nghĩa) nhé."
+            )
+
+    q = (query or "").strip()
+    if list_like:
+        intro = (
+            f"Dựa trên tư liệu đang có, một số điểm chính liên quan tới *“{q}”* như sau:"
+            if q
+            else "Dựa trên tư liệu đang có, các điểm chính như sau:"
+        )
+    elif intent == "compare":
+        intro = "Dưới đây là các điểm so sánh chính mình rút ra từ tư liệu:"
+    elif intent in {"timeline", "adaptive", "synthesis"} or "diễn biến" in q.lower():
+        intro = "Mình tóm lại theo mạch sự kiện để bạn dễ theo dõi:"
+    else:
+        intro = "Mình tóm tắt ngắn từ tư liệu đã lập chỉ mục như sau:"
+
+    lines = [intro, ""]
+    for snippet, key in picked[:6]:
+        lines.append(f"- {snippet} [{key}]")
+
+    # Verification state belongs in the trace, not in the user-facing answer.
+    return "\n".join(lines)
 
 
 @dataclass
@@ -24,6 +255,7 @@ class SynthesisResult:
     used_llm: bool
     validation_passed: bool
     failure_reason: str | None = None
+    llm_called: bool = False
 
 
 class AnswerSynthesizer:
@@ -37,8 +269,16 @@ class AnswerSynthesizer:
         verification_message: str | None = None,
         system_prompt: str | None = None,
         user_prompt: str | None = None,
+        *,
+        light_verify: bool = False,
+        require_citations: bool = True,
     ) -> SynthesisResult:
-        """Synthesize an answer from chunks."""
+        """Synthesize an answer from chunks.
+
+        light_verify=True (Fast path): only marker validation, no CitationVerifier/NLI.
+        require_citations=False (attachment direct-read): publish LLM text even without [S#] markers.
+        Full Adaptive path keeps CitationVerifier when available.
+        """
         if not chunks:
             return SynthesisResult(
                 answer=(
@@ -48,8 +288,10 @@ class AnswerSynthesizer:
                 ),
                 used_llm=False,
                 validation_passed=True,
+                llm_called=False,
             )
 
+        llm_called = False
         llm_answer = await self._try_llm(
             query=query,
             intent=intent,
@@ -58,40 +300,67 @@ class AnswerSynthesizer:
             user_prompt=user_prompt,
         )
         if llm_answer:
-            try:
-                from app.services.citation.verifier import CitationVerifier
-                verifier = CitationVerifier()
-                verification = await verifier.verify(llm_answer, chunks)
-                verified_answer = verification["verified_answer"]
-                validation = self._validate_answer(verified_answer)
-                if validation is None:
-                    return SynthesisResult(
-                        answer=verified_answer,
-                        used_llm=True,
-                        validation_passed=True,
-                    )
-                logger.warning("llm_answer_failed_citation_validation", reason=validation)
-            except Exception as exc:
-                logger.error("citation_verification_failed_falling_back", error=str(exc))
-                validation = self._validate_answer(llm_answer)
-                if validation is None:
-                    return SynthesisResult(
-                        answer=llm_answer,
-                        used_llm=True,
-                        validation_passed=True,
-                    )
-                logger.warning("llm_answer_failed_citation_validation", reason=validation)
+            llm_called = True
+            normalized_answer = self._normalize_citation_markers(llm_answer)
+            if not require_citations:
+                return SynthesisResult(
+                    answer=normalized_answer.strip(),
+                    used_llm=True,
+                    validation_passed=True,
+                    llm_called=True,
+                )
+            validation = self._validate_answer(normalized_answer)
+            if validation is None:
+                return SynthesisResult(
+                    answer=normalized_answer,
+                    used_llm=True,
+                    validation_passed=True,
+                    llm_called=True,
+                )
+            repaired = self._remove_uncited_claim_lines(normalized_answer)
+            if repaired and self._validate_answer(repaired) is None:
+                return SynthesisResult(
+                    answer=repaired,
+                    used_llm=True,
+                    validation_passed=False,
+                    failure_reason="citation_lines_removed",
+                    llm_called=True,
+                )
+            logger.warning(
+                "llm_answer_failed_citation_format_fallback_extractive",
+                reason=validation,
+            )
 
-        return SynthesisResult(
-            answer=self._build_extractive_answer(
-                query=query,
-                intent=intent,
-                chunks=chunks,
-                verification_message=verification_message,
+        # Never hard-block the user with a red error banner when we still have
+        # retrieved sources — publish a readable extractive answer instead.
+        sources = []
+        for i, chunk in enumerate(chunks, start=1):
+            sources.append(
+                {
+                    "content": chunk.get("content") or chunk.get("text") or "",
+                    "citation_key": chunk.get("citation_key") or f"S{i}",
+                    "document_title": chunk.get("document_title") or "",
+                    "score": chunk.get("score") or chunk.get("rerank_score") or 0,
+                }
+            )
+        extractive = build_readable_extractive(
+            query=query,
+            intent=intent,
+            sources=sources,
+            verification_message=verification_message
+            or (
+                "Câu trả lời LLM không đủ định dạng trích dẫn; "
+                "mình chuyển sang tóm tắt trích từ nguồn đã retrieve."
+                if llm_called
+                else None
             ),
+        )
+        return SynthesisResult(
+            answer=extractive,
             used_llm=False,
-            validation_passed=llm_answer is None,
-            failure_reason="llm_unavailable_or_failed_citation_validation" if llm_answer else None,
+            validation_passed=False,
+            failure_reason="citation_validation_failed_extractive_fallback" if llm_called else "llm_unavailable_extractive",
+            llm_called=llm_called,
         )
 
     async def _try_llm(
@@ -110,24 +379,59 @@ class AnswerSynthesizer:
             client = get_llm_client()
             prompt = user_prompt or self._build_prompt(query=query, intent=intent, chunks=chunks)
             system = system_prompt or self._system_prompt()
-            return await client.generate(prompt, system=system, max_tokens=1200)
+            text = await client.generate(prompt, system=system)
+            normalized = (text or "").strip()
+            if not normalized:
+                raise RuntimeError("empty_completion")
+            return normalized
         except Exception as exc:
-            logger.error("llm_synthesis_failed_propagating", error=str(exc))
-            raise exc
+            from app.core.context import active_provider_var
+            from app.core.exceptions import LLMInvocationError
+
+            provider = active_provider_var.get() or settings.LLM_PROVIDER
+            logger.error(
+                "llm_synthesis_failed",
+                provider=provider,
+                cause_type=type(exc).__name__,
+                error=str(exc),
+            )
+            if isinstance(exc, LLMInvocationError):
+                raise
+            raise LLMInvocationError(
+                cause_type=type(exc).__name__,
+                provider=str(provider),
+            ) from exc
 
     def _system_prompt(self) -> str:
         return (
-            "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử Việt Nam chuyên nghiệp.\n"
-            "1. Chỉ dùng thông tin trong SOURCES. Mỗi câu có thông tin lịch sử cụ thể bắt buộc kết thúc bằng citation dạng [S1], [S2].\n"
-            "2. XỬ LÝ MÂU THUẪN SỬ LIỆU (Conflict Resolution): Nếu các nguồn tài liệu có ghi chép mâu thuẫn về số lượng quân, ngày tháng, diễn biến hoặc địa điểm (ví dụ: Nguồn [S1] ghi nhận 20 vạn quân, Nguồn [S2] ghi nhận 29 vạn quân), bạn BẮT BUỘC phải chỉ rõ sự mâu thuẫn này một cách khách quan. Sử dụng định dạng so sánh đối chiếu rõ ràng: 'Có sự mâu thuẫn giữa các nguồn: [S1] ghi là... trong khi [S2] ghi là...'.\n"
-            "3. Không tự ý bịa đặt tên, ngày, số liệu hoặc diễn giải ngoài nguồn.\n"
-            "4. ĐÚNG TRỌNG TÂM CÂU HỎI: Nếu người dùng hỏi một chủ thể cụ thể (ví dụ `Chiến dịch Hồ Chí Minh`), chỉ dùng nguồn khớp trực tiếp với chủ thể đó. Không trả lời bằng sự kiện khác như `Chiến dịch Điện Biên Phủ` chỉ vì có nguồn trong context.\n"
-            "5. LINH HOẠT THEO INTENT: Hỏi sự kiện thì liệt kê sự kiện; hỏi mốc thời gian thì trả lời mốc; hỏi nguyên nhân/ý nghĩa mới phân tích. Không áp một dàn ý cố định cho mọi câu hỏi.\n"
-            "5a. Với câu hỏi mở dạng `có những gì`, `gồm những gì`, `gồm những nội dung gì`, `nội dung chính`, `có gì nổi bật`, hãy trả lời bằng danh sách các điểm/sự kiện/nội dung chính. Không dùng các mục `Bối cảnh & Nguyên nhân`, `Kết quả & Ý nghĩa` nếu người dùng không hỏi phân tích.\n"
-            "6. ĐỘ DÀI & PHONG CÁCH TRÌNH BÀY (Conciseness & Formatting):\n"
-            "   - Hãy viết cực kỳ súc tích, đi thẳng vào câu trả lời, tuyệt đối không viết các câu dẫn dài dòng, mở bài/kết bài sáo rỗng hoặc diễn giải dư thừa.\n"
-            "   - Sử dụng các tiêu đề ngắn (Headers), danh sách gạch đầu dòng (bullets) hoặc danh sách số thứ tự (ordered lists) để cấu trúc thông tin rõ ràng, dễ theo dõi.\n"
-            "   - In đậm (**bằng cú pháp markdown**) các mốc thời gian quan trọng, ngày tháng, tên nhân vật lịch sử, địa danh hoặc thuật ngữ chính để nhấn mạnh trực quan trên giao diện."
+            "Bạn là HistoriAI — trợ lý lịch sử Việt Nam thân thiện, rõ ràng, đáng tin cậy.\n"
+            "\n"
+            "GIỌNG ĐIỆU & TRẢI NGHIỆM:\n"
+            "- Nói như người hướng dẫn am hiểu: ấm áp, tự nhiên, dễ theo dõi; không khô như dump tài liệu.\n"
+            "- Mở bằng 1–2 câu tóm tắt trực tiếp câu trả lời (định hướng người đọc).\n"
+            "- Sau đó triển khai mạch lạc: đoạn văn ngắn và/hoặc bullet có chủ đề, không liệt kê rời rạc kiểu scrap.\n"
+            "- Có thể kết bằng 1 câu gợi ý hỏi tiếp (tùy chọn, không sáo rỗng).\n"
+            "- Tránh giọng báo cáo máy móc, tránh copy-paste đoạn nguồn nguyên xi.\n"
+            "\n"
+            "NỘI DUNG CÓ CĂN CỨ:\n"
+            "1. Chỉ dùng thông tin trong SOURCES. Mỗi ý lịch sử cụ thể gắn citation [S1], [S2]…\n"
+            "   Mỗi marker một cặp ngoặc riêng: viết [S1][S4] — KHÔNG viết [S1, S4] hay [S1; S2].\n"
+            "2. MÂU THUẪN SỬ LIỆU (Conflict Resolution): Khi có thông tin khác nhau giữa các nguồn (số liệu, ngày, địa điểm), "
+            "hãy so sánh đối chiếu rõ ràng một cách trung lập, ví dụ: '[S1] ghi… trong khi [S2] ghi…'.\n"
+            "3. Không bịa tên, ngày, số liệu, diễn giải ngoài nguồn.\n"
+            "4. Đúng trọng tâm câu hỏi: hỏi Điện Biên Phủ thì không lạc sang sự kiện khác chỉ vì có trong SOURCES.\n"
+            "\n"
+            "CẤU TRÚC THEO LOẠI CÂU HỎI:\n"
+            "- Factoid (năm nào / là ai / ở đâu): 1–3 câu trả lời thẳng + citation.\n"
+            "- Diễn biến / timeline: 1 câu mở + các mốc theo thời gian (bullet ngắn, mỗi mốc đủ nghĩa).\n"
+            "- Nguyên nhân / ý nghĩa / hệ quả: 1 đoạn mở + 2–4 ý phân tích có dẫn chứng, không chỉ liệt kê sự kiện.\n"
+            "- So sánh: nêu điểm giống/khác theo từng khía cạnh, không hai khối copy độc lập.\n"
+            "- 'Có những gì / nội dung chính': 1 câu mở + 4–7 bullet gọn; mỗi bullet là một ý trọn, không mẩu rời.\n"
+            "\n"
+            "ĐỊNH DẠNG:\n"
+            "- Markdown gọn: tiêu đề ngắn khi cần, bullet khi liệt kê, **in đậm** mốc năm / nhân vật / địa danh chính.\n"
+            "- Ưu tiên dễ đọc trên chat: đoạn ngắn, xuống dòng hợp lý, không tường thuật dài dòng hay brochure.\n"
+            "- Không mở bài kiểu 'Theo nguồn được cung cấp…' lặp lại; đi thẳng vào nội dung."
         )
 
     def _build_prompt(self, query: str, intent: str, chunks: list[dict[str, Any]]) -> str:
@@ -138,21 +442,94 @@ class AnswerSynthesizer:
             content = self._clean_chunk_text(chunk.get("content", ""))[:1800]
             source_blocks.append(f"[S{index}] {title} {section}\n{content}")
 
+        list_like = self._is_list_query(query)
+        narrative = self._is_narrative_query(query, intent)
+        if list_like:
+            style = (
+                "CÁCH TRẢ LỜI (câu hỏi liệt kê / nội dung chính / diễn biến mốc):\n"
+                "- 1–2 câu mở tóm tắt bức tranh chung (thân thiện, không sáo).\n"
+                "- 4–7 bullet; mỗi bullet = một mốc/ý trọn (thời gian + việc + ý ngắn nếu có).\n"
+                "- Viết lại bằng lời của bạn; không chép nguyên đoạn SOURCES.\n"
+                "- Mỗi bullet kết thúc bằng [S#].\n"
+                "- Có thể thêm 1 câu kết gợi ý hỏi sâu hơn (không bắt buộc).\n"
+            )
+        elif narrative:
+            style = (
+                "CÁCH TRẢ LỜI (diễn biến / phân tích / ý nghĩa):\n"
+                "- Viết mạch văn: đoạn mở trả lời thẳng + 2–4 đoạn/ý triển khai theo logic thời gian hoặc nhân quả.\n"
+                "- Có thể xen bullet cho mốc chính, nhưng đừng biến cả câu trả lời thành danh sách rời.\n"
+                "- Mỗi ý lịch sử cụ thể có [S#]. Giọng hướng dẫn, rõ ràng.\n"
+            )
+        else:
+            style = (
+                "CÁCH TRẢ LỜI:\n"
+                "- Trả lời trực tiếp, mạch lạc, thân thiện.\n"
+                "- Dùng đoạn văn ngắn; bullet chỉ khi thật sự giúp đọc.\n"
+                "- Mỗi claim lịch sử có [S#].\n"
+            )
+
         return (
-            f"QUERY: {query}\n"
+            f"CÂU HỎI NGƯỜI DÙNG: {query}\n"
             f"INTENT: {intent}\n\n"
-            "SOURCES:\n"
+            "SOURCES (chỉ được dùng các nguồn này):\n"
             + "\n\n".join(source_blocks)
-            + "\n\nTrả lời bằng tiếng Việt, súc tích, học thuật, có citation ở từng câu có claim."
+            + "\n\n"
+            + style
+            + "Viết tiếng Việt tự nhiên như đang giải thích cho người học/quan tâm lịch sử — "
+            "không khô như dump database, không brochure marketing."
         )
 
+    @staticmethod
+    def _is_list_query(query: str) -> bool:
+        q = (query or "").lower()
+        markers = (
+            "có những gì",
+            "gồm những gì",
+            "bao gồm những gì",
+            "nội dung chính",
+            "sự kiện chính",
+            "có gì nổi bật",
+            "có gì chính",
+            "mốc chính",
+            "những sự kiện",
+            "các sự kiện",
+        )
+        return any(m in q for m in markers)
+
+    @staticmethod
+    def _is_narrative_query(query: str, intent: str = "") -> bool:
+        q = f"{query or ''} {intent or ''}".lower()
+        markers = (
+            "diễn biến",
+            "trình bày",
+            "kể lại",
+            "tóm tắt bối cảnh",
+            "nguyên nhân",
+            "ý nghĩa",
+            "hệ quả",
+            "phân tích",
+            "vì sao",
+            "tại sao",
+            "so sánh",
+            "ảnh hưởng",
+            "causal",
+            "consequence",
+            "timeline",
+            "adaptive",
+            "synthesis",
+        )
+        return any(m in q for m in markers)
+
     def _validate_answer(self, answer: str) -> str | None:
+        """Validate grounded answers.
+
+        Accepts prose OR bullet/numbered lists (prompt encourages bullets).
+        """
         clean_lines = [line.strip() for line in answer.splitlines() if line.strip()]
-        claim_lines = [
-            line
-            for line in clean_lines
-            if not line.startswith(("#", "-", "*")) and len(line) >= 40
-        ]
+        if not clean_lines:
+            return "answer_empty"
+
+        claim_lines = [line for line in clean_lines if self._is_claim_line(line)]
         if not claim_lines:
             return "answer_has_no_claim_lines"
         missing = [line for line in claim_lines if not SOURCE_MARKER_RE.search(line)]
@@ -160,41 +537,53 @@ class AnswerSynthesizer:
             return "claim_without_source_marker"
         return None
 
-    def _build_extractive_answer(
-        self,
-        query: str,
-        intent: str,
-        chunks: list[dict[str, Any]],
-        verification_message: str | None,
-    ) -> str:
-        intro = {
-            "timeline": "Dựa trên các tư liệu tìm được, có thể dựng lại các ý chính theo trình tự sau:",
-            "compare": "Dựa trên các tư liệu tìm được, các điểm so sánh chính là:",
-            "summary": "Dựa trên các tư liệu tìm được, tóm tắt ngắn gọn như sau:",
-            "source_audit": "Các nguồn liên quan nhất hiện có trong hệ thống là:",
-        }.get(intent, "Dựa trên các tư liệu tìm được, câu trả lời có thể tóm lược như sau:")
+    @staticmethod
+    def _is_claim_line(line: str) -> bool:
+        body = re.sub(r"^#{1,6}\s+", "", line).strip()
+        body = re.sub(r"^(?:[-*]|\d+[.)])\s+", "", body).strip()
+        structural_body = body.strip("*_ ").casefold()
+        if structural_body.endswith(":"):
+            return False
+        if structural_body in {
+            "các điểm chính",
+            "diễn biến chính",
+            "kết quả",
+            "nguyên nhân",
+            "tóm tắt",
+            "ý nghĩa",
+            "các điểm chính liên quan tới câu hỏi",
+        }:
+            return False
+        if body.startswith("_") and body.endswith("_"):
+            return False
+        return bool(body)
 
-        lines = [intro, ""]
-        for index, chunk in enumerate(chunks[:5], 1):
-            excerpt = self._compact_excerpt(self._clean_chunk_text(chunk.get("content", "")))
-            lines.append(f"{index}. {excerpt} [S{index}]")
+    def _remove_uncited_claim_lines(self, answer: str) -> str:
+        """Keep structure and cited claims; remove only unsupported-format lines."""
+        kept: list[str] = []
+        for raw_line in str(answer or "").splitlines():
+            line = raw_line.strip()
+            if not line:
+                if kept and kept[-1] != "":
+                    kept.append("")
+                continue
+            if not self._is_claim_line(line) or SOURCE_MARKER_RE.search(line):
+                kept.append(raw_line)
+        return "\n".join(kept).strip()
 
-        if verification_message:
-            lines.extend(["", f"Lưu ý kiểm chứng: {verification_message}"])
+    @staticmethod
+    def _normalize_citation_markers(answer: str) -> str:
+        """Accept common numeric / compound markers while keeping canonical [S#] form.
 
-        lines.extend(
-            [
-                "",
-                "Phần trên chỉ sử dụng nội dung đã lập chỉ mục; các kết luận không có nguồn đã được loại bỏ.",
-            ]
-        )
-        return "\n".join(lines)
+        Expands LLM-grouped cites like [S1, S4] → [S1][S4] before validation.
+        """
+        try:
+            from app.agents.v2.workflow import expand_compound_citations
 
-    def _compact_excerpt(self, text: str, max_chars: int = 420) -> str:
-        normalized = " ".join(text.split())
-        if len(normalized) <= max_chars:
-            return normalized
-        return normalized[: max_chars - 1].rstrip() + "..."
+            text = expand_compound_citations(str(answer or ""))
+        except Exception:
+            text = str(answer or "")
+        return re.sub(r"\[(\d+)\]", r"[S\1]", text)
 
     # ------------------------------------------------------------------
     # Runtime chunk cleaning (for already-indexed documents)

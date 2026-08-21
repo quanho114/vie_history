@@ -1,0 +1,862 @@
+{
+  "ok_md": 77,
+  "total": 100,
+  "results": [
+    {
+      "title": "9M14 Malyutka",
+      "status": "done",
+      "doc": "3ddcd10e-abd2-4e21-b12c-ca927229394d",
+      "md_ok": true,
+      "err": null,
+      "sec": 128.57,
+      "md_bytes": 18178
+    },
+    {
+      "title": "AGM-45 Shrike",
+      "status": "done",
+      "doc": "885b545d-d596-45da-be24-c5169e24fea6",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.47,
+      "md_bytes": 2964
+    },
+    {
+      "title": "AKM",
+      "status": "done",
+      "doc": "10aefa98-7791-4ccb-955e-61c2051f16f0",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.17,
+      "md_bytes": 42140
+    },
+    {
+      "title": "AR-15",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Too much boilerplate content: 73.6%",
+      "sec": 0.24,
+      "md_bytes": 0
+    },
+    {
+      "title": "BM-21",
+      "status": "done",
+      "doc": "0610748b-52d9-484f-904a-b4d267553eaf",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.16,
+      "md_bytes": 37198
+    },
+    {
+      "title": "Binh chủng Radar, Quân đội nhân dân Việt Nam",
+      "status": "done",
+      "doc": "8220668b-bce3-4abb-8952-da6ac86a29d8",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.57,
+      "md_bytes": 18853
+    },
+    {
+      "title": "Binh chủng Tên lửa phòng không, Quân đội nhân dân Việt Nam",
+      "status": "done",
+      "doc": "74ac232e-e8f3-4dec-a3b7-654af75b1e41",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.72,
+      "md_bytes": 16254
+    },
+    {
+      "title": "Bùi Diễm",
+      "status": "done",
+      "doc": "504c1f9d-d4f1-4cd9-9382-abb67f735738",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.35,
+      "md_bytes": 4193
+    },
+    {
+      "title": "Bộ Tham mưu, Quân chủng Hải quân Việt Nam",
+      "status": "done",
+      "doc": "daaa5fe2-3982-4bb4-83b2-fe13786f08dc",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.61,
+      "md_bytes": 8700
+    },
+    {
+      "title": "Bửu Đôn",
+      "status": "done",
+      "doc": "77311a67-c0cc-4c81-80c1-1a60e8733acd",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.51,
+      "md_bytes": 2585
+    },
+    {
+      "title": "CZ 52",
+      "status": "done",
+      "doc": "c81d2890-9042-44be-b6b2-6c1c1b33c7fc",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.38,
+      "md_bytes": 4939
+    },
+    {
+      "title": "Carl Gustav M/45",
+      "status": "done",
+      "doc": "6bf16326-a4ac-4b96-a45b-0b8625f15052",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.34,
+      "md_bytes": 6527
+    },
+    {
+      "title": "Chung Tấn Cang",
+      "status": "done",
+      "doc": "3ae83cad-4ce1-4ad0-8503-a2b168dbc8b4",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.48,
+      "md_bytes": 17756
+    },
+    {
+      "title": "Cục Chính trị, Quân chủng Hải quân Việt Nam",
+      "status": "done",
+      "doc": "f8ba9d7f-b449-4dd9-84da-7c9c32ade03b",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.87,
+      "md_bytes": 5675
+    },
+    {
+      "title": "Cục Kỹ thuật, Quân chủng Hải quân Việt Nam",
+      "status": "done",
+      "doc": "7cf1eb22-4aa0-4cac-8dd2-4e9e6c5c07fa",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.51,
+      "md_bytes": 4902
+    },
+    {
+      "title": "Danh sách sĩ quan hải quân Việt Nam Cộng hòa tu nghiệp ở trường Cao đẳng Hải chiến Hoa Kỳ",
+      "status": "done",
+      "doc": "ec8da8fe-75e5-4cf0-b3f8-767cb85dc8a0",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.6,
+      "md_bytes": 6945
+    },
+    {
+      "title": "Hoàng Đức Nhã",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Too much boilerplate content: 77.8%",
+      "sec": 0.26,
+      "md_bytes": 0
+    },
+    {
+      "title": "Hà Thúc Ký",
+      "status": "done",
+      "doc": "fd300c7a-665c-4f85-9704-110104d8ab64",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.36,
+      "md_bytes": 8541
+    },
+    {
+      "title": "Hành quân Trần Hưng Đạo 48",
+      "status": "done",
+      "doc": "50a0087c-cd2d-475c-8ba7-a057b294b762",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.13,
+      "md_bytes": 8148
+    },
+    {
+      "title": "Hải quân Việt Nam hành khúc",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Too much boilerplate content: 75.0%",
+      "sec": 1.12,
+      "md_bytes": 0
+    },
+    {
+      "title": "Học viện Hải quân (Việt Nam)",
+      "status": "done",
+      "doc": "d54c20d0-231f-4f20-a3d0-03931bb8f270",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.63,
+      "md_bytes": 15843
+    },
+    {
+      "title": "Hồ Tấn Quyền",
+      "status": "done",
+      "doc": "007c9c0b-2876-4700-b3fa-ec18d9936b37",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.18,
+      "md_bytes": 7201
+    },
+    {
+      "title": "Hồ Văn Châm",
+      "status": "done",
+      "doc": "e27ffaa3-ca05-4d68-a906-720e3d29d6e0",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.23,
+      "md_bytes": 4045
+    },
+    {
+      "title": "KPV",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Too much boilerplate content: 85.7%",
+      "sec": 1.07,
+      "md_bytes": 0
+    },
+    {
+      "title": "Lee-Enfield",
+      "status": "done",
+      "doc": "4e6a0ac2-f8a2-4f08-8378-f77235ffe196",
+      "md_ok": true,
+      "err": null,
+      "sec": 2.41,
+      "md_bytes": 64852
+    },
+    {
+      "title": "Lâm Ngươn Tánh",
+      "status": "done",
+      "doc": "003c03d9-12f9-4be3-a58a-93536eafa03f",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.46,
+      "md_bytes": 7884
+    },
+    {
+      "title": "Lê Minh Trí (bác sĩ)",
+      "status": "done",
+      "doc": "d11e39f4-19ab-45b6-9f2a-35d09c0dcac5",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.2,
+      "md_bytes": 2156
+    },
+    {
+      "title": "Lê Văn Tuấn (chính khách)",
+      "status": "done",
+      "doc": "9521fa7f-1cd9-4f6b-8983-3426ee4cf64f",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.06,
+      "md_bytes": 1474
+    },
+    {
+      "title": "Lữ Văn Vi",
+      "status": "done",
+      "doc": "d9dd182a-bea0-4452-9b2e-7327c0b84dc0",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.06,
+      "md_bytes": 1777
+    },
+    {
+      "title": "Lữ đoàn Đặc công Biệt động 316 (Việt Nam)",
+      "status": "done",
+      "doc": "fa9483c3-9fea-4a29-9999-d77c2f2644c6",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.02,
+      "md_bytes": 2086
+    },
+    {
+      "title": "Lực lượng Hải thuyền",
+      "status": "done",
+      "doc": "6b7fb10e-4bbb-426c-87fd-d6e26e38b014",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.33,
+      "md_bytes": 16845
+    },
+    {
+      "title": "Lựu pháo 152 mm D-20",
+      "status": "done",
+      "doc": "ba5cfaff-52ef-4426-a57f-76cbca574413",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.54,
+      "md_bytes": 8494
+    },
+    {
+      "title": "M107",
+      "status": "done",
+      "doc": "3987fd25-947d-4408-9557-14234baf6d45",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.02,
+      "md_bytes": 4499
+    },
+    {
+      "title": "M16",
+      "status": "done",
+      "doc": "48fabf3c-9521-4906-8e82-359626aa485a",
+      "md_ok": true,
+      "err": null,
+      "sec": 3.16,
+      "md_bytes": 50165
+    },
+    {
+      "title": "M72 LAW",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Too much boilerplate content: 70.3%",
+      "sec": 1.36,
+      "md_bytes": 0
+    },
+    {
+      "title": "MAS-36",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Too much boilerplate content: 78.6%",
+      "sec": 0.69,
+      "md_bytes": 0
+    },
+    {
+      "title": "Nay Luett",
+      "status": "done",
+      "doc": "49c9e506-c6ce-4198-98ad-9e5da82f539e",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.24,
+      "md_bytes": 5011
+    },
+    {
+      "title": "Nguyễn Dương Đôn",
+      "status": "done",
+      "doc": "6380dfb4-c175-44a3-93de-07ffcf04f203",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.11,
+      "md_bytes": 9822
+    },
+    {
+      "title": "Nguyễn Huy Đẩu",
+      "status": "done",
+      "doc": "85c1e604-6ac7-4cf0-beb0-bf32b29cb5ac",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.21,
+      "md_bytes": 3111
+    },
+    {
+      "title": "Nguyễn Hữu Có",
+      "status": "done",
+      "doc": "dd55cb7a-0ef1-4451-ae31-6f5bbbaa7159",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.58,
+      "md_bytes": 14992
+    },
+    {
+      "title": "Nguyễn Khánh",
+      "status": "done",
+      "doc": "af18bbba-debb-4813-bc96-45cbbb3817e7",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.53,
+      "md_bytes": 15379
+    },
+    {
+      "title": "Nguyễn Lưu Viên",
+      "status": "done",
+      "doc": "b560fdc0-d365-4213-a16c-3b5f7eabcd31",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.19,
+      "md_bytes": 2284
+    },
+    {
+      "title": "Nguyễn Ngọc Thơ",
+      "status": "done",
+      "doc": "95c93ac9-355a-49f6-bab9-7451a2822dd6",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.62,
+      "md_bytes": 4163
+    },
+    {
+      "title": "Nguyễn Triệu Đan",
+      "status": "done",
+      "doc": "2b43abb3-48bf-4bf0-a8e6-f7c2e4dd65ab",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.65,
+      "md_bytes": 3171
+    },
+    {
+      "title": "Nguyễn Tôn Hoàn",
+      "status": "done",
+      "doc": "25fbf9ac-a701-4975-9390-8e7de5fb686e",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.38,
+      "md_bytes": 12824
+    },
+    {
+      "title": "Nguyễn Văn Cứng",
+      "status": "done",
+      "doc": "b85d7262-6cbc-40af-91fa-fd5fb8e60596",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.11,
+      "md_bytes": 5256
+    },
+    {
+      "title": "Nguyễn Văn Hảo",
+      "status": "done",
+      "doc": "bf2a7789-624d-4995-8abd-b26072d3ac02",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.04,
+      "md_bytes": 2512
+    },
+    {
+      "title": "Nguyễn Văn Lộc (thủ tướng)",
+      "status": "done",
+      "doc": "39c719bb-529e-432e-9cf7-3cc5ab31b29b",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.51,
+      "md_bytes": 3778
+    },
+    {
+      "title": "Nguyễn Văn Trường",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Content too short: 377 chars (min: 500)",
+      "sec": 0.75,
+      "md_bytes": 0
+    },
+    {
+      "title": "Nguyễn Văn Tâm (thủ tướng)",
+      "status": "exception",
+      "err": "This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"document_chunks_pkey\"\nDETAIL:  Key (id)=(ea7ce642-96c9-5a2b-8aa9-f910e558b227) already exists.\n[SQL: INSERT INTO document_chunks (id, document_id, chunk_index, section_title, content, token_count, vector_id, chunk_metadata, revision_id, content_hash, section_path, paragraph_ids, char_start, char_end, token_start, token_end, embedding_model_id, embed ... 1165 characters truncated ... 79::VARCHAR, $80::TIMESTAMP WITH TIME ZONE) RETURNING document_chunks.created_at, document_chunks.id]\n[parameters: ('ea7ce642-96c9-5a2b-8aa9-f910e558b227', 'd714ccf9-b641-4027-baa7-4f803d846612', 0, None, 'Nguyễn Văn Tâm (thủ tướng)\\n\\n**Nguyễn Văn Tâm** ( , 1893 – 1990) là Thủ tướng chính quyền Quốc gia Việt Nam dưới quyền Quốc trưởng Bảo Đại từ tháng 6 năm 1952 đến tháng 12 năm 1953. Ông là người Tây Ninh, nguyên đảng viên Chi bộ Pháp của Quốc tế Công nhân (sau là Đảng Xã hội Pháp).', 72, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Nguy\\\\u1ec5n V\\\\u0103n T\\\\u00e2m (th\\\\u1ee7 t\\\\u01b0\\\\u1edbng)\",  ... (565 characters truncated) ... 1d83a4819a1ef6b01c8369ae2\", \"content_hash\": \"608a64a31ddb8e5b1e8f5303e65f91f756c39cfcdbd1f86fd9c63e3b6189f931\", \"char_count\": 281, \"token_count\": 72}', '74531495', '020ef5b420520128fcb52ada07a25260695e8f71d83a4819a1ef6b01c8369ae2', '[]', ['p0', 'p1'], 0, 281, 0, 72, None, None, None, None, '06ee3d0e-ebdc-5b28-ad6c-e8d836764b00', 'd714ccf9-b641-4027-baa7-4f803d846612', 1, 'Tiểu sử', 'Nguyễn Văn Tâm sinh ngày 16 tháng 10 năm 1893 tại Tây Ninh, tuy nhiên có một vài tư liệu nói ông sinh năm 1895, xuất thân từ một thầy giáo dạy trường ... (1369 characters truncated) ... hông được người dân tín nhiệm vì xu hướng thân Pháp quá rõ ràng.\\n\\nÔng Tâm làm thủ tướng đến tháng 12 năm 1953, thay ông là ông Nguyễn Phúc Bửu Lộc.', 424, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Nguy\\\\u1ec5n V\\\\u0103n T\\\\u00e2m (th\\\\u1ee7 t\\\\u01b0\\\\u1edbng)\",  ... (663 characters truncated) ... dfd3eac35308a7c71cb906f\", \"content_hash\": \"608a64a31ddb8e5b1e8f5303e65f91f756c39cfcdbd1f86fd9c63e3b6189f931\", \"char_count\": 1655, \"token_count\": 424}', '74531495', 'b969ac60974156af33d6e30734636aa5a36ec4490dfd3eac35308a7c71cb906f', '[\"Ti\\\\u1ec3u s\\\\u1eed\"]', ['p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'], 295, 1950, 75, 499, None, None, None, None, '2393df32-4c5c-55b6-ba39-a520d29a3e96', 'd714ccf9-b641-4027-baa7-4f803d846612', 2, 'Sang Pháp định cư', 'Năm 1955, ông sang Pháp định cư. Ông qua đời ở Paris ngày 23 tháng 11 năm 1990, thọ 97 tuổi.', 25, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Nguy\\\\u1ec5n V\\\\u0103n T\\\\u00e2m (th\\\\u1ee7 t\\\\u01b0\\\\u1edbng)\",  ... (715 characters truncated) ... 630fa24b87d4dfb2c8c9a7ee6d\", \"content_hash\": \"608a64a31ddb8e5b1e8f5303e65f91f756c39cfcdbd1f86fd9c63e3b6189f931\", \"char_count\": 92, \"token_count\": 25}', '74531495', '39631f8af17951301ef3d78d8f08cb809560f4630fa24b87d4dfb2c8c9a7ee6d', '[\"Ti\\\\u1ec3u s\\\\u1eed\", \"Sang Ph\\\\u00e1p \\\\u0111\\\\u1ecbnh c\\\\u01b0\"]', ['p9'], 1974, 2066, 504, 529, None, None, None, None, 'f8dedca6-3312-57c5-b249-223e218aeee0', 'd714ccf9-b641-4027-baa7-4f803d846612', 3, 'Gia đình', 'Ông có một người con trai là Trung tướng Nguyễn Văn Hinh, Tổng tham mưu trưởng Quân đội Quốc gia Việt Nam (1952 – 1954), Trung tướng Không quân (Géné ... (9 characters truncated) ... rps aérien), Tham mưu phó Không quân Pháp (1964 – 19??).\\n\\nÔng có một người cháu nội tên là Jonathan Nguyễn Văn Tâm, hiện là Phó Chủ nhiệm Y tế Anh.', 78, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Nguy\\\\u1ec5n V\\\\u0103n T\\\\u00e2m (th\\\\u1ee7 t\\\\u01b0\\\\u1edbng)\",  ... (661 characters truncated) ... 7990c568e1d74109add9a05e5\", \"content_hash\": \"608a64a31ddb8e5b1e8f5303e65f91f756c39cfcdbd1f86fd9c63e3b6189f931\", \"char_count\": 305, \"token_count\": 78}', '74531495', 'b5c5b712393e661cfa6745a7a19a9bafa0df3c47990c568e1d74109add9a05e5', '[\"Ti\\\\u1ec3u s\\\\u1eed\", \"Gia \\\\u0111\\\\u00ecnh\"]', ['p10', 'p11'], 2081, 2386, 532, 610, None, None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj) (Background on this error at: https://sqlalche.me/e/20/7s2a)"
+    },
+    {
+      "title": "Ngô Trọng Hiếu",
+      "status": "done",
+      "doc": "d083f2d4-b509-4eae-a203-681c7124ee28",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.87,
+      "md_bytes": 5806
+    },
+    {
+      "title": "Ngô Đình Luyện",
+      "status": "done",
+      "doc": "4c7d0108-9f8e-450f-a1dc-49b32cbae96d",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.89,
+      "md_bytes": 1281
+    },
+    {
+      "title": "Paul Nưr",
+      "status": "done",
+      "doc": "bc6458f8-d99d-49e9-baa2-10a4d661f5e4",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.25,
+      "md_bytes": 2033
+    },
+    {
+      "title": "Phan Huy Quát",
+      "status": "done",
+      "doc": "43494c76-14d7-4b26-aff3-ad0350ae2a15",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.42,
+      "md_bytes": 5581
+    },
+    {
+      "title": "Phan Hòa Hiệp",
+      "status": "done",
+      "doc": "ee05ea41-38a5-4a78-b429-6efc5ea4bcee",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.37,
+      "md_bytes": 8964
+    },
+    {
+      "title": "Phan Quang Đán",
+      "status": "done",
+      "doc": "f45c738b-e550-45ad-84eb-9512210759b7",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.85,
+      "md_bytes": 3095
+    },
+    {
+      "title": "Phi đội Quyết Thắng",
+      "status": "done",
+      "doc": "2955b170-c83c-4b98-881f-f1655738efde",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.27,
+      "md_bytes": 4516
+    },
+    {
+      "title": "Phùng Chí Kiên",
+      "status": "done",
+      "doc": "9e4f48a3-66b1-45fd-beba-a70dd840fbe1",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.24,
+      "md_bytes": 10274
+    },
+    {
+      "title": "Phạm Duy Khiêm",
+      "status": "done",
+      "doc": "0789b48b-ac7c-4367-aec0-433d93252c28",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.52,
+      "md_bytes": 16760
+    },
+    {
+      "title": "Phạm Kim Ngọc",
+      "status": "done",
+      "doc": "4ee8c40c-ff1f-4626-8e96-0d0dc0e99ab8",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.28,
+      "md_bytes": 6245
+    },
+    {
+      "title": "Phạm Văn Đổng",
+      "status": "done",
+      "doc": "0e3f57ef-db5e-4c8f-9844-c4208b91cb6a",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.36,
+      "md_bytes": 15822
+    },
+    {
+      "title": "Phạm Đăng Lâm",
+      "status": "done",
+      "doc": "39de690d-a65f-4d2e-95a7-059e4e30fb4a",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.26,
+      "md_bytes": 5355
+    },
+    {
+      "title": "RVNS Trần Bình Trọng (HQ-5)",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Content too short: 233 chars (min: 500)",
+      "sec": 0.84,
+      "md_bytes": 0
+    },
+    {
+      "title": "RVNS Trần Khánh Dư (HQ-4)",
+      "status": "exception",
+      "err": "This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"document_chunks_pkey\"\nDETAIL:  Key (id)=(92b92bd7-d042-5cb3-a030-752eb3b9e513) already exists.\n[SQL: INSERT INTO document_chunks (id, document_id, chunk_index, section_title, content, token_count, vector_id, chunk_metadata, revision_id, content_hash, section_path, paragraph_ids, char_start, char_end, token_start, token_end, embedding_model_id, embed ... 1165 characters truncated ... 79::VARCHAR, $80::TIMESTAMP WITH TIME ZONE) RETURNING document_chunks.created_at, document_chunks.id]\n[parameters: ('92b92bd7-d042-5cb3-a030-752eb3b9e513', '481cebe5-2a61-4e8a-bf2d-0903244b976e', 0, None, 'RVNS Trần Khánh Dư (HQ-4)\\n\\nKhu trục hạm Trần Khánh Dư (HQ-04) vốn là tàu chiến cũ được Hoa Kỳ viện trợ cho Việt Nam Cộng Hòa sử dụng, thuộc biên ch ... (38 characters truncated) ... ợc xem là chiến hạm lớn nhất của lực lượng này. Sau khi chính quyền Việt Nam Cộng Hòa sụp đổ năm 1975, tàu được Hải quân nhân dân Việt Nam tiếp quản.', 91, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"RVNS Tr\\\\u1ea7n Kh\\\\u00e1nh D\\\\u01b0 (HQ-4)\", \"source_url\": \"http ... (483 characters truncated) ... dfa296be92a7dc5ab97fd65ab\", \"content_hash\": \"ecd2ce6b51c500ba7f9b176862f36316c706634168c2f9e3ffbc966bb79048fe\", \"char_count\": 334, \"token_count\": 91}', '74495270', 'df8b2d0ca77f3b0b07c25d57a16fdba0b42a7f3dfa296be92a7dc5ab97fd65ab', '[]', ['p0', 'p1'], 0, 334, 0, 91, None, None, None, None, 'b3964bf5-36d7-5e68-8ceb-e51e580eeb32', '481cebe5-2a61-4e8a-bf2d-0903244b976e', 1, 'Lịch sử', 'Được chế tạo tại nhà máy Consolidated Steel (Mỹ) từ ngày 31 tháng 08 năm 1943, con tàu chính thức hạ thủy ngày 13 tháng 11 năm 1943 và nhận tên hiệu  ... (764 characters truncated) ... n Nhân dân Việt Nam thu giữ và tái sử dụng HQ-04 với phiên hiệu mới là HQ-03. Con tàu đã phục vụ tích cực suốt hàng chục năm tới giữa những năm 1990.', 274, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"RVNS Tr\\\\u1ea7n Kh\\\\u00e1nh D\\\\u01b0 (HQ-4)\", \"source_url\": \"http ... (545 characters truncated) ... c03163cecb60877d81deffe\", \"content_hash\": \"ecd2ce6b51c500ba7f9b176862f36316c706634168c2f9e3ffbc966bb79048fe\", \"char_count\": 1062, \"token_count\": 274}', '74495270', '06da66c3f775f8fcd5ca8339d609b629bd5888d0bc03163cecb60877d81deffe', '[\"L\\\\u1ecbch s\\\\u1eed\"]', ['p2'], 348, 1410, 94, 368, None, None, None, None, 'c8a1e910-def3-5d6c-8813-beba5e947c31', '481cebe5-2a61-4e8a-bf2d-0903244b976e', 2, 'Thông số kỹ thuật', 'Chiến hạm HQ-04 thuộc lớp tàu khu trục hộ tống Edsall (khu trục hộ tống là phân loại tàu chiến Mỹ chuyên dùng cho nhiệm vụ hộ tống đoàn tàu vận tải)  ... (148 characters truncated) ...  rộng 11,15m, mớn nước 3,18m. Tàu được trang bị 8 động cơ diesel cho tốc độ 21 hải lý/h, tầm hoạt động 16.900\\xa0km, thủy thủ đoàn lên tới 201 người.', 131, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"RVNS Tr\\\\u1ea7n Kh\\\\u00e1nh D\\\\u01b0 (HQ-4)\", \"source_url\": \"http ... (635 characters truncated) ... 9b9c5680b55098eae2487a83\", \"content_hash\": \"ecd2ce6b51c500ba7f9b176862f36316c706634168c2f9e3ffbc966bb79048fe\", \"char_count\": 443, \"token_count\": 131}', '74495270', '310b7a98308c8823ac9908358148c3df15f66a459b9c5680b55098eae2487a83', '[\"L\\\\u1ecbch s\\\\u1eed\", \"Th\\\\u00f4ng s\\\\u1ed1 k\\\\u1ef9 thu\\\\u1eadt\"]', ['p3'], 1434, 1877, 373, 504, None, None, None, None, '633674fd-1d58-597c-9eab-a6f9dd1f1c66', '481cebe5-2a61-4e8a-bf2d-0903244b976e', 3, 'Trang bị', 'Hỏa lực pháo mạnh nhất của khu trục hạm HQ-04 là ba bệ pháo Mk 2 76mm đạt tốc độ bắn 50 phát/phút, tầm bắn 13,4\\xa0km. Pháo thời này chủ yếu được vận ... (579 characters truncated) ... quả ngư lôi nặng đến 1,7 tấn, tầm bắn hiệu quả 5,5\\xa0km, tối đa 13,5\\xa0km, trang bị đầu nổ nặng 375\\xa0kg, dùng kiểu dẫn đường con quay hồi chuyển.', 270, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"RVNS Tr\\\\u1ea7n Kh\\\\u00e1nh D\\\\u01b0 (HQ-4)\", \"source_url\": \"http ... (566 characters truncated) ... c9af06dcea7b5f159c23258c\", \"content_hash\": \"ecd2ce6b51c500ba7f9b176862f36316c706634168c2f9e3ffbc966bb79048fe\", \"char_count\": 849, \"token_count\": 270}', '74495270', '982748101d01ea6459489be8f11c5cbcdb19f4d0c9af06dcea7b5f159c23258c', '[\"L\\\\u1ecbch s\\\\u1eed\", \"Trang b\\\\u1ecb\"]', ['p4', 'p5', 'p6'], 1892, 2741, 507, 777, None, None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj) (Background on this error at: https://sqlalche.me/e/20/7s2a)"
+    },
+    {
+      "title": "Sonya (lớp tàu quét mìn)",
+      "status": "done",
+      "doc": "6b8bbd44-ffb4-46f8-bbf8-b6d806516a05",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.42,
+      "md_bytes": 5685
+    },
+    {
+      "title": "Súng ngắn Luger",
+      "status": "done",
+      "doc": "bf7ce4fe-79d8-4735-8c91-04f4f5725dcb",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.59,
+      "md_bytes": 9876
+    },
+    {
+      "title": "Súng trường M14",
+      "status": "exception",
+      "err": "This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"document_chunks_pkey\"\nDETAIL:  Key (id)=(db6d5b8c-ac07-5aff-b95f-0027dc8f9f1a) already exists.\n[SQL: INSERT INTO document_chunks (id, document_id, chunk_index, section_title, content, token_count, vector_id, chunk_metadata, revision_id, content_hash, section_path, paragraph_ids, char_start, char_end, token_start, token_end, embedding_model_id, embed ... 11098 characters truncated ... 9::VARCHAR, $720::TIMESTAMP WITH TIME ZONE) RETURNING document_chunks.created_at, document_chunks.id]\n[parameters: ('db6d5b8c-ac07-5aff-b95f-0027dc8f9f1a', '32ffe6eb-405b-4423-8e2b-37bbe5960e60', 0, None, 'Súng trường M14\\n\\n**Súng trường M14** có tên chính thức là **United States Rifle, 7.62\\xa0mm, M14**, là một khẩu súng trường bán tự động sử dụng loạ ... (551 characters truncated) ...  trường M14 là loại súng trường chiến đấu cuối cùng được sử dụng trong Quân đội Mỹ. M14 cũng là tiền đề cho 2 mẫu súng bắn tỉa là M21 và M25 sau này.', 227, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u00fang tr\\\\u01b0\\\\u1eddng M14\", \"source_url\": \"https://vi.wik ... (451 characters truncated) ... 5947b17ebeaf780b98ed00c4\", \"content_hash\": \"d44555134856975a196b1203bbea2dee7899026171aed5627e01e1e99fb2be1f\", \"char_count\": 842, \"token_count\": 227}', '75248647', 'a2053d39c28c9422852d54458061c10e36b8c4415947b17ebeaf780b98ed00c4', '[]', ['p0', 'p1', 'p2'], 0, 842, 0, 227, None, None, None, None, '058a538b-d62b-5f4a-86ef-bdf1902e0450', '32ffe6eb-405b-4423-8e2b-37bbe5960e60', 1, 'Những bản phát triển đầu tiên', 'M14 được phát triển dựa trên súng trường M1 Garand. Mặc dù M1 là một trong số súng bộ binh tiên tiến nhất của cuối những năm 1930, nhưng nó không phả ... (1441 characters truncated) ... c thành viên khác của nhóm thiết kế, sau khi qua bài kiểm tra ở Fort Benning, T25 được đổi tên thành T47.\\n\\nNgược lại, T44 nguyên mẫu súng trường đã', 450, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u00fang tr\\\\u01b0\\\\u1eddng M14\", \"source_url\": \"https://vi.wik ... (703 characters truncated) ... cb9ed312e9f09c7a6986322\", \"content_hash\": \"d44555134856975a196b1203bbea2dee7899026171aed5627e01e1e99fb2be1f\", \"char_count\": 1733, \"token_count\": 450}', '75248647', '0db3aef5c61718229509674efb50eca20a91aea2acb9ed312e9f09c7a6986322', '[\"L\\\\u1ecbch s\\\\u1eed\", \"Nh\\\\u1eefng b\\\\u1ea3n ph\\\\u00e1t tri\\\\u1ec3n \\\\u0111\\\\u1ea7u ti\\\\u00ean\"]', ['p3', 'p4', 'p5', 'p6'], 891, 2624, 238, 688, None, None, None, None, '515bf7fc-d535-564d-a436-251714035ec8', '32ffe6eb-405b-4423-8e2b-37bbe5960e60', 2, 'Những bản phát triển đầu tiên', 'loạt các phiên bản của Earle Harvey và các thành viên khác của nhóm thiết kế, sau khi qua bài kiểm tra ở Fort Benning, T25 được đổi tên thành T47.\\n\\ ... (237 characters truncated) ... ỹ sư trong nhóm thiết kế súng trường Earle Harvey, đã sàng lọc các bộ phận khác nhau để thiết kế T44, trong đó có kim hỏa có con lăn để giảm ma sát..', 140, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u00fang tr\\\\u01b0\\\\u1eddng M14\", \"source_url\": \"https://vi.wik ... (692 characters truncated) ... 7411c12dbb816bdd0a521b9f\", \"content_hash\": \"d44555134856975a196b1203bbea2dee7899026171aed5627e01e1e99fb2be1f\", \"char_count\": 533, \"token_count\": 140}', '75248647', 'f57778d60eb60fac956a0c8822c6d4e7ef3288aa7411c12dbb816bdd0a521b9f' ... 620 parameters truncated ... '[\"L\\\\u1ecbch s\\\\u1eed\", \"C\\\\u00e1c n\\\\u01b0\\\\u1edbc s\\\\u1eed d\\\\u1ee5ng\"]', ['p60', 'p61'], 20579, 22201, 5577, 6027, None, None, None, None, '11d9ff8f-6a74-53ba-ae33-0027576a5e19', '32ffe6eb-405b-4423-8e2b-37bbe5960e60', 34, 'Các nước sử dụng', 'roles và từ mố số các nhà sản xuất khác. M14 được tùy chỉnh sản xuất và sửa đổi trong các kho vũ khí quân sự, chẳng hạn như súng trường M39 Enhanced  ... (152 characters truncated) ... iên Quốc gia của Mỹ.\\n- \\xa0Thái Lan\\n- \\xa0Venezuela\\n- Việt Nam Thu được rất nhiều của Hoa Kỳ và Việt Nam Cộng hòa trong thời Chiến tranh Việt Nam.', 113, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u00fang tr\\\\u01b0\\\\u1eddng M14\", \"source_url\": \"https://vi.wik ... (616 characters truncated) ... 9255b7c4b40906ad9f1f5652\", \"content_hash\": \"d44555134856975a196b1203bbea2dee7899026171aed5627e01e1e99fb2be1f\", \"char_count\": 441, \"token_count\": 113}', '75248647', 'fa40aeb0b32a4723863baed8e539fa4b2b5c89e09255b7c4b40906ad9f1f5652', '[\"L\\\\u1ecbch s\\\\u1eed\", \"C\\\\u00e1c n\\\\u01b0\\\\u1edbc s\\\\u1eed d\\\\u1ee5ng\"]', ['p61'], 22022, 22463, 5977, 6090, None, None, None, None, '97d7b407-294b-5148-a06b-e3e2cfbc2528', '32ffe6eb-405b-4423-8e2b-37bbe5960e60', 35, 'Quốc gia từng sử dụng', '- \\xa0Việt Nam Cộng hòa Khoảng 2000 khẩu M14 và khoảng 998.000 khẩu M16 đã được Hoa Kỳ viện trợ từ những năm 1954-1974.', 31, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u00fang tr\\\\u01b0\\\\u1eddng M14\", \"source_url\": \"https://vi.wik ... (661 characters truncated) ... 6df7ab7086fb648952ebcd15d\", \"content_hash\": \"d44555134856975a196b1203bbea2dee7899026171aed5627e01e1e99fb2be1f\", \"char_count\": 116, \"token_count\": 31}', '75248647', '3e47f5821bdd04662aae3d423c81428dae4b0ba6df7ab7086fb648952ebcd15d', '[\"L\\\\u1ecbch s\\\\u1eed\", \"C\\\\u00e1c n\\\\u01b0\\\\u1edbc s\\\\u1eed d\\\\u1ee5ng\", \"Qu\\\\u1ed1c gia t\\\\u1eebng s\\\\u1eed d\\\\u1ee5ng\"]', ['p62'], 22492, 22608, 6097, 6128, None, None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj) (Background on this error at: https://sqlalche.me/e/20/7s2a)"
+    },
+    {
+      "title": "Sư đoàn 1 (Việt Nam)",
+      "status": "done",
+      "doc": "d14909d4-4cc9-479c-8551-5c78f93f949d",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.35,
+      "md_bytes": 7840
+    },
+    {
+      "title": "Sư đoàn 3 (Việt Nam)",
+      "status": "done",
+      "doc": "4a38fef1-aa12-4f7f-9ff9-c0a2bec53594",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.65,
+      "md_bytes": 13129
+    },
+    {
+      "title": "Sư đoàn 316 (Việt Nam)",
+      "status": "done",
+      "doc": "116ed348-2d2a-4132-8a92-e546b66fa6b0",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.58,
+      "md_bytes": 11417
+    },
+    {
+      "title": "Sư đoàn 330 (Việt Nam)",
+      "status": "exception",
+      "err": "This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"document_chunks_pkey\"\nDETAIL:  Key (id)=(16b07582-c1be-5049-a8ba-d02246307b11) already exists.\n[SQL: INSERT INTO document_chunks (id, document_id, chunk_index, section_title, content, token_count, vector_id, chunk_metadata, revision_id, content_hash, section_path, paragraph_ids, char_start, char_end, token_start, token_end, embedding_model_id, embed ... 2701 characters truncated ... 9::VARCHAR, $180::TIMESTAMP WITH TIME ZONE) RETURNING document_chunks.created_at, document_chunks.id]\n[parameters: ('16b07582-c1be-5049-a8ba-d02246307b11', '931138d8-ff8a-4864-8ec8-311ba1b1c80b', 0, None, 'Sư đoàn 330 (Việt Nam)\\n\\n**Sư đoàn bộ binh 330** là một sư đoàn chủ lực của Quân đội nhân dân Việt Nam, thuộc biên chế của Quân khu 9. Sư đoàn được  ... (349 characters truncated) ... u miền Đông Nam tập kết ra Bắc sau năm 1954. Sư đoàn bộ đóng lúc mới thành lập ở xã Tân Ngãi, thị xã Vĩnh Long, nay ở Phường Chi Lăng, tỉnh An Giang.', 163, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u01b0 \\\\u0111o\\\\u00e0n 330 (Vi\\\\u1ec7t Nam)\", \"source_url\": \"h ... (495 characters truncated) ... 3b2eeec21e9135b685184403\", \"content_hash\": \"2d305df84ef4bbb0e6cd2b8bd770385dae4c780295232d4a590cbb59fd21a5e2\", \"char_count\": 645, \"token_count\": 163}', '75303794', '27b28c6eb33e9f3cf9aa530919d81c797504c8863b2eeec21e9135b685184403', '[]', ['p0', 'p1'], 0, 645, 0, 163, None, None, None, None, '033304b2-41ac-58dc-a739-1465c10b6fd5', '931138d8-ff8a-4864-8ec8-311ba1b1c80b', 1, 'Biên chế', 'Biên chế ban đầu của sư đoàn được hình thành trên cơ sở tập hợp các đơn vị giàu thành tích chiến đấu của quân khu 9 trong thời kỳ Chiến tranh Đông Dư ... (1516 characters truncated) ... g Minh Thông, Phạm Hồng Lợi, Nguyễn Thanh Tùng, Nguyễn Thanh Dũng.\\n\\nSau khi thành lập, Sư đoàn 330 đã thực hiện chiến đấu phòng chống quân Khmer Đỏ', 448, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u01b0 \\\\u0111o\\\\u00e0n 330 (Vi\\\\u1ec7t Nam)\", \"source_url\": \"h ... (595 characters truncated) ... ce11b51a394ea216774377e\", \"content_hash\": \"2d305df84ef4bbb0e6cd2b8bd770385dae4c780295232d4a590cbb59fd21a5e2\", \"char_count\": 1798, \"token_count\": 448}', '75303794', '867412eeb341dd5a57e4913a135069339da9ffd63ce11b51a394ea216774377e', '[\"Bi\\\\u00ean ch\\\\u1ebf\"]', ['p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'], 660, 2458, 166, 614, None, None, None, None, '78d093d6-8eeb-5496-83f8-a53f1aaba776', '931138d8-ff8a-4864-8ec8-311ba1b1c80b', 2, 'Biên chế', 'ủy đầu tiên), Phạm Văn Trà (tham mưu trưởng đầu tiên), Trương Minh Thông, Phạm Hồng Lợi, Nguyễn Thanh Tùng, Nguyễn Thanh Dũng.\\n\\nSau khi thành lập,  ... (336 characters truncated) ... n khẩu súng các loại, thu và bắn cháy 33 máy bay, 60 xe tăng. Ngày 20/12/1979, Sư đoàn 330 được phong danh hiệu Anh hùng lực lượng vũ trang nhân dân.', 157, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u01b0 \\\\u0111o\\\\u00e0n 330 (Vi\\\\u1ec7t Nam)\", \"source_url\": \"h ... (566 characters truncated) ... f429a3bf9847aa19beadd72f\", \"content_hash\": \"2d305df84ef4bbb0e6cd2b8bd770385dae4c780295232d4a590cbb59fd21a5e2\", \"char_count\": 632, \"token_count\": 157}', '75303794', 'f7d452f222a7d673e0325155e1a16f4b7f272dcaf429a3bf9847aa19beadd72f' ... 80 parameters truncated ... '[\"Bi\\\\u00ean ch\\\\u1ebf\", \"C\\\\u00e1c t\\\\u01b0\\\\u1edbng l\\\\u0129nh tr\\\\u01b0\\\\u1edfng th\\\\u00e0nh t\\\\u1eeb S\\\\u01b0 \\\\u0111o\\\\u00e0n 330\"]', ['p14', 'p15'], 4938, 5523, 1237, 1379, None, None, None, None, '8db7ea53-ed22-5e83-b7c2-635ea8618338', '931138d8-ff8a-4864-8ec8-311ba1b1c80b', 7, 'Lãnh đạo qua các thời kỳ', '**Sư đoàn trưởng**\\n\\n- Từ tháng 9/1976 đến tháng 8/1980: Nguyễn Đệ\\n- Từ tháng 8/1980 đến tháng 3/1983: Phạm Văn Trà\\n- Đại tá Phạm Hồng Lợi (1990 - ... (1307 characters truncated) ... ó Chỉnh ủy Quân khu 9 ( 2017 - 2023)\\n- 8/2013-5.2018: Lê Minh Quang, Chính ủy Bộ CHQS tỉnh An Giang (5.2018 - 03.2022), Chủ nhiệm Chính trị Quân khu', 450, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u01b0 \\\\u0111o\\\\u00e0n 330 (Vi\\\\u1ec7t Nam)\", \"source_url\": \"h ... (728 characters truncated) ... 0338fb35c43ec5406a61936\", \"content_hash\": \"2d305df84ef4bbb0e6cd2b8bd770385dae4c780295232d4a590cbb59fd21a5e2\", \"char_count\": 1585, \"token_count\": 450}', '75303794', '15385d3141e2b2f7b76dee8ef5bc4717482e37cad0338fb35c43ec5406a61936', '[\"Bi\\\\u00ean ch\\\\u1ebf\", \"L\\\\u00e3nh \\\\u0111\\\\u1ea1o qua c\\\\u00e1c th\\\\u1eddi k\\\\u1ef3\"]', ['p16', 'p17', 'p18', 'p19'], 5554, 7139, 1386, 1836, None, None, None, None, '3840049a-6d13-5a3d-a7b5-fbfafd59fd3b', '931138d8-ff8a-4864-8ec8-311ba1b1c80b', 8, 'Lãnh đạo qua các thời kỳ', ', Thiếu tướng (2018), Phó Chỉnh ủy Quân khu 9 ( 2017 - 2023)\\n- 8/2013-5.2018: Lê Minh Quang, Chính ủy Bộ CHQS tỉnh An Giang (5.2018 - 03.2022), Chủ  ... (237 characters truncated) ... òng Cán bộ - Cục Chính trị, Chính ủy bộ CHQS tỉnh Đồng Tháp (03/24-nay)\\n- 3.2024-nay: Đại Tá Lê Công Hạnh (nguyên phó Chính ủy bộ CHQS tỉnh Bến Tre)', 164, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u01b0 \\\\u0111o\\\\u00e0n 330 (Vi\\\\u1ec7t Nam)\", \"source_url\": \"h ... (707 characters truncated) ... 1d89178158c13392ee3d79d0\", \"content_hash\": \"2d305df84ef4bbb0e6cd2b8bd770385dae4c780295232d4a590cbb59fd21a5e2\", \"char_count\": 531, \"token_count\": 164}', '75303794', '4187bd26ac956cc31c27ae05260fddad5fac58181d89178158c13392ee3d79d0', '[\"Bi\\\\u00ean ch\\\\u1ebf\", \"L\\\\u00e3nh \\\\u0111\\\\u1ea1o qua c\\\\u00e1c th\\\\u1eddi k\\\\u1ef3\"]', ['p19'], 6967, 7498, 1786, 1950, None, None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj) (Background on this error at: https://sqlalche.me/e/20/7s2a)"
+    },
+    {
+      "title": "Sư đoàn 395 (Việt Nam)",
+      "status": "done",
+      "doc": "edb5d946-d316-4125-a6b3-e832401f4e85",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.4,
+      "md_bytes": 4033
+    },
+    {
+      "title": "Sư đoàn 6 (Việt Nam)",
+      "status": "done",
+      "doc": "2842dc40-bd1d-4ea6-b9a5-db2dabf63f67",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.03,
+      "md_bytes": 4156
+    },
+    {
+      "title": "Sư đoàn 7 (Việt Nam)",
+      "status": "exception",
+      "err": "This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"document_chunks_pkey\"\nDETAIL:  Key (id)=(08e41d4d-47d0-5435-9696-5937f523ee66) already exists.\n[SQL: INSERT INTO document_chunks (id, document_id, chunk_index, section_title, content, token_count, vector_id, chunk_metadata, revision_id, content_hash, section_path, paragraph_ids, char_start, char_end, token_start, token_end, embedding_model_id, embed ... 2701 characters truncated ... 9::VARCHAR, $180::TIMESTAMP WITH TIME ZONE) RETURNING document_chunks.created_at, document_chunks.id]\n[parameters: ('08e41d4d-47d0-5435-9696-5937f523ee66', '496ccd83-0457-4d64-9f8e-47dcd8360dd6', 0, None, 'Sư đoàn 7 (Việt Nam)\\n\\n**Sư đoàn 7** hay **Sư đoàn Chiến thắng** là một sư đoàn bộ binh trực thuộc Quân khu 7. Sư đoàn 7 thành lập ngày 13/6/1966 tại Phước Long.', 47, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u01b0 \\\\u0111o\\\\u00e0n 7 (Vi\\\\u1ec7t Nam)\", \"source_url\": \"htt ... (485 characters truncated) ... 58a0ebfc5abb372e3f2c4c143\", \"content_hash\": \"0d8a5d3c726ec1820f07ea3c3c3ced682ab773bea6fdc90f41edec33a6d50cf9\", \"char_count\": 160, \"token_count\": 47}', '75199376', 'c3e2e68de5739743ed34f15be452f6b3b3bfe4f58a0ebfc5abb372e3f2c4c143', '[]', ['p0', 'p1'], 0, 160, 0, 47, None, None, None, None, 'ec031b0a-4333-518a-9c23-a7c3d347e3cf', '496ccd83-0457-4d64-9f8e-47dcd8360dd6', 1, 'Hình thành', 'Sư đoàn 7 thành lập trên cơ sở 2 Trung đoàn 141 và 165 của Sư đoàn 312 cũ ở miền Bắc. Các trung đoàn được chính sư đoàn 312 huấn luyện, rồi đi B (vào ... (378 characters truncated) ... 2, nhiều chỉ huy cũng từng là chiến binh F312. Do thời chống Pháp, sư đoàn 312 có mật danh \"Bến Tre\" nên sư đoàn 7 còn được gọi là \"sư đoàn Bến Tre\".', 188, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u01b0 \\\\u0111o\\\\u00e0n 7 (Vi\\\\u1ec7t Nam)\", \"source_url\": \"htt ... (577 characters truncated) ... bae52d58db757436170fe17c\", \"content_hash\": \"0d8a5d3c726ec1820f07ea3c3c3ced682ab773bea6fdc90f41edec33a6d50cf9\", \"char_count\": 676, \"token_count\": 188}', '75199376', '023638b44891ec6b0b3a8c57da5f2c38262c9fedbae52d58db757436170fe17c', '[\"L\\\\u1ecbch s\\\\u1eed\", \"H\\\\u00ecnh th\\\\u00e0nh\"]', ['p2'], 190, 866, 54, 242, None, None, None, None, '83a29ef9-cdba-54b2-8914-adce665af8f3', '496ccd83-0457-4d64-9f8e-47dcd8360dd6', 2, 'Chiến tranh tại Việt Nam', 'Từ năm 1966, Sư đoàn tiến nhận tân binh và tăng cường hoạt động ở miền Đông Nam Bộ, chống lại các cuộc tấn công của Mỹ và VNCH trong chiến tranh cục  ... (1398 characters truncated) ...  cột là Trung đoàn 209, F7 tiến công và xóa sổ Trung đoàn 18 Thiết giáp QLVNCH.\\n\\nĐầu năm 1972, Đoàn 301 cùng F7 hành quân về Nam Bộ, tham gia chiến', 450, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u01b0 \\\\u0111o\\\\u00e0n 7 (Vi\\\\u1ec7t Nam)\", \"source_url\": \"htt ... (690 characters truncated) ... 986aec4762c4ff6e0cf435c\", \"content_hash\": \"0d8a5d3c726ec1820f07ea3c3c3ced682ab773bea6fdc90f41edec33a6d50cf9\", \"char_count\": 1688, \"token_count\": 450}', '75199376', '50cd074034d055630a248076a50ab97accbbe8556986aec4762c4ff6e0cf435c' ... 80 parameters truncated ... '[\"L\\\\u1ecbch s\\\\u1eed\", \"L\\\\u00e3nh \\\\u0111\\\\u1ea1o hi\\\\u1ec7n nay\"]', ['p13'], 4412, 4638, 1197, 1264, None, None, None, None, 'cce65269-4f72-51c0-b97d-9e571fd8819d', '496ccd83-0457-4d64-9f8e-47dcd8360dd6', 7, 'Cơ quan sư đoàn', 'Tổ chức của Sư đoàn 7 bao gồm:\\n\\n- Bốn cơ quan:\\n - Phòng Tham mưu\\n - Tham mưu trưởng: Đại tá Trịnh Lưu Bình\\n - Phó Tham mưu trưởng: Thượng tá Ngu ... (280 characters truncated) ... ợng tá Nguyễn Văn Thường\\n - Phòng Hậu cần kỹ thuật\\n - Chủ nhiệm: Thượng tá Nguyễn Đình Kiên\\n - Phó chủ nhiệm: Trung tá\\n - Phó chủ nhiệm: Trung tá', 143, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u01b0 \\\\u0111o\\\\u00e0n 7 (Vi\\\\u1ec7t Nam)\", \"source_url\": \"htt ... (641 characters truncated) ... 9845bb30297d1c9adb048e09\", \"content_hash\": \"0d8a5d3c726ec1820f07ea3c3c3ced682ab773bea6fdc90f41edec33a6d50cf9\", \"char_count\": 561, \"token_count\": 143}', '75199376', '4ba15b476f106353fae588fa57f74e9a19b0a6379845bb30297d1c9adb048e09', '[\"L\\\\u1ecbch s\\\\u1eed\", \"C\\\\u01a1 quan s\\\\u01b0 \\\\u0111o\\\\u00e0n\"]', ['p14', 'p15'], 4660, 5221, 1269, 1412, None, None, None, None, 'fd7ef1ce-d216-52e8-8a17-cdc9f4b4eadc', '496ccd83-0457-4d64-9f8e-47dcd8360dd6', 8, 'Đơn vị trực thuộc', 'Tổ chức của Sư đoàn\\n\\n- Ba Trung đoàn Bộ binh:\\n - Trung đoàn Bộ binh 141 đóng quân ở, Thành Phố Hồ Chí Minh\\n - Trung đoàn trưởng: Thượng tá Phạm V ... (710 characters truncated) ... ộc:\\n- Tiểu đoàn\\n- Tiểu đoàn\\n- Tiểu đoàn\\n- Tiểu đoàn\\n- Tiểu đoàn\\n- Tiểu đoàn\\n- Tiểu đoàn\\n- Đại đội\\n- Đại đội\\n- Đại đội\\n- Đại đội\\n- Đại đội', 239, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"S\\\\u01b0 \\\\u0111o\\\\u00e0n 7 (Vi\\\\u1ec7t Nam)\", \"source_url\": \"htt ... (665 characters truncated) ... 2dc761cf37ff7c79c85e17e3\", \"content_hash\": \"0d8a5d3c726ec1820f07ea3c3c3ced682ab773bea6fdc90f41edec33a6d50cf9\", \"char_count\": 975, \"token_count\": 239}', '75199376', '828a725e116e581ab92ef54544d227088637136b2dc761cf37ff7c79c85e17e3', '[\"L\\\\u1ecbch s\\\\u1eed\", \"\\\\u0110\\\\u01a1n v\\\\u1ecb tr\\\\u1ef1c thu\\\\u1ed9c\"]', ['p16', 'p17'], 5245, 6220, 1417, 1656, None, None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj) (Background on this error at: https://sqlalche.me/e/20/7s2a)"
+    },
+    {
+      "title": "Sư đoàn 9 (Việt Nam)",
+      "status": "done",
+      "doc": "8d30a06d-fd74-4352-befd-479b4b797160",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.54,
+      "md_bytes": 9537
+    },
+    {
+      "title": "Sư đoàn 968 (Việt Nam)",
+      "status": "done",
+      "doc": "8b660257-7ecf-488d-b08d-513221b0f3f0",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.8,
+      "md_bytes": 7895
+    },
+    {
+      "title": "Sư đoàn Không quân 371 (Việt Nam)",
+      "status": "done",
+      "doc": "5456372a-8aae-4345-9e67-fc5b24d5e42f",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.2,
+      "md_bytes": 3581
+    },
+    {
+      "title": "Sư đoàn Phòng không 367 (Việt Nam)",
+      "status": "done",
+      "doc": "7d39e766-f797-47f1-a024-eae6c9481bd8",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.34,
+      "md_bytes": 11339
+    },
+    {
+      "title": "Thủ tướng Việt Nam Cộng hòa",
+      "status": "done",
+      "doc": "c57ff728-8f92-463f-8e58-f63dd68c063a",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.53,
+      "md_bytes": 6287
+    },
+    {
+      "title": "Trung tâm Huấn luyện Hải quân Nha Trang",
+      "status": "exception",
+      "err": "This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"document_chunks_pkey\"\nDETAIL:  Key (id)=(707096c7-be41-5bd5-b648-b753dbac5c66) already exists.\n[SQL: INSERT INTO document_chunks (id, document_id, chunk_index, section_title, content, token_count, vector_id, chunk_metadata, revision_id, content_hash, section_path, paragraph_ids, char_start, char_end, token_start, token_end, embedding_model_id, embed ... 4256 characters truncated ... 9::VARCHAR, $280::TIMESTAMP WITH TIME ZONE) RETURNING document_chunks.created_at, document_chunks.id]\n[parameters: ('707096c7-be41-5bd5-b648-b753dbac5c66', '876a5333-93a0-4cd3-8d9e-909fe6f1823f', 0, None, 'Trung tâm Huấn luyện Hải quân Nha Trang\\n\\n**Trung tâm Huấn luyện Hải quân Nha Trang** (tiếng Anh: *Nha Trang Naval Training Center*, **NTNTC**) là m ... (521 characters truncated) ... uối cùng là 26, sinh viên học đủ 2 năm. Suốt thời gian hoạt động, trường đã đào tạo được 2.538 Sĩ Quan Hải Quân và 15.050 Chuyên viên ngành Hải quân.', 215, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Trung t\\\\u00e2m Hu\\\\u1ea5n luy\\\\u1ec7n H\\\\u1ea3i qu\\\\u00e2n Nha T ... (603 characters truncated) ... 1c19821c1bbc13ae9cbd5aa6\", \"content_hash\": \"ee63335d1da73ac555bcefc10cdb9bf4359c9897e789c6bae45ff393ca5a3590\", \"char_count\": 815, \"token_count\": 215}', '75060397', 'f330fae8a1666edecc6e73c9d707749ea22967c81c19821c1bbc13ae9cbd5aa6', '[]', ['p0', 'p1', 'p2'], 0, 815, 0, 215, None, None, None, None, '8ee9b0f0-59c5-52db-9ead-db1cfce08c33', '876a5333-93a0-4cd3-8d9e-909fe6f1823f', 1, 'Nhiệm vụ', '**Trung tâm Huấn luyện Hải quân** trực thuộc Tổng cục Quân huấn theo hệ thống điều hành của Bộ Tổng Tham mưu Quân lực Việt Nam Cộng hòa. Trung tâm đư ... (388 characters truncated) ... Từ đó về sau, Trung tâm đã cố gắng vượt bậc để cung ứng đầy đủ cán bộ và thủy thủ cho cho Quân chủng Hải quân ngày càng thêm phát triển và vững mạnh.', 174, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Trung t\\\\u00e2m Hu\\\\u1ea5n luy\\\\u1ec7n H\\\\u1ea3i qu\\\\u00e2n Nha T ... (718 characters truncated) ... 7b7b5ec7ebf54b77c4ae94a7\", \"content_hash\": \"ee63335d1da73ac555bcefc10cdb9bf4359c9897e789c6bae45ff393ca5a3590\", \"char_count\": 682, \"token_count\": 174}', '75060397', '6b2a7b6599c27385c791a7242674716d28c7a33f7b7b5ec7ebf54b77c4ae94a7', '[\"L\\\\u1ecbch s\\\\u1eed h\\\\u00ecnh th\\\\u00e0nh\", \"Nhi\\\\u1ec7m v\\\\u1ee5\"]', ['p3', 'p4', 'p5'], 854, 1536, 225, 399, None, None, None, None, 'f4098a3c-3597-50b9-913c-0e9ccba34c8e', '876a5333-93a0-4cd3-8d9e-909fe6f1823f', 2, 'Các Giai đoạn', ': -*Giai đoạn sơ khởi kể từ ngày thành lập:*\\n\\nTừ đầu tháng 7 năm 1952, các cán bộ chỉ huy và huấn luyện hoàn toàn là người Pháp.\\n\\n: -*Giai đoạn t ... (312 characters truncated) ... tháng 5 năm 1957, phân bộ huấn luyện Pháp rời khỏi Trung tâm. Các sĩ quan Việt Nam đảm trách luôn việc đào tạo các cấp chỉ huy cho Hải quân Việt Nam.', 163, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Trung t\\\\u00e2m Hu\\\\u1ea5n luy\\\\u1ec7n H\\\\u1ea3i qu\\\\u00e2n Nha T ... (810 characters truncated) ... 434f8b932d6121946f1de2bb\", \"content_hash\": \"ee63335d1da73ac555bcefc10cdb9bf4359c9897e789c6bae45ff393ca5a3590\", \"char_count\": 596, \"token_count\": 163}', '75060397', '79b885178fc12ffcf0a913eb6449e0d90dd563aa434f8b932d6121946f1de2bb' ... 180 parameters truncated ... '[\"L\\\\u1ecbch s\\\\u1eed h\\\\u00ecnh th\\\\u00e0nh\", \"T\\\\u00ean c\\\\u00e1c kh\\\\u00f3a \\\\u0111\\\\u00e0o t\\\\u1ea1o S\\\\u0129 quan H\\\\u1ea3i qu\\\\u00e2n\"]', ['p32'], 10155, 11224, 3300, 3749, None, None, None, None, '3ad3187d-4a0a-5400-b5a4-89e699ffd4f1', '876a5333-93a0-4cd3-8d9e-909fe6f1823f', 12, 'Tên các khóa đào tạo Sĩ quan Hải quân', '**Lê Tất Chánh** | Khóa 4 SQ/ĐB | |\\n| 22 | *Đệ Nhị Nam Dương* | *Sĩ số: 248* - Thụ huấn 12 tháng *(Ngành Chỉ huy)* Thủ khoa: **Nguyễn Tấn Khải** *(N ... (822 characters truncated) ... est. Tốt nghiệp: Hải quân Thiếu úy)\\n -13 Khóa Trừ bị **OCS và IOCS** (Thụ huấn tại các Trường đào tạo SQ khác và TTHLHQ Nha Trang. Tốt nghiệp: Thiếu', 449, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Trung t\\\\u00e2m Hu\\\\u1ea5n luy\\\\u1ec7n H\\\\u1ea3i qu\\\\u00e2n Nha T ... (934 characters truncated) ... 8115b7a41ba30ed4ddac484\", \"content_hash\": \"ee63335d1da73ac555bcefc10cdb9bf4359c9897e789c6bae45ff393ca5a3590\", \"char_count\": 1110, \"token_count\": 449}', '75060397', '2b682901d8972b26d796065ec5524b500af9c573b8115b7a41ba30ed4ddac484', '[\"L\\\\u1ecbch s\\\\u1eed h\\\\u00ecnh th\\\\u00e0nh\", \"T\\\\u00ean c\\\\u00e1c kh\\\\u00f3a \\\\u0111\\\\u00e0o t\\\\u1ea1o S\\\\u0129 quan H\\\\u1ea3i qu\\\\u00e2n\"]', ['p32', 'p33'], 11125, 12235, 3699, 4148, None, None, None, None, '04bf9cc5-f25b-5747-8c96-26177d1942e9', '876a5333-93a0-4cd3-8d9e-909fe6f1823f', 13, 'Tên các khóa đào tạo Sĩ quan Hải quân', '. Tốt nghiệp: Hải quân Thiếu úy)\\n -13 Khóa Trừ bị **OCS và IOCS** (Thụ huấn tại các Trường đào tạo SQ khác và TTHLHQ Nha Trang. Tốt nghiệp: Thiếu úy Hải quân)\\n -5 Khóa Sĩ quan Đặc biệt (Thụ huấn ở TTHLHQ Nha Trang. Tốt nghiệp: Chuẩn úy Chiến binh)*', 86, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Trung t\\\\u00e2m Hu\\\\u1ea5n luy\\\\u1ec7n H\\\\u1ea3i qu\\\\u00e2n Nha T ... (925 characters truncated) ... 01cf52fda2c56b0316992a3b6\", \"content_hash\": \"ee63335d1da73ac555bcefc10cdb9bf4359c9897e789c6bae45ff393ca5a3590\", \"char_count\": 248, \"token_count\": 86}', '75060397', 'c649626e5b4bfa4579a4d49ce09c7dd4fa5060801cf52fda2c56b0316992a3b6', '[\"L\\\\u1ecbch s\\\\u1eed h\\\\u00ecnh th\\\\u00e0nh\", \"T\\\\u00ean c\\\\u00e1c kh\\\\u00f3a \\\\u0111\\\\u00e0o t\\\\u1ea1o S\\\\u0129 quan H\\\\u1ea3i qu\\\\u00e2n\"]', ['p33'], 12090, 12338, 4099, 4185, None, None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj) (Background on this error at: https://sqlalche.me/e/20/7s2a)"
+    },
+    {
+      "title": "Trần Chánh Thành",
+      "status": "done",
+      "doc": "0bf297a2-28ed-4d5e-8de1-1b9a3372f870",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.55,
+      "md_bytes": 11228
+    },
+    {
+      "title": "Trần Ngọc Ninh",
+      "status": "done",
+      "doc": "a599716b-77f2-4aac-b875-6299df9eef3c",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.41,
+      "md_bytes": 2967
+    },
+    {
+      "title": "Trần Thanh Phong",
+      "status": "exception",
+      "err": "This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"document_chunks_pkey\"\nDETAIL:  Key (id)=(20b9fe6e-197c-536b-be96-7c81bb1d9630) already exists.\n[SQL: INSERT INTO document_chunks (id, document_id, chunk_index, section_title, content, token_count, vector_id, chunk_metadata, revision_id, content_hash, section_path, paragraph_ids, char_start, char_end, token_start, token_end, embedding_model_id, embed ... 2701 characters truncated ... 9::VARCHAR, $180::TIMESTAMP WITH TIME ZONE) RETURNING document_chunks.created_at, document_chunks.id]\n[parameters: ('20b9fe6e-197c-536b-be96-7c81bb1d9630', '74692fc1-0f01-4e5a-8307-cddc48c6aa0b', 0, None, 'Trần Thanh Phong\\n\\n**Trần Thanh Phong** (1926–1972) nguyên là Thiếu tướng Bộ binh của Quân lực Việt Nam Cộng hòa, tử nạn được truy thăng Trung tướng ... (414 characters truncated) ... ình Thị tứ của Thủ tướng Chính phủ. Cuối năm 1972 ông bị tử nạn máy bay quân sự khi đang trên đường làm nhiệm vụ thanh sát các tỉnh thuộc Quân khu 2.', 169, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Tr\\\\u1ea7n Thanh Phong\", \"source_url\": \"https://vi.wikipedia.org/ ... (405 characters truncated) ... 75a659b7018561c5d86b6544\", \"content_hash\": \"667236e471c69366b8c7ff2896d89f9ccfe180b4a6ecc86d38f57993d43cf390\", \"char_count\": 710, \"token_count\": 169}', '74415599', 'c645628d9423cca6058c91fb8af57c5e320efb0a75a659b7018561c5d86b6544', '[]', ['p0', 'p1'], 0, 710, 0, 169, None, None, None, None, '826923d6-1935-5410-ad59-bce076bbaf65', '74692fc1-0f01-4e5a-8307-cddc48c6aa0b', 1, 'Tiểu sử & Binh nghiệp', 'Ông sinh ngày 19 tháng 1 năm 1926 tại Trà Vinh, miền tây Nam phần Việt Nam trong một gia đình điền chủ khá giả. Thời niên thiếu, ông được gia đình cho đi học ở Cần Thơ. Năm 1946, ông tốt nghiệp Trung học phổ thông chương trình Pháp với văn bằng Tú tài bán phần (Part I).', 67, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Tr\\\\u1ea7n Thanh Phong\", \"source_url\": \"https://vi.wikipedia.org/ ... (524 characters truncated) ... aa8a75dbf08a8a4885624fd79\", \"content_hash\": \"667236e471c69366b8c7ff2896d89f9ccfe180b4a6ecc86d38f57993d43cf390\", \"char_count\": 270, \"token_count\": 67}', '74415599', 'c0deb0f636442b020a3c58135217cbf00eb9f0faa8a75dbf08a8a4885624fd79', '[\"Ti\\\\u1ec3u s\\\\u1eed & Binh nghi\\\\u1ec7p\"]', ['p2'], 738, 1008, 176, 243, None, None, None, None, 'f0d1622e-c05c-5319-8117-532300fd5da4', '74692fc1-0f01-4e5a-8307-cddc48c6aa0b', 2, 'Quân đội Liên hiệp Pháp', 'Tháng 9 năm 1949, thi hành lệnh động viên của Quốc gia Việt Nam mới thành lập, ông nhập ngũ vào Quân đội Liên hiệp Pháp, mang số quân: 46/103.156. Th ... (136 characters truncated) ... ệp với cấp bậc Thiếu úy hiện dịch. Ra trường, ông được thuyên chuyển đến Liên đội 3 thuộc Trung đoàn 3 Vệ binh Nam Việt giữ chức vụ Trung đội trưởng.', 108, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Tr\\\\u1ea7n Thanh Phong\", \"source_url\": \"https://vi.wikipedia.org/ ... (629 characters truncated) ... 7f69b410c83ac4fcd2234c35\", \"content_hash\": \"667236e471c69366b8c7ff2896d89f9ccfe180b4a6ecc86d38f57993d43cf390\", \"char_count\": 434, \"token_count\": 108}', '74415599', '8ef00d8f887898b23fce50ee2b4d3335b2de55f57f69b410c83ac4fcd2234c35' ... 80 parameters truncated ... '[\"Ti\\\\u1ec3u s\\\\u1eed & Binh nghi\\\\u1ec7p\", \"T\\\\u1eed n\\\\u1ea1n\"]', ['p13', 'p14', 'p15'], 4861, 5615, 1200, 1402, None, None, None, None, '655339ea-3045-5244-aa76-d3a7cbaa04b7', '74692fc1-0f01-4e5a-8307-cddc48c6aa0b', 7, 'Gia đình', '- Thân phụ: Cụ Trần Văn Hanh.\\n- Thân mẫu: Cụ Nguyễn Thị Ngà\\n- Phu nhân: Bà Ngô Thị Cúc (Vào tháng 7 năm 1978, bà lo xong cho 2 cô con gái vượt biên ... (569 characters truncated) ... ch viên thuộc Cơ quan CORDS tại Phú Yên)\\n: -Trần Thanh Phúc (Sinh năm 1943 tại Bình Thuận, tốt nghiệp khóa 21 Võ bị Đà Lạt, cựu Đại úy Bộ binh VNCH)', 262, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Tr\\\\u1ea7n Thanh Phong\", \"source_url\": \"https://vi.wikipedia.org/ ... (522 characters truncated) ... 7866997e8c5f4a48e977c8e6\", \"content_hash\": \"667236e471c69366b8c7ff2896d89f9ccfe180b4a6ecc86d38f57993d43cf390\", \"char_count\": 858, \"token_count\": 262}', '74415599', 'bf4187893167dcb7deb469dde483279109b999307866997e8c5f4a48e977c8e6', '[\"Ti\\\\u1ec3u s\\\\u1eed & Binh nghi\\\\u1ec7p\", \"Gia \\\\u0111\\\\u00ecnh\"]', ['p16', 'p17'], 5630, 6488, 1405, 1667, None, None, None, None, '1df03494-7671-51a8-9d94-14fc48a0fe22', '74692fc1-0f01-4e5a-8307-cddc48c6aa0b', 8, 'Huy chương', '-Bảo quốc Huân chương đệ nhị đẳng\\n-Anh dũng Bội tinh với nhành Dương liễu.', 26, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Tr\\\\u1ea7n Thanh Phong\", \"source_url\": \"https://vi.wikipedia.org/ ... (519 characters truncated) ... 8c1de7b8189cdf0816c940c21a\", \"content_hash\": \"667236e471c69366b8c7ff2896d89f9ccfe180b4a6ecc86d38f57993d43cf390\", \"char_count\": 74, \"token_count\": 26}', '74415599', '3d8163ec9af15f5d1f263d344e06e8f0f7fd5a8c1de7b8189cdf0816c940c21a', '[\"Ti\\\\u1ec3u s\\\\u1eed & Binh nghi\\\\u1ec7p\", \"Huy ch\\\\u01b0\\\\u01a1ng\"]', ['p18'], 6505, 6579, 1670, 1696, None, None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj) (Background on this error at: https://sqlalche.me/e/20/7s2a)"
+    },
+    {
+      "title": "Trần Thiện Khiêm",
+      "status": "done",
+      "doc": "ab08b1d8-60a5-4fee-bfed-bd22bd015cc2",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.63,
+      "md_bytes": 18646
+    },
+    {
+      "title": "Trần Văn Hương",
+      "status": "exception",
+      "err": "This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"document_chunks_pkey\"\nDETAIL:  Key (id)=(01fe348a-03c3-5450-b4b7-79b808992448) already exists.\n[SQL: INSERT INTO document_chunks (id, document_id, chunk_index, section_title, content, token_count, vector_id, chunk_metadata, revision_id, content_hash, section_path, paragraph_ids, char_start, char_end, token_start, token_end, embedding_model_id, embed ... 2390 characters truncated ... 9::VARCHAR, $160::TIMESTAMP WITH TIME ZONE) RETURNING document_chunks.created_at, document_chunks.id]\n[parameters: ('01fe348a-03c3-5450-b4b7-79b808992448', '31aa0904-4ccd-4a59-b335-623f28ddfa58', 0, None, 'Trần Văn Hương\\n\\n**Trần Văn Hương** (1 tháng 12 năm 1902 – 27 tháng 1 năm 1982) là một chính khách Việt Nam Cộng hòa, từng là Thủ tướng (1964–1965 v ... (20 characters truncated) ... ng thống (1971–1975) và cuối cùng là Tổng thống thứ ba của Việt Nam Cộng hoà trong vòng bảy ngày (21–28 tháng 4 năm 1975) trước khi Sài Gòn thất thủ.', 84, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Tr\\\\u1ea7n V\\\\u0103n H\\\\u01b0\\\\u01a1ng\", \"source_url\": \"https://v ... (461 characters truncated) ... 2fb566fc4b944337361555299\", \"content_hash\": \"1feb46efd746452818d3b3878f139d09168418b006382a5c0c868677f6503de9\", \"char_count\": 316, \"token_count\": 84}', '75170896', 'c5bd91806f0d270b07df49c094c1305333d15f42fb566fc4b944337361555299', '[]', ['p0', 'p1'], 0, 316, 0, 84, None, None, None, None, '5d86fc1a-ab55-54d7-8aca-27ebf418b4c6', '31aa0904-4ccd-4a59-b335-623f28ddfa58', 1, 'Thân thế', 'Trần Văn Hương sinh năm 1903 tại làng Long Châu, quận Châu Thành (nay là phường Long Châu), tỉnh Vĩnh Long trong một gia đình nghèo.\\n\\nNhờ học giỏi  ... (391 characters truncated) ... i tiếng (tướng Dương Văn Minh, tổng thống cuối cùng của Việt Nam Cộng hòa, cũng tự nhận là một học trò của ông) và từng giữ chức vụ Đốc học Tây Ninh.', 173, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Tr\\\\u1ea7n V\\\\u0103n H\\\\u01b0\\\\u01a1ng\", \"source_url\": \"https://v ... (543 characters truncated) ... 3e365430b90bf173b7bb7ff4\", \"content_hash\": \"1feb46efd746452818d3b3878f139d09168418b006382a5c0c868677f6503de9\", \"char_count\": 683, \"token_count\": 173}', '75170896', 'cebe1b3d212161c1bbe8a60d8076d32a6110ee4e3e365430b90bf173b7bb7ff4', '[\"Th\\\\u00e2n th\\\\u1ebf\"]', ['p2', 'p3', 'p4', 'p5'], 331, 1014, 87, 260, None, None, None, None, '30b15bef-88be-5a33-a663-de8573825ec9', '31aa0904-4ccd-4a59-b335-623f28ddfa58', 2, 'Thời kỳ tham chính', 'Cách mạng tháng Tám 1945 nổ ra, ông tham gia chính quyền Việt Minh với tư cách nhân sĩ tự do. Khi Pháp tái chiếm Đông Dương, ông được cử giữ chức Chủ ... (1012 characters truncated) ... ủng hộ. Vì thế ông cùng 17 vị nhân sĩ nhóm Caravelle bị chính quyền bắt giam. Trong tù, ông có viết một tập thơ lấy tên là *Lao trung lãnh vận* (tức.', 334, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Tr\\\\u1ea7n V\\\\u0103n H\\\\u01b0\\\\u01a1ng\", \"source_url\": \"https://v ... (606 characters truncated) ... ff87d45476a61ba0f6b134d\", \"content_hash\": \"1feb46efd746452818d3b3878f139d09168418b006382a5c0c868677f6503de9\", \"char_count\": 1308, \"token_count\": 334}', '75170896', 'ae4bf5f2c88b9e59aeeb75f1589687efa68e895e2ff87d45476a61ba0f6b134d' ... 60 parameters truncated ... '[\"Th\\\\u00e2n th\\\\u1ebf\", \"Th\\\\u1eddi k\\\\u1ef3 tham ch\\\\u00ednh\", \"Ph\\\\u00f3 t\\\\u1ed5ng th\\\\u1ed1ng\"]', ['p14'], 4367, 4472, 1239, 1266, None, None, None, None, 'cf1c4414-2382-5807-bebb-3f33bc52d81c', '31aa0904-4ccd-4a59-b335-623f28ddfa58', 6, 'Tổng thống', 'Ngày 21 tháng 4 năm 1975, Tổng thống Nguyễn Văn Thiệu phải tuyên bố từ chức và trao quyền lại cho Phó tổng thống Trần Văn Hương. Ông cũng chỉ nắm chứ ... (40 characters truncated) ...  ông đã trao quyền lãnh đạo cho tướng Dương Văn Minh để tìm cách điều đình với lực lượng Cộng hòa Miền Nam Việt Nam đang tiến vào sát thủ đô Sài Gòn.', 81, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Tr\\\\u1ea7n V\\\\u0103n H\\\\u01b0\\\\u01a1ng\", \"source_url\": \"https://v ... (599 characters truncated) ... 9fcac76cc8e0fc8277af7f3ea\", \"content_hash\": \"1feb46efd746452818d3b3878f139d09168418b006382a5c0c868677f6503de9\", \"char_count\": 338, \"token_count\": 81}', '75170896', '25a2f83efac5f14b6ade0105715056ff6008dff9fcac76cc8e0fc8277af7f3ea', '[\"Th\\\\u00e2n th\\\\u1ebf\", \"Th\\\\u1eddi k\\\\u1ef3 tham ch\\\\u00ednh\", \"T\\\\u1ed5ng th\\\\u1ed1ng\"]', ['p15'], 4490, 4828, 1270, 1351, None, None, None, None, '2eeea89a-f145-5892-a778-eacaf6a67682', '31aa0904-4ccd-4a59-b335-623f28ddfa58', 7, 'Đời tư', 'Ông lấy vợ Lưu Thị Triệu, sống ở căn nhà số 216 đường Phan Thanh Giản, Sài Gòn. Ông bà có hai người con trai. Con trai lớn là ông Trần Văn Dõi (còn c ... (679 characters truncated) ... ân đội Nhân dân Việt Nam đã từng tham gia trận Điện Biên Phủ.\\n\\nÔng mất ngày 27 tháng 1 năm 1982, nhằm ngày mồng 3 Tết Nhâm Tuất, hưởng thọ 80 tuổi.', 276, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Tr\\\\u1ea7n V\\\\u0103n H\\\\u01b0\\\\u01a1ng\", \"source_url\": \"https://v ... (580 characters truncated) ... 137f03440166ec36bb2334c5\", \"content_hash\": \"1feb46efd746452818d3b3878f139d09168418b006382a5c0c868677f6503de9\", \"char_count\": 973, \"token_count\": 276}', '75170896', 'ac0563d230acf3b62e4bf695e33882a652038e53137f03440166ec36bb2334c5', '[\"Th\\\\u00e2n th\\\\u1ebf\", \"\\\\u0110\\\\u1eddi t\\\\u01b0\"]', ['p16', 'p17', 'p18'], 4841, 5814, 1354, 1630, None, None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj) (Background on this error at: https://sqlalche.me/e/20/7s2a)"
+    },
+    {
+      "title": "Trần Văn Lắm",
+      "status": "done",
+      "doc": "f622d1b6-1489-4584-8ae5-38d2e2a0b936",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.42,
+      "md_bytes": 3176
+    },
+    {
+      "title": "Trần Văn Minh (lục quân)",
+      "status": "done",
+      "doc": "dbf1dd72-6478-4be2-90f3-b80fe59d31da",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.5,
+      "md_bytes": 7714
+    },
+    {
+      "title": "Trần Văn Phấn",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Too much boilerplate content: 71.4%",
+      "sec": 0.64,
+      "md_bytes": 0
+    },
+    {
+      "title": "Trần Văn Đôn",
+      "status": "done",
+      "doc": "2a5cfc99-7cee-4af8-af87-36030283e837",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.69,
+      "md_bytes": 21506
+    },
+    {
+      "title": "Turya (lớp tàu phóng lôi)",
+      "status": "exception",
+      "err": "This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"document_chunks_pkey\"\nDETAIL:  Key (id)=(1431f197-cec0-53c3-a582-dc94296a41dc) already exists.\n[SQL: INSERT INTO document_chunks (id, document_id, chunk_index, section_title, content, token_count, vector_id, chunk_metadata, revision_id, content_hash, section_path, paragraph_ids, char_start, char_end, token_start, token_end, embedding_model_id, embed ... 2079 characters truncated ... 9::VARCHAR, $140::TIMESTAMP WITH TIME ZONE) RETURNING document_chunks.created_at, document_chunks.id]\n[parameters: ('1431f197-cec0-53c3-a582-dc94296a41dc', 'e40f623d-1f9c-4250-a1bc-61003c4c093c', 0, None, 'Turya (lớp tàu phóng lôi)\\n\\n**Tàu phóng lôi lớp Turya** (tiếng Anh: *Turya class torpedo boat*, tiếng Nga:*Торпедные катера проекта 206-М*) là tên g ... (75 characters truncated) ... 06M Shtorm (Project 206-M Shtorm) do Liên Xô nghiên cứu, thiết kế và phát triển dựa trên Tàu phóng lôi lớp Shershen vào những năm 1970 của thế kỉ 20.', 119, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Turya (l\\\\u1edbp t\\\\u00e0u ph\\\\u00f3ng l\\\\u00f4i)\", \"source_url\": ... (507 characters truncated) ... db66d9222af09498c124d425\", \"content_hash\": \"421dc3fd823caaebf5586a6e0b1b5bd2d68f37fa8c7e908dae20efb6620ce8fa\", \"char_count\": 371, \"token_count\": 119}', '69516001', '32d4ae1700415292dded683fe7cdc19dc9698450db66d9222af09498c124d425', '[]', ['p0', 'p1'], 0, 371, 0, 119, None, None, None, None, '83c3814b-a776-5b06-9653-59a2c6a14c20', 'e40f623d-1f9c-4250-a1bc-61003c4c093c', 1, 'Thiết kế và phát triển cùng khả năng', 'Tàu phóng lôi lớp T-68 Turya của Hải quân Cuba\\n\\nThật ra thì Tàu phóng lôi lớp Shershen- nguyên bản phát triển của tàu phóng lôi lớp Turya cũng là t ... (1214 characters truncated) ... ư lôi trang bị là loại 53-VA cỡ 533mm có chiều dài 7,9m, nặng 2 tấn và lắp đầu nổ nặng 210\\xa0kg. Ngư lôi có độ sâu chiến đấu 6-8m, độ sâu sục sạo 12', 450, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Turya (l\\\\u1edbp t\\\\u00e0u ph\\\\u00f3ng l\\\\u00f4i)\", \"source_url\": ... (775 characters truncated) ... 5f478c81309f49d2e9776c7\", \"content_hash\": \"421dc3fd823caaebf5586a6e0b1b5bd2d68f37fa8c7e908dae20efb6620ce8fa\", \"char_count\": 1496, \"token_count\": 450}', '69516001', '80a81b2e843e80c0d2f799b537409ee3b4096069e5f478c81309f49d2e9776c7', '[\"Thi\\\\u1ebft k\\\\u1ebf v\\\\u00e0 ph\\\\u00e1t tri\\\\u1ec3n c\\\\u00f9ng kh\\\\u1ea3 n\\\\u0103ng\"]', ['p2', 'p3', 'p4'], 414, 1910, 128, 578, None, None, None, None, '14ce9e3b-d9db-5198-b415-a7099ade0b37', 'e40f623d-1f9c-4250-a1bc-61003c4c093c', 2, 'Thiết kế và phát triển cùng khả năng', 'lôi trang bị là loại 53-VA cỡ 533mm có chiều dài 7,9m, nặng 2 tấn và lắp đầu nổ nặng 210\\xa0kg. Ngư lôi có độ sâu chiến đấu 6-8m, độ sâu sục sạo 12-1 ... (56 characters truncated) ... n có 1 phiên bản nâng cấp khác của Turya mang tên Turya PTF với tốc độc tăng lên 42 hải lý/giờ, cơ cấu vũ khí giữ nguyên, chỉ nâng cấp ống phóng lôi.', 113, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Turya (l\\\\u1edbp t\\\\u00e0u ph\\\\u00f3ng l\\\\u00f4i)\", \"source_url\": ... (770 characters truncated) ... 1b22d8f907aa24af31579bc1\", \"content_hash\": \"421dc3fd823caaebf5586a6e0b1b5bd2d68f37fa8c7e908dae20efb6620ce8fa\", \"char_count\": 343, \"token_count\": 113}', '69516001', '797ca8a1800f06722c18598b9ffdb82847ad97221b22d8f907aa24af31579bc1' ... 40 parameters truncated ... '[\"Thi\\\\u1ebft k\\\\u1ebf v\\\\u00e0 ph\\\\u00e1t tri\\\\u1ec3n c\\\\u00f9ng kh\\\\u1ea3 n\\\\u0103ng\", \"T\\\\u00ecnh tr\\\\u1ea1ng ho\\\\u1ea1t \\\\u0111\\\\u1ed9ng v\\\\u00e0 c\\\\u00e1c n\\\\u01b0\\\\u1edbc s\\\\u1eed d\\\\u1ee5ng\"]', ['p7', 'p8'], 2783, 3068, 861, 936, None, None, None, None, 'f23cf8fe-ff08-537b-8e6b-8ac0132fcd6f', 'e40f623d-1f9c-4250-a1bc-61003c4c093c', 5, 'Hải quân Liên Xô cũ', '- \\xa0Liên Xô Chuyển giao cho Nga và Latvia\\n- \\xa0Nga Còn 5 tàu hoạt động:\\n\\n- 1 ở Hạm đội Baltic\\n\\n- 1 ở Hạm đội Biển Đen\\n\\n- 3 ở Hạm đội Caspi\\n\\n- \\xa0Latvia 2 tàu còn hoạt động.', 50, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Turya (l\\\\u1edbp t\\\\u00e0u ph\\\\u00f3ng l\\\\u00f4i)\", \"source_url\": ... (883 characters truncated) ... 14e4d60fb069a1c371f620da0\", \"content_hash\": \"421dc3fd823caaebf5586a6e0b1b5bd2d68f37fa8c7e908dae20efb6620ce8fa\", \"char_count\": 167, \"token_count\": 50}', '69516001', '17419f4960283bc98178d18b01624995093d41314e4d60fb069a1c371f620da0', '[\"Thi\\\\u1ebft k\\\\u1ebf v\\\\u00e0 ph\\\\u00e1t tri\\\\u1ec3n c\\\\u00f9ng kh\\\\u1ea3 n\\\\u0103ng\", \"T\\\\u00ecnh tr\\\\u1ea1ng ho\\\\u1ea1t \\\\u0111\\\\u1ed9ng v\\\\u00e0 c\\\\u00e1c n\\\\u01b0\\\\u1edbc s\\\\u1eed d\\\\u1ee5ng\", \"H\\\\u1ea3i qu\\\\u00e2n Li\\\\u00ean X\\\\u00f4 c\\\\u0169\"]', ['p9', 'p10', 'p11', 'p12', 'p13'], 3095, 3262, 944, 994, None, None, None, None, '08ff1996-2a15-5a74-851b-8f4bcb68cf9a', 'e40f623d-1f9c-4250-a1bc-61003c4c093c', 6, 'Hải quân các nước được xuất khẩu', '- \\xa0Cuba 9 chiếc còn hoạt động bao gồm cả một số chiếc được nâng cấp lên Turya PTF\\n- \\xa0Ethiopia 2 chiếc còn hoạt động\\n- \\xa0Campuchia 2 chiếc c ... (8 characters truncated) ... động\\n- \\xa0Seychelles 1 chiếc còn hoạt động\\n- Việt Nam 5 chiếc còn hoạt động gồm một số chiếc ví dụ như HQ-331 và HQ-335 thuộc phiên bản Turya PTF.', 76, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"Turya (l\\\\u1edbp t\\\\u00e0u ph\\\\u00f3ng l\\\\u00f4i)\", \"source_url\": ... (987 characters truncated) ... 5902ca87064ee7413708e0610\", \"content_hash\": \"421dc3fd823caaebf5586a6e0b1b5bd2d68f37fa8c7e908dae20efb6620ce8fa\", \"char_count\": 290, \"token_count\": 76}', '69516001', '037a9157642cefa6e8c2aefd9705e88012b30d85902ca87064ee7413708e0610', '[\"Thi\\\\u1ebft k\\\\u1ebf v\\\\u00e0 ph\\\\u00e1t tri\\\\u1ec3n c\\\\u00f9ng kh\\\\u1ea3 n\\\\u0103ng\", \"T\\\\u00ecnh tr\\\\u1ea1ng ho\\\\u1ea1t \\\\u0111\\\\u1ed9ng v\\\\u00e0 c\\\\u00e1c n\\\\u01b0\\\\u1edbc s\\\\u1eed d\\\\u1ee5ng\", \"H\\\\u1ea3i qu\\\\u00e2n c\\\\u00e1c n\\\\u01b0\\\\u1edbc \\\\u0111\\\\u01b0\\\\u1ee3c xu\\\\u1ea5t kh\\\\u1ea9u\"]', ['p14'], 3302, 3592, 1003, 1079, None, None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj) (Background on this error at: https://sqlalche.me/e/20/7s2a)"
+    },
+    {
+      "title": "Tàu tuần tiễu lớp SO-1",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Too much boilerplate content: 70.4%",
+      "sec": 0.28,
+      "md_bytes": 0
+    },
+    {
+      "title": "Tôn Thất Niệm",
+      "status": "exception",
+      "err": "This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"document_chunks_pkey\"\nDETAIL:  Key (id)=(dd27638d-fbc7-5742-9afb-59c12c2ddf0e) already exists.\n[SQL: INSERT INTO document_chunks (id, document_id, chunk_index, section_title, content, token_count, vector_id, chunk_metadata, revision_id, content_hash, section_path, paragraph_ids, char_start, char_end, token_start, token_end, embedding_model_id, embed ... 1165 characters truncated ... 79::VARCHAR, $80::TIMESTAMP WITH TIME ZONE) RETURNING document_chunks.created_at, document_chunks.id]\n[parameters: ('dd27638d-fbc7-5742-9afb-59c12c2ddf0e', 'e98cec37-fea5-4f0b-baa9-0313cb396ac7', 0, None, 'Tôn Thất Niệm\\n\\n**Tôn Thất Niệm** (1 tháng 12 năm 1928 – 12 tháng 11 năm 2017) là bác sĩ và chính khách người Việt Nam, cựu Thượng nghị sĩ thời Đệ Nhị Cộng hòa và từng giữ chức Tổng trưởng Bộ Y tế Việt Nam Cộng hòa vào tháng 4 năm 1975.', 67, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"T\\\\u00f4n Th\\\\u1ea5t Ni\\\\u1ec7m\", \"source_url\": \"https://vi.wikip ... (441 characters truncated) ... 8bc73e46feb3b642a4fa3d092\", \"content_hash\": \"25a5b9b9d481106bfbe22b5cba88726cd6e8aae021492b5c1dceddb62843c882\", \"char_count\": 235, \"token_count\": 67}', '71938930', '48e640b098a74302edbd4fdcdf3b44891f0a43f8bc73e46feb3b642a4fa3d092', '[]', ['p0', 'p1'], 0, 235, 0, 67, None, None, None, None, '5b46d165-48e4-5496-8f44-e5412e9d574a', 'e98cec37-fea5-4f0b-baa9-0313cb396ac7', 1, 'Tiểu sử', 'Thẻ nghị sĩ Việt Nam Cộng hòa của Thượng nghị sĩ Tôn Thất Niệm.\\n\\nTôn Thất Niệm chào đời ngày 1 tháng 12 năm 1928 ở Huế, Trung Kỳ, Liên bang Đông Dư ... (1036 characters truncated) ... nTháng 1 năm 1976, ông thi lấy chứng chỉ ECFMG và được nhận vào thực tập tại Trung tâm Khoa học Y tế Đại học Oklahoma từ tháng 7 đến tháng 6 năm sau.', 357, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"T\\\\u00f4n Th\\\\u1ea5t Ni\\\\u1ec7m\", \"source_url\": \"https://vi.wikip ... (527 characters truncated) ... af92c895cda9eba9619ab5c\", \"content_hash\": \"25a5b9b9d481106bfbe22b5cba88726cd6e8aae021492b5c1dceddb62843c882\", \"char_count\": 1326, \"token_count\": 357}', '71938930', '1dfe3a44725f420b9124f0b3263475e04be0bb37baf92c895cda9eba9619ab5c', '[\"Ti\\\\u1ec3u s\\\\u1eed\"]', ['p2', 'p3', 'p4', 'p5', 'p6'], 249, 1575, 70, 427, None, None, None, None, '7181ec78-944a-5e3f-bc1b-df87f6871227', 'e98cec37-fea5-4f0b-baa9-0313cb396ac7', 2, 'Đời tư', 'Tôn Thất Niệm tin theo Phật giáo, lấy pháp danh **Tâm Huy**, đã lập gia đình và có tất cả 4 người con. Ông thông thạo tới ba thứ tiếng gồm tiếng Việt, tiếng Pháp và tiếng Anh. Ngoài ra, ông cũng thích hát hò và nổi tiếng vì hát hay.', 65, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"T\\\\u00f4n Th\\\\u1ea5t Ni\\\\u1ec7m\", \"source_url\": \"https://vi.wikip ... (541 characters truncated) ... 09d60e967af2d96ab1ac5133d\", \"content_hash\": \"25a5b9b9d481106bfbe22b5cba88726cd6e8aae021492b5c1dceddb62843c882\", \"char_count\": 232, \"token_count\": 65}', '71938930', 'd62f837d15554826ef1a79d291c2fbd46cab3ea09d60e967af2d96ab1ac5133d', '[\"Ti\\\\u1ec3u s\\\\u1eed\", \"\\\\u0110\\\\u1eddi t\\\\u01b0\"]', ['p7'], 1588, 1820, 430, 495, None, None, None, None, '4b229f92-c7d1-5a59-8a46-92db9ca0ee27', 'e98cec37-fea5-4f0b-baa9-0313cb396ac7', 3, 'Vinh danh', '- Đệ nhất hạng Y tế Bội tinh\\n- Đệ nhất hạng Xã hội Bội tinh\\n- Đệ nhất hạng Kỹ thuật Bội tinh\\n- Đệ nhất hạng Chương Mỹ Bội tinh', 40, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"T\\\\u00f4n Th\\\\u1ea5t Ni\\\\u1ec7m\", \"source_url\": \"https://vi.wikip ... (496 characters truncated) ... be0c00464a028ab6e666acfa0\", \"content_hash\": \"25a5b9b9d481106bfbe22b5cba88726cd6e8aae021492b5c1dceddb62843c882\", \"char_count\": 126, \"token_count\": 40}', '71938930', 'e4c9810f5dc8f614124eb665de2c4af608ce7ddbe0c00464a028ab6e666acfa0', '[\"Ti\\\\u1ec3u s\\\\u1eed\", \"Vinh danh\"]', ['p8'], 1836, 1962, 498, 538, None, None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj) (Background on this error at: https://sqlalche.me/e/20/7s2a)"
+    },
+    {
+      "title": "Tôn Thất Thiện",
+      "status": "done",
+      "doc": "4cd07024-e6a4-48bf-93ad-f120e73ed969",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.51,
+      "md_bytes": 8851
+    },
+    {
+      "title": "Tôn Thất Trình",
+      "status": "done",
+      "doc": "a71b9f85-66bb-4c06-a98a-11fa055acc04",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.67,
+      "md_bytes": 11712
+    },
+    {
+      "title": "Tôn Thất Đính",
+      "status": "done",
+      "doc": "800e0027-d66e-4e21-b77c-21ef246c6d59",
+      "md_ok": true,
+      "err": null,
+      "sec": 1.34,
+      "md_bytes": 16278
+    },
+    {
+      "title": "Vũ Quốc Thúc",
+      "status": "exception",
+      "err": "This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) <class 'asyncpg.exceptions.UniqueViolationError'>: duplicate key value violates unique constraint \"document_chunks_pkey\"\nDETAIL:  Key (id)=(e43e6ba4-216c-5a25-8159-9c8e3087fa05) already exists.\n[SQL: INSERT INTO document_chunks (id, document_id, chunk_index, section_title, content, token_count, vector_id, chunk_metadata, revision_id, content_hash, section_path, paragraph_ids, char_start, char_end, token_start, token_end, embedding_model_id, embed ... 1768 characters truncated ... 9::VARCHAR, $120::TIMESTAMP WITH TIME ZONE) RETURNING document_chunks.created_at, document_chunks.id]\n[parameters: ('e43e6ba4-216c-5a25-8159-9c8e3087fa05', '00640252-662d-4aaf-8d13-21c8a72b3749', 0, None, 'Vũ Quốc Thúc\\n\\nChân dung Vũ Quốc Thúc\\n\\n**Vũ Quốc Thúc** (1920 – 2021) là giáo sư, nhà kinh tế học và chính khách Việt Nam Cộng hòa. Ông được xem l ... (232 characters truncated) ... m Việt Nam 10 năm sau chiến tranh của Mỹ và Việt Nam cộng hòa. Ông cũng từng có thời gian giữ chức Thống đốc Ngân hàng Quốc gia Việt Nam (1955–1956).', 134, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"V\\\\u0169 Qu\\\\u1ed1c Th\\\\u00fac\", \"source_url\": \"https://vi.wikipe ... (439 characters truncated) ... 066c573c0ea1969bb90e6a3e\", \"content_hash\": \"c0dc87eec23ee00ad52ac9bbe09b6867da6f9d9eb5c276013866e0f2d37c445f\", \"char_count\": 526, \"token_count\": 134}', '74509019', '8456eb7635b68eafd56bfc05d0eb13e405f81869066c573c0ea1969bb90e6a3e', '[]', ['p0', 'p1', 'p2'], 0, 526, 0, 134, None, None, None, None, '93b15982-881e-585e-907c-73513dbf14e8', '00640252-662d-4aaf-8d13-21c8a72b3749', 1, 'Thân thế và sự nghiệp', 'Ông sinh ngày 5 tháng 8 năm 1920 tại Nam Định, Bắc Kỳ, Liên bang Đông Dương. Ông từng theo học Trường Cao đẳng Luật học (*École Supérieure de Droit*) ... (1194 characters truncated) ... 12 tháng 4 năm 2012, ông làm lễ rửa tội, cải đạo Công giáo, với tên thánh **Gioan Phaolô**.\\n\\nÔng qua đời tại Paris, Pháp ngày 22 tháng 11 năm 2021.', 389, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"V\\\\u0169 Qu\\\\u1ed1c Th\\\\u00fac\", \"source_url\": \"https://vi.wikipe ... (620 characters truncated) ... d6b05cf07371c6f0d2861c5\", \"content_hash\": \"c0dc87eec23ee00ad52ac9bbe09b6867da6f9d9eb5c276013866e0f2d37c445f\", \"char_count\": 1482, \"token_count\": 389}', '74509019', '87e0c76ef4842008ef91f1f2b938e0877b8f195b0d6b05cf07371c6f0d2861c5', '[\"Th\\\\u00e2n th\\\\u1ebf v\\\\u00e0 s\\\\u1ef1 nghi\\\\u1ec7p\"]', ['p3', 'p4', 'p5', 'p6', 'p7', 'p8'], 554, 2036, 140, 529, None, None, None, None, '7a6ae59a-ad3d-56ef-b9cc-bc9875574174', '00640252-662d-4aaf-8d13-21c8a72b3749', 2, 'Kế hoạch Lilienthal – Vũ Quốc Thúc', 'Từ năm 1965, chiến tranh cục bộ đã đặt ra yêu cầu nghiên cứu một kế hoạch cho thời kỳ mà cả phía Mỹ và Việt Nam cộng hòa đều nghĩ là chiến tranh sẽ k ... (1491 characters truncated) ... ự dính líu đó có thể làm suy yếu mối quan hệ giữa Miền Bắc với chính phủ Mặt trận Giải phóng miền Nam Việt Nam. Nhưng kế hoạch này chưa được thực thi', 450, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"V\\\\u0169 Qu\\\\u1ed1c Th\\\\u00fac\", \"source_url\": \"https://vi.wikipe ... (717 characters truncated) ... 70bf7fedb6c44896da38edb\", \"content_hash\": \"c0dc87eec23ee00ad52ac9bbe09b6867da6f9d9eb5c276013866e0f2d37c445f\", \"char_count\": 1785, \"token_count\": 450}', '74509019', '6633592860046d54ae36e9d68b2cc65e539d2260870bf7fedb6c44896da38edb' ... 20 parameters truncated ... '[\"Th\\\\u00e2n th\\\\u1ebf v\\\\u00e0 s\\\\u1ef1 nghi\\\\u1ec7p\", \"K\\\\u1ebf ho\\\\u1ea1ch Lilienthal \\\\u2013 V\\\\u0169 Qu\\\\u1ed1c Th\\\\u00fac\"]', ['p11'], 3662, 4442, 940, 1138, None, None, None, None, 'ac442a53-8f3f-57a1-8ae7-cd35243c5691', '00640252-662d-4aaf-8d13-21c8a72b3749', 4, 'Câu nói', 'Trong một buổi nói chuyện vào năm 1975, ông thổ lộ là mình bất lực do sự khống chế của Mỹ:\\n\\n*Tôi đã có nhiều lần có ý định dành một ít ngoại tệ cho ... (457 characters truncated) ... t Nam vào xu hướng ỷ lại. Tự lực tự cường không nổi, vì nếu tự lực tự cường thì viện trợ Mỹ cắt giảm, có khi thiệt hại hơn là không tự lực, tự cường*', 194, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"V\\\\u0169 Qu\\\\u1ed1c Th\\\\u00fac\", \"source_url\": \"https://vi.wikipe ... (559 characters truncated) ... 66f13b19e411560ac557194a\", \"content_hash\": \"c0dc87eec23ee00ad52ac9bbe09b6867da6f9d9eb5c276013866e0f2d37c445f\", \"char_count\": 753, \"token_count\": 194}', '74509019', 'b83b15460234a0cc8d488018927edb881dc046c866f13b19e411560ac557194a', '[\"Th\\\\u00e2n th\\\\u1ebf v\\\\u00e0 s\\\\u1ef1 nghi\\\\u1ec7p\", \"C\\\\u00e2u n\\\\u00f3i\"]', ['p12', 'p13'], 4456, 5209, 1141, 1335, None, None, None, None, '667011b9-23d1-5e65-b546-5fc5e833fc8f', '00640252-662d-4aaf-8d13-21c8a72b3749', 5, 'Tác phẩm', \"- *Kinh tế công xã Việt Nam'*, viết bằng tiếng Pháp (L’économie communaliste du Vietnam. Ed.Presse Universitaire, Hanoi, 1951). Đây là tác phẩm đầu t ... (418 characters truncated) ... bộ Hồi ký.\\n- Lilienthal, D.E. & Vu, Quoc Thuc. *The Postwar Development of the Republic of Vietnam: Policies and Programs*. New York: Praeger, 1970.\", 208, None, '{\"source_type\": \"wikipedia\", \"mode\": \"full_page\", \"section_anchor\": null, \"title\": \"V\\\\u0169 Qu\\\\u1ed1c Th\\\\u00fac\", \"source_url\": \"https://vi.wikipe ... (555 characters truncated) ... 8e98a12ad94201a83b1b1668\", \"content_hash\": \"c0dc87eec23ee00ad52ac9bbe09b6867da6f9d9eb5c276013866e0f2d37c445f\", \"char_count\": 714, \"token_count\": 208}', '74509019', 'cd4cd1db791dfee8075bf926311e2a45ed835f428e98a12ad94201a83b1b1668', '[\"Th\\\\u00e2n th\\\\u1ebf v\\\\u00e0 s\\\\u1ef1 nghi\\\\u1ec7p\", \"T\\\\u00e1c ph\\\\u1ea9m\"]', ['p14'], 5224, 5938, 1338, 1546, None, None, None, None)]\n(Background on this error at: https://sqlalche.me/e/20/gkpj) (Background on this error at: https://sqlalche.me/e/20/7s2a)"
+    },
+    {
+      "title": "Vũ Văn Mẫu",
+      "status": "done",
+      "doc": "c32876f8-f4c9-4ad5-9710-b6437f0848f3",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.55,
+      "md_bytes": 9710
+    },
+    {
+      "title": "Vũ Văn Thái (nhà ngoại giao)",
+      "status": "done",
+      "doc": "73fd5b0b-3bd0-4de7-948c-cb7ded516e8a",
+      "md_ok": true,
+      "err": null,
+      "sec": 0.45,
+      "md_bytes": 3845
+    },
+    {
+      "title": "Yevgenya (lớp tàu quét mìn)",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Too much boilerplate content: 81.8%",
+      "sec": 0.67,
+      "md_bytes": 0
+    },
+    {
+      "title": "Yurka (lớp tàu quét mìn)",
+      "status": "failed",
+      "doc": "None",
+      "md_ok": false,
+      "err": "Too much boilerplate content: 70.4%",
+      "sec": 0.92,
+      "md_bytes": 0
+    }
+  ]
+}

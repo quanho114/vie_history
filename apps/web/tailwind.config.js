@@ -12,6 +12,7 @@ export default {
         "surface-card": "var(--surface-card)",
         "surface-strong": "var(--surface-strong)",
         "surface-dark": "var(--surface-dark)",
+        "surface-input": "var(--surface-input)",
         "surface-dark-el": "var(--surface-dark-el)",
         "surface-dark-soft": "var(--surface-dark-soft)",
 

@@ -1,0 +1,16 @@
+{
+  "reindex": {
+    "ok": 217,
+    "fail": 0,
+    "total": 217
+  },
+  "seed": {
+    "ingested": 0,
+    "skipped": 16,
+    "fail": 10
+  },
+  "status_counts": {
+    "approved": 95,
+    "reconciled": 220
+  }
+}

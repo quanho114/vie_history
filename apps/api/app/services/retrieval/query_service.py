@@ -12,6 +12,7 @@ Pipeline:
 from __future__ import annotations
 
 import asyncio
+import re
 from typing import TYPE_CHECKING, Any
 
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
@@ -229,8 +230,30 @@ class QueryService:
         )
 
         # ── Stage 1: First-stage retrieval ─────────────────────────
+        # Extract focused historical entity keywords to prevent BM25 question dilution
+        from app.services.retrieval.historical_utils import normalize_vietnamese_text
+        clean_q = query
+        # Remove common conversational query phrasing for BM25 search
+        for prefix in [
+            "diễn biến chính của", "diễn biến của", "ý nghĩa lịch sử của", "ý nghĩa của",
+            "những điều khoản chính của", "nội dung chính của", "mục tiêu của",
+            "kết quả của", "nguyên nhân của", "ai là người lãnh đạo", "ai là người chỉ huy",
+            "ai là tổng tư lệnh", "ai là tổng thống", "ai là bộ trưởng", "ai là",
+            "diễn ra vào ngày tháng năm nào", "diễn ra vào năm nào", "diễn ra vào thời gian nào",
+            "diễn ra ở đâu", "diễn ra tại tỉnh nào", "được ký kết giữa ai với ai",
+            "thành lập vào ngày tháng năm nào", "thành lập năm nào", "bắt đầu từ trận đánh nào",
+            "bắt đầu từ ngày nào", "toàn thắng ngày nào", "kết thúc vào năm nào",
+            "là gì", "như thế nào", "ở đâu", "khi nào", "bao nhiêu"
+        ]:
+            if prefix in clean_q.lower():
+                pattern = re.compile(re.escape(prefix), re.IGNORECASE)
+                clean_q = pattern.sub("", clean_q)
+        clean_q = clean_q.strip(" ?.,!:;—–-")
+
+        bm25_query = clean_q if len(clean_q) >= 4 else query
+
         vector_results, bm25_results = await self._first_stage(
-            query=expanded_query,
+            query=bm25_query,
             candidate_size=self.candidate_size,
             filters=filters,
             hyde_info=hyde_info,

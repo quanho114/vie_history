@@ -1,0 +1,1207 @@
+{
+  "generated_by": "seed_wiki_batch2_100.py",
+  "source": "vi.wikipedia.org MediaWiki + REST (verified, batch2)",
+  "count": 100,
+  "excluded_prior": 100,
+  "pages": [
+    {
+      "title": "9M14 Malyutka",
+      "pageid": 103254,
+      "url": "https://vi.wikipedia.org/wiki/9M14_Malyutka",
+      "extract": "9M14 Malyutka là một hệ thống tên lửa chống tăng có điều khiển (ATGM) dẫn đường bằng dây với chế độ điều khiển thủ công bằng đường ngắm (MCLOS) được phát triển tại Liên Xô. Đây là loại tên lửa chống tăng có điều khiển mang vác cá nhân đầu tiên của Liên Xô và có lẽ là loại ATGM đư",
+      "years": [
+        1960,
+        1970
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "AGM-45 Shrike",
+      "pageid": 92749,
+      "url": "https://vi.wikipedia.org/wiki/AGM-45_Shrike",
+      "extract": "AGM-45 Shrike là tên lửa chống radar của Mỹ được thiết kế để tiêu diệt các ra đa chống máy bay của đối phương. Shrike được phát triển bởi Trung tâm Vũ khí Hải quân của Hoa Kỳ năm 1963 bởi việc sử dụng một bộ tìm kiếm vào thân của rốc két AIM-7 Sparrow. Nó được rút dần khỏi trang ",
+      "years": [
+        1963
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "AKM",
+      "pageid": 404940,
+      "url": "https://vi.wikipedia.org/wiki/AKM",
+      "extract": "AKM là mẫu súng trường tấn công của Liên Xô sử dụng cỡ đạn 7,62×39mm. Nó là bản cải tiến từ AK-47 vào thập niên 1950 với trọng lượng nhẹ hơn nhờ sử dụng phương pháp dập.",
+      "years": [
+        1950
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "AR-15",
+      "pageid": 69615,
+      "url": "https://vi.wikipedia.org/wiki/AR-15",
+      "extract": "ArmaLite AR-15 là phiên bản súng trường dân dụng của M16, có thể chọn nhiều chế độ bắn, tản nhiệt khí và sử dụng băng đạn. Được sản xuất và phân phối bởi ArmaLite trong năm 1956 dựa trên AR-10 và được thiết kế để trở thành một khẩu súng trường hạng nhẹ có thể bắn một hộp đạn với ",
+      "years": [
+        1956
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "BM-21",
+      "pageid": 416904,
+      "url": "https://vi.wikipedia.org/wiki/BM-21",
+      "extract": "BM-21 \"Grad\" là một loại pháo phản lực bắn loạt tự hành cỡ nòng 122 mm thiết kế tại Liên Xô. Hệ thống cùng với rocket M-210F được phát triển từ những năm 1960 và thực chiến lần đầu vào tháng 3 năm 1969 trong Xung đột biên giới Trung–Xô. BM có nghĩa là boyevaya mashina và tên gọi ",
+      "years": [
+        1960,
+        1969
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Binh chủng Radar, Quân đội nhân dân Việt Nam",
+      "pageid": 1439224,
+      "url": "https://vi.wikipedia.org/wiki/Binh_ch%E1%BB%A7ng_Radar%2C_Qu%C3%A2n_%C4%91%E1%BB%99i_nh%C3%A2n_d%C3%A2n_Vi%E1%BB%87t_Nam",
+      "extract": "Binh chủng radar là một trong 7 binh chủng của Quân chủng Phòng không-Không quân thuộc Quân đội nhân dân Việt Nam. Đơn vị này có nhiệm vụ dò tìm các mục tiêu xâm phạm vùng trời, vùng biển - hải đảo và vùng lãnh thổ Việt Nam để kịp thời thông báo cho các lực lượng phòng vệ như biê",
+      "years": [
+        1967,
+        1959,
+        1958
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Binh chủng Tên lửa phòng không, Quân đội nhân dân Việt Nam",
+      "pageid": 124414,
+      "url": "https://vi.wikipedia.org/wiki/Binh_ch%E1%BB%A7ng_T%C3%AAn_l%E1%BB%ADa_ph%C3%B2ng_kh%C3%B4ng%2C_Qu%C3%A2n_%C4%91%E1%BB%99i_nh%C3%A2n_d%C3%A2n_Vi%E1%BB%87t_Nam",
+      "extract": "Binh chủng Tên lửa phòng không là một binh chủng của Quân đội nhân dân Việt Nam, thuộc Quân chủng Phòng không-Không quân, có nhiệm vụ sử dụng tổ hợp tên lửa để tiêu diệt các khí cụ bay của đối phương ở trên không. Binh chủng Tên lửa phòng không có thể tác chiến độc lập hoặc hiệp ",
+      "years": [
+        1973
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bùi Diễm",
+      "pageid": 314113,
+      "url": "https://vi.wikipedia.org/wiki/B%C3%B9i_Di%E1%BB%85m",
+      "extract": "Bùi Diễm là một chính khách Việt Nam. Ông nắm giữ chức vụ Đại sứ Việt Nam Cộng hòa tại Hoa Kỳ nhiệm kỳ từ năm 1967 đến năm 1972.",
+      "years": [
+        1967,
+        1972
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bộ Tham mưu, Quân chủng Hải quân Việt Nam",
+      "pageid": 15442858,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BB%99_Tham_m%C6%B0u%2C_Qu%C3%A2n_ch%E1%BB%A7ng_H%E1%BA%A3i_qu%C3%A2n_Vi%E1%BB%87t_Nam",
+      "extract": "Bộ Tham mưu trực thuộc Quân chủng Hải quân thành lập ngày 24 tháng 1 năm 1959 là cơ quan chỉ huy, tham mưu của Quân chủng Hải quân, đặt dưới sự lãnh đạo toàn diện của Đảng ủy Quân chủng Hải quân, trực tiếp là sự lãnh đạo của Đảng ủy Bộ Tham mưu và chỉ huy, quản lý toàn diện của T",
+      "years": [
+        1959
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bửu Đôn",
+      "pageid": 19813164,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BB%ADu_%C4%90%C3%B4n",
+      "extract": "Bửu Đôn tên đầy đủ là Nguyễn Phúc Bửu Đôn, là kỹ sư người Việt Nam, từng giữ chức Tổng trưởng Bộ Công chánh Việt Nam Cộng hòa từ năm 1967 đến năm 1968.",
+      "years": [
+        1967,
+        1968
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "CZ 52",
+      "pageid": 1405675,
+      "url": "https://vi.wikipedia.org/wiki/CZ_52",
+      "extract": "Súng ngắn CZ 52 là loại súng ngắn bán tự động do hai nhà thiết kế người Tiệp Khắc là Jan và Jaroslav Kratochvíl thiết kế vào năm 1947. Năm 1952, nó chính thức được biên chế vào Quân đội Tiệp Khắc vì vậy mà nó có tên là CZ 52. Nó còn có tên đầy đủ khác là Česká zbrojovka vz.52, vì",
+      "years": [
+        1947,
+        1952,
+        1952,
+        1952
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Carl Gustav M/45",
+      "pageid": 814470,
+      "url": "https://vi.wikipedia.org/wiki/Carl_Gustav_M%2F45",
+      "extract": "Kulsprutepistol m/45 biết tới như Carl Gustav M/45 hay Swedish K là loại súng tiểu liên dùng đạn 9 mm của Thụy Điển, thiết kế bởi Gunnar Johnsson, được đưa vào sản xuất năm 1945 ở nhà máy Carl Gustafs Stads Gevärsfaktori tại Eskilstuna. Nó đã được xem là súng tiểu liên tiêu chuẩn",
+      "years": [
+        1945,
+        1945
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chung Tấn Cang",
+      "pageid": 75773,
+      "url": "https://vi.wikipedia.org/wiki/Chung_T%E1%BA%A5n_Cang",
+      "extract": "Chung Tấn Cang nguyên là một tướng lĩnh hải quân của Quân lực Việt Nam Cộng hòa, hải hàm Phó Đô đốc, cấp bậc Trung tướng. Ông xuất thân từ khóa đầu tiên tại trường Sĩ quan Hải quân do Quốc gia Việt Nam mở ra ở duyên hải miền Trung Việt Nam. Ông từng được biết là một thành viên củ",
+      "years": [
+        1964,
+        1967,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Cục Chính trị, Quân chủng Hải quân Việt Nam",
+      "pageid": 15443094,
+      "url": "https://vi.wikipedia.org/wiki/C%E1%BB%A5c_Ch%C3%ADnh_tr%E1%BB%8B%2C_Qu%C3%A2n_ch%E1%BB%A7ng_H%E1%BA%A3i_qu%C3%A2n_Vi%E1%BB%87t_Nam",
+      "extract": "Cục Chính trị trực thuộc Quân chủng Hải quân thành lập ngày 24 tháng 1 năm 1959 là cơ quan chỉ huy, tham mưu của Quân chủng Hải quân, đặt dưới sự lãnh đạo toàn diện của Đảng ủy Quân chủng Hải quân, trực tiếp là sự lãnh đạo của Đảng ủy Cục Chính trị và chỉ huy, quản lý toàn diện c",
+      "years": [
+        1959
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Cục Kỹ thuật, Quân chủng Hải quân Việt Nam",
+      "pageid": 15406625,
+      "url": "https://vi.wikipedia.org/wiki/C%E1%BB%A5c_K%E1%BB%B9_thu%E1%BA%ADt%2C_Qu%C3%A2n_ch%E1%BB%A7ng_H%E1%BA%A3i_qu%C3%A2n_Vi%E1%BB%87t_Nam",
+      "extract": "Cục Kỹ thuật trực thuộc Quân chủng Hải quân thành lập ngày 6 tháng 5 năm 1970 là cơ quan quản lý kỹ thuật của Quân chủng Hải quân có chức năng quản lý, chỉ đạo, bảo đảm công tác kỹ thuật chuyên ngành Hải quân thực hiện nhiệm vụ chiến đấu và sẵn sàng chiến đấu.",
+      "years": [
+        1970
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Danh sách sĩ quan hải quân Việt Nam Cộng hòa tu nghiệp ở trường Cao đẳng Hải chiến Hoa Kỳ",
+      "pageid": 13497533,
+      "url": "https://vi.wikipedia.org/wiki/Danh_s%C3%A1ch_s%C4%A9_quan_h%E1%BA%A3i_qu%C3%A2n_Vi%E1%BB%87t_Nam_C%E1%BB%99ng_h%C3%B2a_tu_nghi%E1%BB%87p_%E1%BB%9F_tr%C6%B0%E1%BB%9Dng_Cao_%C4%91%E1%BA%B3ng_H%E1%BA%A3i_chi%E1%BA%BFn_Hoa_K%E1%BB%B3",
+      "extract": "Hải quân Việt Nam Cộng hòa được phôi thai từ thời kỳ Quốc gia Việt Nam, thành lập vào ngày 6 tháng 3 năm 1952 do chính phủ thuộc địa Pháp hỗ trợ. Là một quân chủng thuộc Quân đội Quốc gia, thành phần trong Quân đội Liên hiệp Pháp. Mọi hoạt động cũng như trang bị cho đơn vị này đề",
+      "years": [
+        1952
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Hoàng Đức Nhã",
+      "pageid": 490835,
+      "url": "https://vi.wikipedia.org/wiki/Ho%C3%A0ng_%C4%90%E1%BB%A9c_Nh%C3%A3",
+      "extract": "Hoàng Đức Nhã, là một chính trị gia người Việt Nam. Từ năm 1968, ông làm Bí thư kiêm Tham vụ Báo chí của Tổng thống Nguyễn Văn Thiệu. Từ tháng 4 năm 1973 ông làm Tổng trưởng Dân vận và Chiêu hồi. Sau tháng 4-1975, ông làm cho một tập đoàn thương mại Mỹ, định cư ở tiểu bang Virgin",
+      "years": [
+        1968,
+        1973,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Hà Thúc Ký",
+      "pageid": 19893271,
+      "url": "https://vi.wikipedia.org/wiki/H%C3%A0_Th%C3%BAc_K%C3%BD",
+      "extract": "Hà Thúc Ký là chính khách đối lập Việt Nam Cộng hòa. Dưới thời Tổng thống Ngô Đình Diệm, ông bị kết án vắng mặt 20 năm tù và bị bắt vào tháng 11 năm 1958, mãi đến sau cuộc đảo chính năm 1963, ông mới được trả tự do. Ông ra tranh cử tổng thống trong cuộc bầu cử năm 1967, dưới sự l",
+      "years": [
+        1958,
+        1963,
+        1967,
+        1974
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Hành quân Trần Hưng Đạo 48",
+      "pageid": 19825488,
+      "url": "https://vi.wikipedia.org/wiki/H%C3%A0nh_qu%C3%A2n_Tr%E1%BA%A7n_H%C6%B0ng_%C4%90%E1%BA%A1o_48",
+      "extract": "Hành quân Trần Hưng Đạo 48 là một chiến dịch do Hải quân Việt Nam Cộng hòa tiến hành vào tháng 2 năm 1974 đưa quân lên đồn trú các đảo chưa bị chiếm đóng để khẳng định chủ quyền của Việt Nam trên quần đảo Trường Sa sau sự kiện Hải chiến Hoàng Sa vào ngày 19 tháng 1 năm 1974.",
+      "years": [
+        1974,
+        1974
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Hải quân Việt Nam hành khúc",
+      "pageid": 823241,
+      "url": "https://vi.wikipedia.org/wiki/H%E1%BA%A3i_qu%C3%A2n_Vi%E1%BB%87t_Nam_h%C3%A0nh_kh%C3%BAc",
+      "extract": "Hải quân Việt Nam hành khúc là 1 ca khúc do nhạc sĩ Văn Cao sáng tác khoảng năm 1945, lúc quân chủng này còn chưa được thành lập tại Việt Nam. Sau này bài hát được Hải quân Nhân dân Việt Nam sử dụng và gia đình nhạc sĩ Văn Cao thừa nhận ca khúc này là viết cho Hải quân Nhân dân V",
+      "years": [
+        1945
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Học viện Hải quân (Việt Nam)",
+      "pageid": 184498,
+      "url": "https://vi.wikipedia.org/wiki/H%E1%BB%8Dc_vi%E1%BB%87n_H%E1%BA%A3i_qu%C3%A2n_(Vi%E1%BB%87t_Nam)",
+      "extract": "Học viện Hải quân (HQH) là một học viện quân sự trực thuộc quân chủng Hải quân của Bộ Quốc phòng chuyên đào tạo sĩ quan chỉ huy hải quân & cảnh sát biển cấp phân đội và chỉ huy tham mưu hải quân & cảnh sát biển cấp chiến thuật - chiến dịch trình độ đại học quân sự, sau đại học.Th",
+      "years": [
+        1955
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Hồ Tấn Quyền",
+      "pageid": 29263,
+      "url": "https://vi.wikipedia.org/wiki/H%E1%BB%93_T%E1%BA%A5n_Quy%E1%BB%81n",
+      "extract": "Hồ Tấn Quyền (1927-1963), nguyên là một sĩ quan Hải Quân cao cấp của Quân đội Việt Nam Cộng hòa, cấp bậc Hải quân Đại tá. Ông xuất thân từ khóa đầu tiên tại trường Sĩ quan Hải quân do Chính phủ Quốc gia Việt Nam tiếp quản và thành lập từ cơ sở Hải quân của Pháp chuyển giao cho Hả",
+      "years": [
+        1963,
+        1959,
+        1963
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Hồ Văn Châm",
+      "pageid": 19811955,
+      "url": "https://vi.wikipedia.org/wiki/H%E1%BB%93_V%C4%83n_Ch%C3%A2m",
+      "extract": "Hồ Văn Châm 9 tháng 7 năm 1932 – 31 tháng 7 năm 2013) còn gọi là Minh Vũ, là bác sĩ và chính khách, từng giữ chức Tổng trưởng Bộ Chiêu hồi và Tổng trưởng Bộ Cựu Chiến binh Việt Nam Cộng Hòa. Sau biến cố 30 tháng 4 năm 1975, ông bị chế độ cộng sản đưa đi học tập cải tạo suốt mười ",
+      "years": [
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "KPV",
+      "pageid": 1265780,
+      "url": "https://vi.wikipedia.org/wiki/KPV",
+      "extract": "Súng máy hạng nặng KPV, còn gọi là súng máy phòng không KPV là súng máy dùng đạn cỡ 14,5x114mm với cơ chế nạp đạn bằng độ giật lùi nòng ngắn do Liên Xô thiết kế và chế tạo. Ban đầu, súng được trang bị cho bộ binh, nhưng vì nặng và khá cồng kềnh nên bị loại bỏ. Sau đó, nó được chu",
+      "years": [
+        1949
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Lee-Enfield",
+      "pageid": 1562891,
+      "url": "https://vi.wikipedia.org/wiki/Lee-Enfield",
+      "extract": "Lee–Enfield là một loại súng trường bắn nhiều phát, sử dụng theo [Cơ cấu lên đạn thủ công|lên đạn thủ công]] và nạp đạn bằng hộp tiếp đạn hoặc kẹp đạn, từng giữ vai trò là mẫu vũ khí tiêu chuẩn của các lực lượng quân sự thuộc Đế quốc Anh và khối Thịnh vượng chung xuyên suốt giai ",
+      "years": [
+        1957
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Lâm Ngươn Tánh",
+      "pageid": 107264,
+      "url": "https://vi.wikipedia.org/wiki/L%C3%A2m_Ng%C6%B0%C6%A1n_T%C3%A1nh",
+      "extract": "Lâm Ngươn Tánh nguyên là một tướng lĩnh Hải quân của Quân lực Việt Nam Cộng hòa, Hải hàm Đề đốc, cấp bậc Thiếu tướng. Ông xuất thân từ khóa đầu tiên của trường Sĩ quan Hải quân Việt Nam, do Chính phủ Quốc gia Việt Nam tiếp quản từ cơ sở cũ của Hải quân Pháp, thành lập tại Duyên h",
+      "years": [
+        1974
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Lê Minh Trí (bác sĩ)",
+      "pageid": 3634357,
+      "url": "https://vi.wikipedia.org/wiki/L%C3%AA_Minh_Tr%C3%AD_(b%C3%A1c_s%C4%A9)",
+      "extract": "Lê Minh Trí là bác sĩ y khoa và chính khách người Việt Nam, từng làm Tổng trưởng Bộ Văn hóa, Giáo dục và Thanh niên Việt Nam Cộng hòa từ ngày 24 tháng 9 năm 1968 cho đến ngày 6 tháng 1 năm 1969.",
+      "years": [
+        1968,
+        1969
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Lê Văn Tuấn (chính khách)",
+      "pageid": 19979568,
+      "url": "https://vi.wikipedia.org/wiki/L%C3%AA_V%C4%83n_Tu%E1%BA%A5n_(ch%C3%ADnh_kh%C3%A1ch)",
+      "extract": "Lê Văn Tuấn là luật sư và chính khách người Việt Nam, cựu Tổng trưởng Bộ Thông tin Việt Nam Cộng hòa trong thời kỳ Quân quản (1963–1967).",
+      "years": [
+        1963,
+        1967
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Lữ Văn Vi",
+      "pageid": 19942937,
+      "url": "https://vi.wikipedia.org/wiki/L%E1%BB%AF_V%C4%83n_Vi",
+      "extract": "Lữ Văn Vi là luật sư và chính khách người Việt Nam, cựu Tổng trưởng và Tổng Ủy viên Bộ Tư pháp Việt Nam Cộng hòa trong thời kỳ Quân quản (1963–1967).",
+      "years": [
+        1963,
+        1967
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Lữ đoàn Đặc công Biệt động 316 (Việt Nam)",
+      "pageid": 3701921,
+      "url": "https://vi.wikipedia.org/wiki/L%E1%BB%AF_%C4%91o%C3%A0n_%C4%90%E1%BA%B7c_c%C3%B4ng_Bi%E1%BB%87t_%C4%91%E1%BB%99ng_316_(Vi%E1%BB%87t_Nam)",
+      "extract": "Lữ đoàn Đặc công Biệt động 316 là một đơn vị đặc công biệt động được thành lập vào ngày 20 tháng 3 năm 1974 để tham gia tiến công giải phóng Sài Gòn. Lực lượng của lữ đoàn gồm 14 tiểu đoàn đặc công và 12 đôi đặc công.",
+      "years": [
+        1974
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Lực lượng Hải thuyền",
+      "pageid": 19830986,
+      "url": "https://vi.wikipedia.org/wiki/L%E1%BB%B1c_l%C6%B0%E1%BB%A3ng_H%E1%BA%A3i_thuy%E1%BB%81n",
+      "extract": "Lực lượng Hải thuyền tên gọi chính thức là Lực lượng Duyên hải là đơn vị an ninh hải quân của Việt Nam Cộng hòa, bao gồm thường dân được Hải quân huấn luyện và kết hợp cùng với Cảnh sát Quốc gia Việt Nam Cộng hòa. Lực lượng này được thành lập vào năm 1960, và sáp nhập vào Hải quâ",
+      "years": [
+        1960,
+        1965
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Lựu pháo 152 mm D-20",
+      "pageid": 1339133,
+      "url": "https://vi.wikipedia.org/wiki/L%E1%BB%B1u_ph%C3%A1o_152_mm_D-20",
+      "extract": "Pháo lựu 152 mm M1955, còn được biết đến với tên gọi D-20, là một loại pháo lựu kéo cỡ nòng 152 mm nạp đạn thủ công, được sản xuất tại Liên Xô trong những năm 1950. Phương Tây lần đầu tiên quan sát thấy loại pháo này vào năm 1955 và tại thời điểm đó nó được định danh là M1955. Đị",
+      "years": [
+        1950,
+        1955
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "M107",
+      "pageid": 371966,
+      "url": "https://vi.wikipedia.org/wiki/M107",
+      "extract": "Pháo tự hành M107 là loại pháo tự hành nòng dài được trang bị cho lục quân Mỹ từ năm 1962.",
+      "years": [
+        1962
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "M16",
+      "pageid": 43148,
+      "url": "https://vi.wikipedia.org/wiki/M16",
+      "extract": "M16 là một loạt súng trường do hãng Colt cải tiến từ súng AR-15 của hãng ArmaLite. Đây là loại súng tác chiến bắn đạn 5,56×45mm NATO. M16 là súng thông dụng của quân đội Hoa Kỳ từ năm 1969.",
+      "years": [
+        1969
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "M72 LAW",
+      "pageid": 368380,
+      "url": "https://vi.wikipedia.org/wiki/M72_LAW",
+      "extract": "M72 LAW là vũ khí chống tăng hạng nhẹ không có điều khiển do Hoa Kỳ thiết kế. Loại vũ khí này được thiết kế và chế tạo để thay thế cho bazooka.\nM72 LAW chính thức phục vụ vào năm 1963 và chấm dứt hoạt động vào năm 1983. Hiện nay nó được sản xuất bởi Raufoss Nammo AS ở Na Uy.\nĐầu ",
+      "years": [
+        1963,
+        1963
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "MAS-36",
+      "pageid": 893425,
+      "url": "https://vi.wikipedia.org/wiki/MAS-36",
+      "extract": "AS Modèle 36 là một khẩu súng trường bắn tia quân sự. Lần đầu tiên được áp dụng vào năm 1936 bởi Pháp và dự định thay thế loạt súng trường dịch vụ Berthier và Lebel, nó đã được sử dụng từ lâu trong thời kỳ Thế chiến II. MAS-36 được sản xuất từ cuối năm 1937 trở đi bởi Manufacture",
+      "years": [
+        1940,
+        1952
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nay Luett",
+      "pageid": 19815691,
+      "url": "https://vi.wikipedia.org/wiki/Nay_Luett",
+      "extract": "Nay Luett, là quan chức, chính khách và nhà lãnh đạo người Thượng dân tộc Gia Rai, từng giữ chức Tổng trưởng Bộ Phát triển Sắc tộc Việt Nam Cộng hòa. Sau biến cố 30 tháng 4 năm 1975, ông bị chính quyền cộng sản bắt giam trong điều kiện khắc nghiệt trong suốt 9 năm rồi mới được tr",
+      "years": [
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Dương Đôn",
+      "pageid": 246094,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_D%C6%B0%C6%A1ng_%C4%90%C3%B4n",
+      "extract": "Nguyễn Dương Đôn là nhà khoa học và chính khách, Bộ trưởng Bộ Quốc gia Giáo dục, Đại sứ Việt Nam Cộng hòa tại Ý, tòa thánh Vatican và Tây Ban Nha. Ông từng là Giáo sư trường Khải Định, Huế (1939-1945), Giáo sư Toán Viện Đại học Hà Nội (1945-1946), Tổng Giám đốc Trung học Vụ tại H",
+      "years": [
+        1945,
+        1945,
+        1946,
+        1945,
+        1952
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Huy Đẩu",
+      "pageid": 19771061,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_Huy_%C4%90%E1%BA%A9u",
+      "extract": "Nguyễn Huy Đẩu là thẩm phán và nhà ngoại giao Việt Nam Cộng hòa, cựu Tổng Lãnh sự tại Ấn Độ và Đại sứ tại Vương quốc Maroc. Sau năm 1975, ông sang Mỹ định cư cho đến khi tham gia vào tổ chức chống cộng gọi là Chính phủ Cách mạng Việt Nam Tự do, về sau ra giữ chức \"Bộ trưởng Tư ph",
+      "years": [
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Hữu Có",
+      "pageid": 8861,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_H%E1%BB%AFu_C%C3%B3",
+      "extract": "Nguyễn Hữu Có nguyên là một cựu tướng lĩnh Bộ binh của Quân lực Việt Nam Cộng hòa, cấp bậc Trung tướng. Ông xuất thân từ khóa đầu tiên tại trường Võ bị Quốc gia do Chính phủ Quốc gia Việt Nam mở ra ở miền Trung Việt Nam vào cuối thập niên 40 ông cũng là một chính khách, từng giữ ",
+      "years": [
+        1965,
+        1967,
+        1963,
+        1967,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Khánh",
+      "pageid": 17932,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_Kh%C3%A1nh",
+      "extract": "Nguyễn Khánh là một chính khách Việt Nam Cộng hòa, Tuớng lĩnh gốc Binh chủng Nhảy dù của Quân lực Việt Nam Cộng hòa, cấp bậc Đại tướng. ông từng giữ chức vụ Quốc trưởng, Chủ tịch Thượng Hội đồng Quốc gia, Hội đồng Quân lực và Thủ tướng Việt Nam Cộng hòa kiêm luôn các chức Tổng tư",
+      "years": [
+        1964,
+        1965,
+        1960
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Lưu Viên",
+      "pageid": 7503332,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_L%C6%B0u_Vi%C3%AAn",
+      "extract": "Nguyễn Lưu Viên là bác sĩ, nhân sĩ, chính khách Việt Nam Cộng hoà. Ông từng là Đệ Nhất Phó Thủ tướng Việt Nam Cộng hòa từ năm 1969 đến năm 1975, Trưởng đoàn Việt Nam Cộng hòa tại Hội nghị La Celle Saint Cloud trong chính phủ của Thủ tướng Trần Thiện Khiêm.",
+      "years": [
+        1969,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Ngọc Thơ",
+      "pageid": 128953,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_Ng%E1%BB%8Dc_Th%C6%A1",
+      "extract": "Nguyễn Ngọc Thơ là Thủ tướng Việt Nam Cộng hòa từ tháng 11 năm 1963 đến cuối tháng 1 năm 1964 khi chức vụ này được một hội đồng quân sự lập nên sau một vụ đảo chính lật đổ và giết hại Tổng thống Ngô Đình Diệm. Trước đó, ông đã từng là Phó Tổng thống của chánh quyền Ngô Đình Diệm ",
+      "years": [
+        1963,
+        1964
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Triệu Đan",
+      "pageid": 19954545,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_Tri%E1%BB%87u_%C4%90an",
+      "extract": "Nguyễn Triệu Đan, là nhà ngoại giao người Việt Nam. Ông từng giữ chức Quyền Tổng Lãnh sự Việt Nam Cộng hòa tại New Delhi và là Đại sứ Việt Nam Cộng hòa tại Nhật Bản từ năm 1974 đến năm 1975, đồng thời cũng là vị Đại sứ cuối cùng tại Nhật Bản. Sau biến cố 30 tháng 4 năm 1975, ông ",
+      "years": [
+        1974,
+        1975,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Tôn Hoàn",
+      "pageid": 796579,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_T%C3%B4n_Ho%C3%A0n",
+      "extract": " Nguyễn Tôn Hoàn (1917-2001) là một chính khách Việt Nam, một trong những lãnh tụ của Đại Việt Quốc dân Đảng. Ông cũng từng giữ chức Bộ trưởng Thanh niên trong chính phủ Quốc gia Việt Nam (1950) và Phó Thủ tướng Việt Nam Cộng hòa (1964).",
+      "years": [
+        1950,
+        1964
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Văn Cứng",
+      "pageid": 1133444,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_C%E1%BB%A9ng",
+      "extract": "Nguyễn Văn Cứng là thuyền trưởng tàu 42 thuộc đoàn tàu không số. Ông đã chỉ huy tàu 42 vận chuyển hàng từ Bắc vào Nam thành công, lần thứ hai mở thông đường Hồ Chí Minh trên biển vào năm 1965. Đặc biệt ở chuyến đi này là chuyến đi đầu tiên và duy nhất vận chuyển 4 quả thủy lôi ki",
+      "years": [
+        1965,
+        1966
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Văn Hảo",
+      "pageid": 128468,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_H%E1%BA%A3o",
+      "extract": "Nguyễn Văn Hảo nhà kinh tế Việt nam, từng là Phó Thủ tướng của Việt Nam Cộng hòa trước ngày 30 tháng 4 năm 1975. Ông tốt nghiệp kinh tế tại một đại học Thụy Sĩ.",
+      "years": [
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Văn Lộc (thủ tướng)",
+      "pageid": 819595,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_L%E1%BB%99c_(th%E1%BB%A7_t%C6%B0%E1%BB%9Bng)",
+      "extract": "Nguyễn Văn Lộc là Chính khách, Luật sư, Giáo sư, cựu Thủ tướng Việt Nam Cộng hòa trong Chính phủ Tổng thống Nguyễn Văn Thiệu từ tháng 11 năm 1967 đến đầu năm 1968.",
+      "years": [
+        1967,
+        1968
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Văn Trường",
+      "pageid": 2458979,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_Tr%C6%B0%E1%BB%9Dng",
+      "extract": "Nguyễn Văn Trường là nhà giáo và chính khách nổi tiếng người Việt Nam. Ông sinh năm 1930 tại Vĩnh Long; giáo sư tại Viện Đại học Huế; hai lần đảm trách chức vụ Tổng trưởng Bộ Văn hóa Giáo dục thời kỳ chuyển tiếp giữa Đệ Nhất và Đệ Nhị Cộng hòa. Ông là người tích cực vận động và đ",
+      "years": [
+        1966
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Văn Tâm (thủ tướng)",
+      "pageid": 493587,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_T%C3%A2m_(th%E1%BB%A7_t%C6%B0%E1%BB%9Bng)",
+      "extract": "Nguyễn Văn Tâm là Thủ tướng chính quyền Quốc gia Việt Nam dưới quyền Quốc trưởng Bảo Đại từ tháng 6 năm 1952 đến tháng 12 năm 1953. Ông là người Tây Ninh, nguyên đảng viên Chi bộ Pháp của Quốc tế Công nhân.",
+      "years": [
+        1952,
+        1953
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Ngô Trọng Hiếu",
+      "pageid": 19900222,
+      "url": "https://vi.wikipedia.org/wiki/Ng%C3%B4_Tr%E1%BB%8Dng_Hi%E1%BA%BFu",
+      "extract": "Ngô Trọng Hiếu là công chức, nhà ngoại giao và chính khách Việt Nam Cộng hòa, cựu Bộ trưởng Bộ Công dân vụ dưới thời Đệ Nhất Cộng hòa. Sau cuộc đảo chính ngày 1 tháng 11 năm 1963 lật đổ chế độ Ngô Đình Diệm, ông chạy trốn đến Đại sứ quán Philippines ở Sài Gòn xin tị nạn chính trị",
+      "years": [
+        1963,
+        1971,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Ngô Đình Luyện",
+      "pageid": 87885,
+      "url": "https://vi.wikipedia.org/wiki/Ng%C3%B4_%C4%90%C3%ACnh_Luy%E1%BB%87n",
+      "extract": "Ngô Đình Luyện là một luật sư và kỹ sư người Việt, sau là Đại sứ của Việt Nam Cộng hòa tại Anh Quốc đến năm 1959, Hà Lan (1958-1959), Bỉ (1958-1959), và Tunisia được bổ nhiệm bởi anh trai ông là Tổng thống Ngô Đình Diệm. Ông cũng là tỉnh trưởng Khu tự trị người Chăm.",
+      "years": [
+        1959,
+        1958,
+        1959,
+        1958,
+        1959
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Paul Nưr",
+      "pageid": 19815692,
+      "url": "https://vi.wikipedia.org/wiki/Paul_N%C6%B0r",
+      "extract": "Paul Nưr, là giáo viên, công chức, lãnh đạo người Thượng dân tộc Ba Na, từng giữ chức Tổng trưởng Bộ Phát triển Sắc tộc Việt Nam Cộng hòa từ năm 1967 đến năm 1971.",
+      "years": [
+        1967,
+        1971
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Phan Huy Quát",
+      "pageid": 128921,
+      "url": "https://vi.wikipedia.org/wiki/Phan_Huy_Qu%C3%A1t",
+      "extract": "Phan Huy Quát tự Châu Cử, quê quán Hà Tĩnh, là Thủ tướng Việt Nam Cộng hòa từ ngày 16 tháng 2 năm 1965 đến ngày 5 tháng 6 năm 1965. Phan Huy Quát đồng thời là thành viên Đại Việt Quốc dân Đảng và Tổng trưởng Quốc phòng Quốc gia Việt Nam. Sau Sự kiện 30 tháng 4 năm 1975, ông tổ ch",
+      "years": [
+        1965,
+        1965,
+        1975,
+        1979
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Phan Hòa Hiệp",
+      "pageid": 3196832,
+      "url": "https://vi.wikipedia.org/wiki/Phan_H%C3%B2a_Hi%E1%BB%87p",
+      "extract": "Phan Hòa Hiệp (1927–2013), nguyên là một tướng lĩnh Kỵ binh của Quân lực Việt Nam Cộng hòa, cấp bậc Chuẩn tướng. Ông xuất thân từ khóa đầu tiên tại trường Võ bị Địa phương do Quân đội Liên hiệp Pháp mở ra ở miền Trung Việt Nam. Ra trường, ông được chọn vào Binh chủng Thiết giáp. ",
+      "years": [
+        1973
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Phan Quang Đán",
+      "pageid": 59180,
+      "url": "https://vi.wikipedia.org/wiki/Phan_Quang_%C4%90%C3%A1n",
+      "extract": "Phan Quang Đán, còn biết đến là Phan Huy Đán là một bác sĩ, chính khách Việt Nam từ thập niên 1940 tới 1975. Ông là bác sĩ y khoa đào tạo từ Viện Đại học Harvard, Hoa Kỳ, có phòng mạch trên đường Nguyễn Thái Học, Sài Gòn và từng là giáo sư Trường Đại học Y khoa Sài Gòn. Vào cuối ",
+      "years": [
+        1940,
+        1975,
+        1960,
+        1970
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Phi đội Quyết Thắng",
+      "pageid": 19997261,
+      "url": "https://vi.wikipedia.org/wiki/Phi_%C4%91%E1%BB%99i_Quy%E1%BA%BFt_Th%E1%BA%AFng",
+      "extract": "Phi đội Quyết Thắng là một đơn vị thuộc lực lượng Không quân Nhân dân Việt Nam, được thành lập vào cuối tháng 4 năm 1975 với nhiệm vụ thực hiện cuộc không kích vào sân bay Tân Sơn Nhất. Đây được coi là \"mũi tiến công thứ 6\" trong Chiến dịch Hồ Chí Minh, góp phần đẩy sự sụp đổ của",
+      "years": [
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Phùng Chí Kiên",
+      "pageid": 66774,
+      "url": "https://vi.wikipedia.org/wiki/Ph%C3%B9ng_Ch%C3%AD_Ki%C3%AAn",
+      "extract": "Phùng Chí Kiên, là một nhà lãnh đạo quân sự và là chính trị gia người Việt Nam. Ông là vị tướng được truy phong đầu tiên của Quân đội nhân dân Việt Nam theo Sắc lệnh số 89/SL – Sắc lệnh phong tướng đầu tiên của Nhà nước – được ký bởi Chủ tịch Hồ Chí Minh ngày 23 tháng 9 năm 1947.",
+      "years": [
+        1947
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Phạm Duy Khiêm",
+      "pageid": 500907,
+      "url": "https://vi.wikipedia.org/wiki/Ph%E1%BA%A1m_Duy_Khi%C3%AAm",
+      "extract": "Phạm Duy Khiêm (1908–1974) là nhà giáo, nhà văn, cựu đại sứ Việt Nam Cộng hòa tại Pháp và tại UNESCO. Ông là con trai nhà văn Phạm Duy Tốn (1881–1924) và anh cả của nhạc sĩ Phạm Duy.",
+      "years": [
+        1974
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Phạm Kim Ngọc",
+      "pageid": 19831037,
+      "url": "https://vi.wikipedia.org/wiki/Ph%E1%BA%A1m_Kim_Ng%E1%BB%8Dc",
+      "extract": "Phạm Kim Ngọc là nhà kinh tế học Việt Nam Cộng hòa từng giữ chức Tổng trưởng Bộ Kinh tế Việt Nam Cộng hòa từ năm 1969 đến năm 1973. Ông là Tổng trưởng Kinh tế tại vị lâu nhất của đất nước. Ông di cư sang Mỹ từ sau sự kiện 30 tháng 4 năm 1975 và mất tại Thành phố Hồ Chí Minh, Việt",
+      "years": [
+        1969,
+        1973,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Phạm Văn Đổng",
+      "pageid": 3126547,
+      "url": "https://vi.wikipedia.org/wiki/Ph%E1%BA%A1m_V%C4%83n_%C4%90%E1%BB%95ng",
+      "extract": "Phạm Văn Đổng nguyên là một cựu tướng lĩnh của Quân lực Việt Nam Cộng hòa, cấp bậc Thiếu tướng. Ông xuất thân từ trường Võ bị do Quân đội Pháp mở ra ở vùng Đông bắc Bắc Kỳ với mục đích đào tạo người Việt trở thành sĩ quan để phục vụ trong Quân đội Thuộc địa. Mặc dù nguyên lai bin",
+      "years": [
+        1969,
+        1974
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Phạm Đăng Lâm",
+      "pageid": 19896985,
+      "url": "https://vi.wikipedia.org/wiki/Ph%E1%BA%A1m_%C4%90%C4%83ng_L%C3%A2m",
+      "extract": "Phạm Đăng Lâm là nhà ngoại giao người Việt Nam, cựu Ngoại trưởng dưới thời Thủ tướng Nguyễn Khánh và Trần Văn Hương. Về sau lên làm Phó Thủ tướng Việt Nam Cộng hòa dưới thời Thủ tướng Nguyễn Văn Lộc. Ông còn là đại sứ Việt Nam Cộng hòa cuối cùng tại Vương quốc Liên hiệp Anh. Ông ",
+      "years": [
+        1973
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "RVNS Trần Bình Trọng (HQ-5)",
+      "pageid": 3376530,
+      "url": "https://vi.wikipedia.org/wiki/RVNS_Tr%E1%BA%A7n_B%C3%ACnh_Tr%E1%BB%8Dng_(HQ-5)",
+      "extract": "Tuần dương hạm Trần Bình Trọng (HQ-5) là một tàu chiến thuộc biên chế của Hải quân Việt Nam Cộng Hòa. Tàu đã tham gia Hải chiến Hoàng Sa 1974 đụng độ với Trung Quốc và soái hạm chỉ huy trong trận này.",
+      "years": [
+        1974
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "RVNS Trần Khánh Dư (HQ-4)",
+      "pageid": 3376026,
+      "url": "https://vi.wikipedia.org/wiki/RVNS_Tr%E1%BA%A7n_Kh%C3%A1nh_D%C6%B0_(HQ-4)",
+      "extract": "Khu trục hạm Trần Khánh Dư (HQ-04) vốn là tàu chiến cũ được Hoa Kỳ viện trợ cho Việt Nam Cộng Hòa sử dụng, thuộc biên chế của Hải quân Việt Nam Cộng Hòa và được xem là chiến hạm lớn nhất của lực lượng này. Sau khi chính quyền Việt Nam Cộng Hòa sụp đổ năm 1975, tàu được Hải quân n",
+      "years": [
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sonya (lớp tàu quét mìn)",
+      "pageid": 1576700,
+      "url": "https://vi.wikipedia.org/wiki/Sonya_(l%E1%BB%9Bp_t%C3%A0u_qu%C3%A9t_m%C3%ACn)",
+      "extract": "Tàu quét mìn lớp Sonya là tên ký hiệu NATO của một lớp tàu quét mìn, thủy lôi do Liên Xô sản xuất từ năm 1971-1991 có tên gọi là Đề án 1265 Hồng Ngọc.",
+      "years": [
+        1971
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Súng ngắn Luger",
+      "pageid": 1520406,
+      "url": "https://vi.wikipedia.org/wiki/S%C3%BAng_ng%E1%BA%AFn_Luger",
+      "extract": "Pistole Parabellum hay Parabellum-Pistole, thường được gọi phổ biến với cái tên ngắn gọn là Luger hoặc Luger P08, là một dòng súng ngắn bán tự động vận hành bằng cấu trúc giật lùi, khóa nòng đòn bẩy khớp gối. Súng ngắn Luger được sản xuất với nhiều mẫu mã khác nhau bởi nhiều quốc",
+      "years": [
+        1949
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Súng trường M14",
+      "pageid": 1736962,
+      "url": "https://vi.wikipedia.org/wiki/S%C3%BAng_tr%C6%B0%E1%BB%9Dng_M14",
+      "extract": "Súng trường M14 có tên chính thức là United States Rifle, 7.62 mm, M14, là một khẩu súng trường bán tự động sử dụng loại đạn 7,62×51mm NATO của Mỹ. Nó từng là súng trường tiêu chuẩn của Mỹ từ năm 1959 đến 1970. M14 được sử dụng cho Lục quân Hoa Kỳ và Thủy quân lục chiến Hoa Kỳ và",
+      "years": [
+        1959,
+        1970,
+        1970
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sư đoàn 1 (Việt Nam)",
+      "pageid": 3225652,
+      "url": "https://vi.wikipedia.org/wiki/S%C6%B0_%C4%91o%C3%A0n_1_(Vi%E1%BB%87t_Nam)",
+      "extract": "Sư đoàn 1 là một sư đoàn bộ binh thuộc Quân đội nhân dân Việt Nam và Quân Giải phóng Miền Nam. Sư đoàn 1 tồn tại trong thời gian 9 năm từ 1965 đến 1974.",
+      "years": [
+        1965,
+        1974
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sư đoàn 3 (Việt Nam)",
+      "pageid": 124601,
+      "url": "https://vi.wikipedia.org/wiki/S%C6%B0_%C4%91o%C3%A0n_3_(Vi%E1%BB%87t_Nam)",
+      "extract": "Sư đoàn 3 là một sư đoàn bộ binh chính quy của Quân đội nhân dân Việt Nam. Trước đó, đây cũng là sư đoàn đầu tiên của Quân Giải phóng miền Nam Việt Nam, thành lập ngày 2 tháng 9 năm 1965. Sư đoàn đã tham gia trong Chiến tranh chống Mỹ cứu nước và Chiến tranh biên giới Việt–Trung ",
+      "years": [
+        1965,
+        1979
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sư đoàn 316 (Việt Nam)",
+      "pageid": 87560,
+      "url": "https://vi.wikipedia.org/wiki/S%C6%B0_%C4%91o%C3%A0n_316_(Vi%E1%BB%87t_Nam)",
+      "extract": "Sư đoàn 316, còn gọi là Sư đoàn Bông Lau, là sư đoàn chủ lực của Quân khu 2, Quân đội nhân dân Việt Nam. Sư đoàn được thành lập ngày 1 tháng 5 năm 1951 tại huyện Cao Lộc, tỉnh Lạng Sơn từ sau thắng lợi của Chiến dịch Biên giới, Sư đoàn trưởng đầu tiên là tướng Lê Quảng Ba, chính ",
+      "years": [
+        1951
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sư đoàn 330 (Việt Nam)",
+      "pageid": 14825787,
+      "url": "https://vi.wikipedia.org/wiki/S%C6%B0_%C4%91o%C3%A0n_330_(Vi%E1%BB%87t_Nam)",
+      "extract": "Sư đoàn bộ binh 330 là một sư đoàn chủ lực của Quân đội nhân dân Việt Nam, thuộc biên chế của Quân khu 9. Sư đoàn được thành lập ngày 21 tháng 9 năm 1976 nhằm đáp ứng yêu cầu phòng thủ biên giới Tây Nam. Trong biên chế của quân khu 9, sư đoàn 330 có chức năng là sư đoàn chiến thu",
+      "years": [
+        1976,
+        1954
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sư đoàn 395 (Việt Nam)",
+      "pageid": 843970,
+      "url": "https://vi.wikipedia.org/wiki/S%C6%B0_%C4%91o%C3%A0n_395_(Vi%E1%BB%87t_Nam)",
+      "extract": "Sư đoàn 395 là một sư đoàn bộ binh của Quân khu 3 Quân đội nhân dân Việt Nam, tiền thân là sư đoàn 325B của quân khu Tả ngạn thành lập ngày 26 tháng 12 năm 1974. Tại Đồi Ngô - Lục Nam – Bắc Giang ở giai đoạn cuối của cuộc chiến tranh chống Mỹ",
+      "years": [
+        1974
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sư đoàn 6 (Việt Nam)",
+      "pageid": 3201546,
+      "url": "https://vi.wikipedia.org/wiki/S%C6%B0_%C4%91o%C3%A0n_6_(Vi%E1%BB%87t_Nam)",
+      "extract": "Sư đoàn 6 là phiên hiệu một sư đoàn bộ binh của Quân Giải phóng miền Nam Việt Nam. Phiên hiệu sư đoàn này được sử dụng lần đầu vào tháng 12 năm 1965, trực thuộc Mặt trận Tây Nguyên, hoạt động đến mùa khô năm 1968 thì giải thể. Tháng 11 năm 1974, phiên hiệu sư đoàn được sử dụng lầ",
+      "years": [
+        1965,
+        1968,
+        1974,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sư đoàn 7 (Việt Nam)",
+      "pageid": 3198597,
+      "url": "https://vi.wikipedia.org/wiki/S%C6%B0_%C4%91o%C3%A0n_7_(Vi%E1%BB%87t_Nam)",
+      "extract": "Sư đoàn 7 hay Sư đoàn Chiến thắng là một sư đoàn bộ binh trực thuộc Quân khu 7. Sư đoàn 7 thành lập ngày 13/6/1966 tại Phước Long.",
+      "years": [
+        1966
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sư đoàn 9 (Việt Nam)",
+      "pageid": 1751774,
+      "url": "https://vi.wikipedia.org/wiki/S%C6%B0_%C4%91o%C3%A0n_9_(Vi%E1%BB%87t_Nam)",
+      "extract": "Sư đoàn 9 thuộc Quân đoàn 34, Quân đội nhân dân Việt Nam thành lập ngày 2 tháng 9 năm 1965 tại căn cứ Suối Nhung, tỉnh Phước Thành miền Đông Nam Bộ trên cơ sở hai trung đoàn Q761 và Q762.",
+      "years": [
+        1965
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sư đoàn 968 (Việt Nam)",
+      "pageid": 288942,
+      "url": "https://vi.wikipedia.org/wiki/S%C6%B0_%C4%91o%C3%A0n_968_(Vi%E1%BB%87t_Nam)",
+      "extract": "Sư đoàn 968 là một sư đoàn bộ binh của Quân đội nhân dân Việt Nam, được thành lập ngày 28 tháng 6 năm 1968 với nhiệm vụ ban đầu là bảo vệ tuyến hành lang phía tây đường mòn Hồ Chí Minh trong thời kỳ kháng chiến chống Mỹ cứu nước.",
+      "years": [
+        1968
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sư đoàn Không quân 371 (Việt Nam)",
+      "pageid": 1207034,
+      "url": "https://vi.wikipedia.org/wiki/S%C6%B0_%C4%91o%C3%A0n_Kh%C3%B4ng_qu%C3%A2n_371_(Vi%E1%BB%87t_Nam)",
+      "extract": "Sư đoàn Không quân 371 là sư đoàn đầu tiên của Không quân Nhân dân Việt Nam, thành lập ngày 24 tháng 3 năm 1967. Sư đoàn được giao nhiệm vụ bảo vệ vùng trời, vùng biển và đất liền miền Bắc Việt Nam. Năm 1982, Sư đoàn Không quân 371 được Nhà nước Việt Nam tuyên dương danh hiệu Anh",
+      "years": [
+        1967
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sư đoàn Phòng không 367 (Việt Nam)",
+      "pageid": 19976681,
+      "url": "https://vi.wikipedia.org/wiki/S%C6%B0_%C4%91o%C3%A0n_Ph%C3%B2ng_kh%C3%B4ng_367_(Vi%E1%BB%87t_Nam)",
+      "extract": "Sư đoàn phòng không 367 là một sư đoàn phòng không thuộc Quân chủng Phòng không - Không quân, tiền thân là Trung đoàn pháo cao xạ 367 được thành lập ngày 01/4/1953 tại khu rừng xã Bộc Nhiêu, huyện Định Hóa, tỉnh Thái Nguyên. Hiện tại sư đoàn có nhiệm vụ bảo vệ khu vực không phận ",
+      "years": [
+        1953
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Thủ tướng Việt Nam Cộng hòa",
+      "pageid": 505559,
+      "url": "https://vi.wikipedia.org/wiki/Th%E1%BB%A7_t%C6%B0%E1%BB%9Bng_Vi%E1%BB%87t_Nam_C%E1%BB%99ng_h%C3%B2a",
+      "extract": "Thủ tướng Việt Nam Cộng hòa là chức vụ đứng đầu Chính phủ của ngành hành pháp trong chính quyền Việt Nam Cộng hòa thời Đệ nhị Cộng hòa. Tiền thân của chức vụ này là chức vị Thủ tướng Quốc gia Việt Nam, tuy nhiên suốt thời kỳ Đệ Nhất Cộng hòa, chức vụ này không được thành lập. Sau",
+      "years": [
+        1963,
+        1963,
+        1965,
+        1967
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trung tâm Huấn luyện Hải quân Nha Trang",
+      "pageid": 188090,
+      "url": "https://vi.wikipedia.org/wiki/Trung_t%C3%A2m_Hu%E1%BA%A5n_luy%E1%BB%87n_H%E1%BA%A3i_qu%C3%A2n_Nha_Trang",
+      "extract": "Trung tâm Huấn luyện Hải quân Nha Trang là một cơ sở đào tạo thủy binh 3 cấp: sĩ quan, hạ sĩ quan và thủy thủ của Hải quân Việt Nam Cộng hòa và cũng được gọi là Trường Sĩ quan Hải quân tọa lạc tại đường Duy Tân, Nha Trang, chính thức khai giảng từ tháng 8 năm 1952 nhưng phải tới ",
+      "years": [
+        1952,
+        1955
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trần Chánh Thành",
+      "pageid": 19834485,
+      "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%A7n_Ch%C3%A1nh_Th%C3%A0nh",
+      "extract": "Trần Chánh Thành là nhà ngoại giao và chính khách Việt Nam Cộng hòa, từng giữ chức Bộ trưởng tại Phủ Thủ tướng Quốc gia Việt Nam dưới thời Thủ tướng Ngô Đình Diệm từ năm 1954 cho đến năm 1955. Ông đóng vai trò quan trọng với tư cách là Tổng trưởng Bộ Thông tin, góp phần vào việc ",
+      "years": [
+        1954,
+        1955,
+        1955
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trần Ngọc Ninh",
+      "pageid": 2456354,
+      "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%A7n_Ng%E1%BB%8Dc_Ninh",
+      "extract": "Trần Ngọc Ninh là một nhà y khoa và nhà văn hoá người Việt, ông là Tổng trưởng Văn hoá Xã hội, đặc trách Giáo dục trong nội các chính phủ Việt Nam Cộng Hoà (1966-1967).",
+      "years": [
+        1966,
+        1967
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trần Thanh Phong",
+      "pageid": 810831,
+      "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%A7n_Thanh_Phong",
+      "extract": "Trần Thanh Phong (1926–1972) nguyên là Thiếu tướng Bộ binh của Quân lực Việt Nam Cộng hòa, tử nạn được truy thăng Trung tướng. Ông xuất thân từ trường Võ bị Quốc gia được mở ra ở miền Trung Việt Nam. Trong thời gian phục vụ trong Quân đội, ông được giao cho nhiều trọng trách ở nh",
+      "years": [
+        1972,
+        1972
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trần Thiện Khiêm",
+      "pageid": 483496,
+      "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%A7n_Thi%E1%BB%87n_Khi%C3%AAm",
+      "extract": "Trần Thiện Khiêm (1925-2021) nguyên là một tướng lĩnh Bộ binh của Quân lực Việt Nam Cộng hòa, cấp bậc Đại tướng. Ông xuất thân từ khóa đầu tiên ở trường Võ bị Liên quân Viễn Đông do Quân đội Thuộc địa Pháp mở ra tại Cao nguyên Trung phần Việt Nam. Mặc dù chuyên môn quân sự của ôn",
+      "years": [
+        1963,
+        1964,
+        1962
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trần Văn Hương",
+      "pageid": 17938,
+      "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%A7n_V%C4%83n_H%C6%B0%C6%A1ng",
+      "extract": "Trần Văn Hương là một chính khách Việt Nam Cộng hòa, từng là Thủ tướng, Phó Tổng thống (1971–1975) và cuối cùng là Tổng thống thứ ba của Việt Nam Cộng hoà trong vòng bảy ngày trước khi Sài Gòn thất thủ.",
+      "years": [
+        1971,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trần Văn Lắm",
+      "pageid": 424021,
+      "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%A7n_V%C4%83n_L%E1%BA%AFm",
+      "extract": "Trần Văn Lắm là Ngoại trưởng Việt Nam Cộng hòa, từ năm 1969 đến năm 1973, Chủ tịch Thượng Nghị viện VNCH từ năm 1973 đến năm 1975.",
+      "years": [
+        1969,
+        1973,
+        1973,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trần Văn Minh (lục quân)",
+      "pageid": 1436985,
+      "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%A7n_V%C4%83n_Minh_(l%E1%BB%A5c_qu%C3%A2n)",
+      "extract": "Trần Văn Minh (1923-2009) nguyên là một cựu tướng lĩnh Bộ binh của Quân lực Việt Nam Cộng hòa, cấp bậc Trung tướng. Ông xuất thân từ trường Võ bị do Chính quyền thuộc địa Pháp mở ra tại miền Bắc Việt Nam với mục đích đào tạo sĩ quan người Việt để phục vụ cho Quân đội thuộc địa Ph",
+      "years": [
+        1963,
+        1967
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trần Văn Phấn",
+      "pageid": 19942367,
+      "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%A7n_V%C4%83n_Ph%E1%BA%A5n",
+      "extract": "Trần Văn Phấn là cựu sĩ quan Hải quân Việt Nam Cộng hòa, cấp bậc Đại tá Hải quân. Ông từng là Tư lệnh Hải quân Việt Nam Cộng hòa từ ngày 26 tháng 4 năm 1965 đến cuối tháng 9 năm 1966.",
+      "years": [
+        1965,
+        1966
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trần Văn Đôn",
+      "pageid": 128850,
+      "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%A7n_V%C4%83n_%C4%90%C3%B4n",
+      "extract": "Trần Văn Đôn (1917-1998) nguyên là một cựu tướng lĩnh của Quân lực Việt Nam Cộng hòa, cấp bậc Trung tướng. Ông xuất thân từ trường Sĩ quan Trừ bị ở Pháp, sau đó được thụ huấn tiếp ở trường Võ bị của Quân đội thuộc địa Pháp mở ra ở miền Bắc Việt Nam. Ông còn là một cựu chính khách",
+      "years": [
+        1963,
+        1967,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Turya (lớp tàu phóng lôi)",
+      "pageid": 1547874,
+      "url": "https://vi.wikipedia.org/wiki/Turya_(l%E1%BB%9Bp_t%C3%A0u_ph%C3%B3ng_l%C3%B4i)",
+      "extract": "Tàu phóng lôi lớp Turya là tên gọi của NATO cho loại tàu phóng lôi cánh ngầm cao tốc lớp T-68 thuộc đề án 206M Shtorm do Liên Xô nghiên cứu, thiết kế và phát triển dựa trên Tàu phóng lôi lớp Shershen vào những năm 1970 của thế kỉ 20.",
+      "years": [
+        1970
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Tàu tuần tiễu lớp SO-1",
+      "pageid": 2263801,
+      "url": "https://vi.wikipedia.org/wiki/T%C3%A0u_tu%E1%BA%A7n_ti%E1%BB%85u_l%E1%BB%9Bp_SO-1",
+      "extract": "Tàu tuần tiễu săn ngầm Đề án 201 là một loại tàu tuần tra kiêm chống ngầm do Liên Xô thiết kế và sản xuất, được đưa vào phục vụ trong Hải quân Liên Xô từ 1955. Tàu có 3 biến thể gồm phiên bản nguyên mẫu Đề án 201 sản xuất từ năm 1955-1958, phiên bản hiện đại hóa Đề án 201M và 201",
+      "years": [
+        1955,
+        1955,
+        1958,
+        1960
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Tôn Thất Niệm",
+      "pageid": 19848567,
+      "url": "https://vi.wikipedia.org/wiki/T%C3%B4n_Th%E1%BA%A5t_Ni%E1%BB%87m",
+      "extract": "Tôn Thất Niệm là bác sĩ và chính khách người Việt Nam, cựu Thượng nghị sĩ thời Đệ Nhị Cộng hòa và từng giữ chức Tổng trưởng Bộ Y tế Việt Nam Cộng hòa vào tháng 4 năm 1975.",
+      "years": [
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Tôn Thất Thiện",
+      "pageid": 2459190,
+      "url": "https://vi.wikipedia.org/wiki/T%C3%B4n_Th%E1%BA%A5t_Thi%E1%BB%87n",
+      "extract": "Tôn Thất Thiện là một nhà dân tộc chủ nghĩa Việt Nam thời hậu Thế chiến II. Ông là một nhân vật đặc biệt khi từng phục vụ và tiếp cận hai nhà lãnh đạo quan trọng của Việt Nam hậu Thế chiến: Chủ tịch Hồ Chí Minh giai đoạn 1945 – 1946 và Thủ tướng/Tổng thống Ngô Đình Diệm các giai ",
+      "years": [
+        1945,
+        1946,
+        1954,
+        1955,
+        1956,
+        1959,
+        1963
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Tôn Thất Trình",
+      "pageid": 489632,
+      "url": "https://vi.wikipedia.org/wiki/T%C3%B4n_Th%E1%BA%A5t_Tr%C3%ACnh",
+      "extract": "Giáo sư Tôn thất Trình thuộc hoàng tộc nhà Nguyễn Phước. Ông nội nguyên là tổng đốc tỉnh Thanh Hóa, về hưu được phong là Hiệp Tá Đại Học Sĩ, tước Phúc Thạnh Nam, cư ngụ quê vợ dòng họ \"Lê Khắc\" làng Văn Xá, huyện Hương Điền, Huế. Cha học ban tú tài Triết tại trường Albert Sarraut",
+      "years": [
+        1957
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Tôn Thất Đính",
+      "pageid": 1247459,
+      "url": "https://vi.wikipedia.org/wiki/T%C3%B4n_Th%E1%BA%A5t_%C4%90%C3%ADnh",
+      "extract": "Tôn Thất Đính (1926–2013) nguyên là một cựu tướng lĩnh Bộ binh của Quân lực Việt Nam Cộng hòa, cấp bậc Trung tướng. Ông xuất thân từ trường Võ bị do Chính phủ Quốc gia Việt Nam mở ra ở miền Trung Việt Nam, được sự cố vấn và hỗ trợ huấn luyện của Quân đội Pháp. Ông cũng là một Ngh",
+      "years": [
+        1963
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Vũ Quốc Thúc",
+      "pageid": 1952631,
+      "url": "https://vi.wikipedia.org/wiki/V%C5%A9_Qu%E1%BB%91c_Th%C3%BAc",
+      "extract": "Vũ Quốc Thúc là giáo sư, nhà kinh tế học và chính khách Việt Nam Cộng hòa. Ông được xem là người góp phần quan trọng trong việc đào tạo môn kinh tế học tại trường Đại học Luật khoa và Trường Hành chính Quốc gia Việt Nam Cộng hòa, đồng tác giả của \"Kế hoạch Lilienthal – Vũ Quốc Th",
+      "years": [
+        1955,
+        1956
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Vũ Văn Mẫu",
+      "pageid": 55038,
+      "url": "https://vi.wikipedia.org/wiki/V%C5%A9_V%C4%83n_M%E1%BA%ABu",
+      "extract": "Vũ Văn Mẫu là học giả lớn về Luật Việt Nam, chính trị gia nổi tiếng trước năm 1975 ở Sài Gòn. Ông từng là Thượng Nghị sĩ trong Liên danh Hoa Sen, Khối Dân tộc, từng giữ chức vụ Bộ trưởng Ngoại giao rồi làm \"Thủ tướng 1 ngày\" của Việt Nam Cộng hòa. Ngoài ra ông còn là Thẩm phán Tò",
+      "years": [
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Vũ Văn Thái (nhà ngoại giao)",
+      "pageid": 19879333,
+      "url": "https://vi.wikipedia.org/wiki/V%C5%A9_V%C4%83n_Th%C3%A1i_(nh%C3%A0_ngo%E1%BA%A1i_giao)",
+      "extract": "Vũ Văn Thái là kỹ sư và nhà kinh tế người Việt Nam, nguyên Đại sứ Việt Nam Cộng hòa tại Hoa Kỳ từ năm 1965 đến năm 1966.",
+      "years": [
+        1965,
+        1966
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Yevgenya (lớp tàu quét mìn)",
+      "pageid": 2263741,
+      "url": "https://vi.wikipedia.org/wiki/Yevgenya_(l%E1%BB%9Bp_t%C3%A0u_qu%C3%A9t_m%C3%ACn)",
+      "extract": "Tàu quét mìn lớp Korund là loại tàu quét mìn gần bờ cỡ nhỏ do Liên Xô thiết kế và chế tạo từ năm 1967-1980. Phía Xô Viết gọi mẫu tàu này dưới cái tên thiết kế Đề án 1258 Korund. NATO gọi nó là Yevgenya.",
+      "years": [
+        1967
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Yurka (lớp tàu quét mìn)",
+      "pageid": 2263692,
+      "url": "https://vi.wikipedia.org/wiki/Yurka_(l%E1%BB%9Bp_t%C3%A0u_qu%C3%A9t_m%C3%ACn)",
+      "extract": "Tàu quét mìn lớp Avkvamarin, tên hiệu của NATO là Yurka /Natya, là loại tàu quét mìn do Liên Xô thiết kế và sản xuất trong giai đoạn 1963 và 1970.",
+      "years": [
+        1963,
+        1970
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    }
+  ]
+}

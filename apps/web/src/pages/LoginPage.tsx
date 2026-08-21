@@ -6,7 +6,7 @@ import { authApi } from "@/lib/services/api";
 import { apiUrl } from "@/lib/api/base";
 import { cn } from "@/lib/utils/cn";
 import type { User as AuthUser } from "@/types";
-import { VietnamMap, PROVINCES_DATA } from "@/components/ui/VietnamMap";
+import { VietnamMap, PROVINCES_DATA } from "@/components/UI/VietnamMap";
 import { LogIn, Loader2, Mail, Lock, User, Sparkles, BookOpen, ShieldCheck, History, ArrowRight, Check, Eye, EyeOff } from "lucide-react";
 
 /* ========================================

@@ -9,7 +9,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Message, Citation } from "@/types";
 import { LiveThinkingPanel } from "@/components/Chat/LiveThinkingPanel";
-import { PROVINCES_DATA } from "@/components/ui/VietnamMap";
+import { PROVINCES_DATA } from "@/components/UI/VietnamMap";
 import { normalizeMarkdownTables } from "@/lib/utils/markdown";
 
 /* ========================================
@@ -150,7 +150,7 @@ function MessageActions({
     <div className="flex items-center gap-1">
       <button
         onClick={handleCopy}
-        className="p-1.5 rounded-md transition-colors hover:bg-stone-100"
+        className="p-1.5 rounded-md transition-colors hover:bg-surface-soft"
         title="Sao chép"
         style={{ background: "none", border: "none", cursor: "pointer", color: copied ? "var(--success)" : "var(--soft)" }}
       >
@@ -158,7 +158,7 @@ function MessageActions({
       </button>
       <button
         onClick={() => setVote(vote === "like" ? null : "like")}
-        className="p-1.5 rounded-md transition-colors hover:bg-stone-100"
+        className="p-1.5 rounded-md transition-colors hover:bg-surface-soft"
         title="Thích"
         style={{
           background: "none",
@@ -171,7 +171,7 @@ function MessageActions({
       </button>
       <button
         onClick={() => setVote(vote === "dislike" ? null : "dislike")}
-        className="p-1.5 rounded-md transition-colors hover:bg-stone-100"
+        className="p-1.5 rounded-md transition-colors hover:bg-surface-soft"
         title="Không thích"
         style={{
           background: "none",
@@ -185,7 +185,7 @@ function MessageActions({
       {onRegenerate && (
         <button
           onClick={onRegenerate}
-          className="p-1.5 rounded-md transition-colors hover:bg-stone-100"
+          className="p-1.5 rounded-md transition-colors hover:bg-surface-soft"
           title="Tái tạo"
           style={{ background: "none", border: "none", cursor: "pointer", color: "var(--soft)" }}
         >
@@ -194,7 +194,7 @@ function MessageActions({
       )}
       <button
         onClick={handleShare}
-        className="p-1.5 rounded-md transition-colors hover:bg-stone-100"
+        className="p-1.5 rounded-md transition-colors hover:bg-surface-soft"
         title="Chia sẻ"
         style={{ background: "none", border: "none", cursor: "pointer", color: "var(--soft)" }}
       >
@@ -287,35 +287,16 @@ function CitationCard({ citation, index, messageId }: { citation: Citation; inde
       target="_blank"
       rel="noopener noreferrer"
       title={tooltipText}
-      className="inline-flex items-center gap-1.5 group"
+      className="citation-card inline-flex items-center gap-1.5 group"
       style={{
-        padding: "4px 10px 4px 7px",
+        padding: "4px 10px 4px 6px",
         borderRadius: 20,
-        border: "1px solid var(--hairline-soft)",
-        backgroundColor: "var(--surface-card)",
         textDecoration: "none",
-        transition: "all 0.3s ease",
         maxWidth: 280,
-      }}
-      onMouseEnter={e => {
-        (e.currentTarget as HTMLElement).style.borderColor = "var(--coral)";
-        (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(204,120,92,0.06)";
-      }}
-      onMouseLeave={e => {
-        (e.currentTarget as HTMLElement).style.borderColor = "var(--hairline-soft)";
-        (e.currentTarget as HTMLElement).style.backgroundColor = "var(--surface-card)";
       }}
     >
       {/* Index badge */}
-      <span
-        className="flex-shrink-0 flex items-center justify-center font-semibold"
-        style={{
-          width: 16, height: 16, borderRadius: "50%",
-          backgroundColor: "var(--surface-soft)",
-          color: "var(--soft)",
-          fontSize: 9,
-        }}
-      >
+      <span className="citation-badge" style={{ width: 17, height: 17, fontSize: 9.5 }}>
         {index}
       </span>
 
@@ -332,7 +313,7 @@ function CitationCard({ citation, index, messageId }: { citation: Citation; inde
 
       {/* Title */}
       <span
-        className="truncate group-hover:text-[#cc785c] transition-colors"
+        className="truncate group-hover:text-coral transition-colors"
         style={{ fontSize: 11.5, fontWeight: 500, color: "var(--body-strong)", lineHeight: 1.3 }}
       >
         {displayTitle}
@@ -438,7 +419,7 @@ function WelcomeGreeting() {
       {/* Title */}
       <div className="space-y-3">
         <h2
-          className="font-serif tracking-tight text-stone-900 dark:text-stone-100"
+          className="font-serif tracking-tight text-ink"
           style={{
             fontFamily: "var(--font-display)",
             fontSize: "clamp(2.5rem, 5vw, 3.5rem)",
@@ -446,16 +427,16 @@ function WelcomeGreeting() {
             lineHeight: 1.15,
           }}
         >
-          Chào <span className="text-[#cc785c] font-medium">{user?.username || "bạn nghiên cứu"}</span>,
+          Chào <span className="text-coral font-medium">{user?.username || "bạn nghiên cứu"}</span>,
         </h2>
         <p
-          className="font-sans font-light tracking-wide text-stone-600 dark:text-stone-400 max-w-[540px] mx-auto"
+          className="font-sans font-light tracking-wide text-muted max-w-[540px] mx-auto"
           style={{
             fontSize: "clamp(16px, 3.5vw, 18.5px)",
             lineHeight: 1.6,
           }}
         >
-          Tôi là trợ lý ảo <span className="font-medium text-stone-800 dark:text-stone-200">HistoriAI</span>. Hôm nay bạn muốn tìm hiểu sự kiện lịch sử nào?
+          Tôi là trợ lý ảo <span className="font-medium text-body-strong">HistoriAI</span>. Hôm nay bạn muốn tìm hiểu sự kiện lịch sử nào?
         </p>
       </div>
     </div>
@@ -491,30 +472,30 @@ function WelcomeSuggestions({ onSuggestion }: { onSuggestion: (text: string) => 
             <button
               key={idx}
               onClick={() => onSuggestion(item.text)}
-              className="group relative flex flex-col justify-between p-6 text-left transition-all duration-300 bg-gradient-to-br from-white/90 to-[#fcfaf7]/90 dark:from-[#1c1a17]/90 dark:to-[#161513]/90 backdrop-blur-md border border-[#e8dfcb]/60 dark:border-stone-800/80 rounded-2xl hover:from-[#fdfcfb] hover:to-[#fcfaf7] dark:hover:from-[#201d1a] dark:hover:to-[#1a1917] hover:border-[#cc785c]/40 dark:hover:border-[#cc785c]/40 hover:shadow-[0_12px_30px_rgba(204,120,92,0.06)] hover:-translate-y-1 hover:scale-[1.01] h-40 cursor-pointer overflow-hidden shadow-sm"
+              className="group relative flex flex-col justify-between p-6 text-left transition-all duration-300 bg-gradient-to-br from-surface-input/90 to-canvas/90 dark:from-surface-strong/90 dark:to-surface-card/90 backdrop-blur-md border border-hairline/60 rounded-2xl hover:border-coral/40 hover:shadow-[0_12px_30px_rgba(204,120,92,0.06)] hover:-translate-y-1 hover:scale-[1.01] h-40 cursor-pointer overflow-hidden shadow-sm"
             >
               {/* Subtle top light reflection glow effect */}
-              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#cc785c]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-coral/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
               {/* Top Row - Badge & Index */}
               <div className="flex items-center justify-between w-full">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100/60 dark:bg-stone-800/60 border border-stone-200/30 dark:border-stone-700/30">
-                  <Icon size={12} className="text-[#cc785c]" />
-                  <span className="text-[10px] font-mono tracking-wider text-stone-500 dark:text-stone-400 uppercase font-medium">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-soft/60 border border-hairline/40">
+                  <Icon size={12} className="text-coral" />
+                  <span className="text-[10px] font-mono tracking-wider text-muted uppercase font-medium">
                     {item.tag}
                   </span>
                 </div>
-                <span className="text-[11px] font-mono text-[#cc785c]/50 group-hover:text-[#cc785c] transition-colors font-semibold">
+                <span className="text-[11px] font-mono text-coral/50 group-hover:text-coral transition-colors font-semibold">
                   0{idx + 1}
                 </span>
               </div>
 
               {/* Bottom Row - Text & Accent Arrow */}
               <div className="flex items-end justify-between w-full mt-4">
-                <span className="text-[14.5px] font-sans font-light leading-relaxed text-stone-700 dark:text-stone-300 group-hover:text-stone-900 dark:group-hover:text-stone-100 transition-colors pr-3">
+                <span className="text-[14.5px] font-sans font-light leading-relaxed text-body group-hover:text-ink transition-colors pr-3">
                   {item.text}
                 </span>
-                <span className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full bg-stone-100/80 dark:bg-stone-800/80 text-stone-500 border border-stone-200/40 dark:border-stone-700/40 group-hover:bg-[#cc785c] group-hover:text-white group-hover:border-[#cc785c] transition-all duration-300 shadow-sm">
+                <span className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full bg-surface-soft/80 text-muted border border-hairline/40 group-hover:bg-coral group-hover:text-on-primary group-hover:border-coral transition-all duration-300 shadow-sm">
                   <ChevronRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
                 </span>
               </div>
@@ -758,15 +739,15 @@ function MessageRow({
                     );
                   },
                   table: ({ children }) => (
-                    <div className="overflow-x-auto my-4 max-w-full rounded-xl border border-stone-200 select-text">
-                      <table className="min-w-full font-serif text-[13px] text-stone-800 border-t-2 border-b-2 border-stone-800 border-collapse">
+                    <div className="overflow-x-auto my-4 max-w-full rounded-xl border border-hairline select-text">
+                      <table className="min-w-full font-serif text-body-sm text-body-strong border-t-2 border-b-2 border-ink/60 border-collapse">
                         {children}
                       </table>
                     </div>
                   ),
-                  thead: ({ children }) => <thead className="border-b border-stone-800 bg-stone-50/50">{children}</thead>,
-                  th: ({ children }) => <th className="py-2 px-3 font-bold text-stone-950 text-left">{children}</th>,
-                  td: ({ children }) => <td className="py-2 px-3 border-b border-stone-100">{children}</td>,
+                  thead: ({ children }) => <thead className="border-b border-ink/40 bg-surface-soft/50">{children}</thead>,
+                  th: ({ children }) => <th className="py-2 px-3 font-bold text-ink text-left">{children}</th>,
+                  td: ({ children }) => <td className="py-2 px-3 border-b border-hairline-soft">{children}</td>,
                 }}
               >
                 {normalizeMarkdownTables(formatCitationsInText(message.content || "", message.citations, citationMap))}
@@ -958,22 +939,22 @@ const InputBar = memo(function InputBar({
       {/* Attached File Preview Tag */}
       {attachedFile && (
         <div className="w-full mb-3 animate-fade-in text-left">
-          <div className="inline-flex items-center gap-2 rounded-lg bg-[#f5f1ea] px-3 py-1.5 text-[12px] text-[#6f675d] border border-[#e7e1d8] shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-lg bg-surface-soft px-3 py-1.5 text-xs text-body border border-hairline shadow-sm">
             <span className="font-semibold truncate max-w-[240px]">📄 {attachedFile.name}</span>
             {uploadingFile ? (
               <div className="flex items-center gap-1.5 ml-1">
-                <span className="w-3 h-3 rounded-full border-2 border-[var(--coral)] border-t-transparent animate-spin" />
-                <span className="text-[11px] text-[#8a8175]">Đang tải lên...</span>
+                <span className="w-3 h-3 rounded-full border-2 border-coral border-t-transparent animate-spin" />
+                <span className="text-[11px] text-muted">Đang tải lên...</span>
               </div>
             ) : uploadSuccess ? (
-              <span className="text-[11px] font-bold text-[#5db872] ml-1 flex items-center gap-0.5">
+              <span className="text-[11px] font-bold text-success ml-1 flex items-center gap-0.5">
                 ✓ Đã nạp tri thức
               </span>
             ) : (
               <button
                 type="button"
                 onClick={() => setAttachedFile(null)}
-                className="text-stone-400 hover:text-stone-600 font-bold ml-1 text-[13px] border-none bg-transparent cursor-pointer"
+                className="text-soft hover:text-body-strong font-bold ml-1 text-[13px] border-none bg-transparent cursor-pointer"
               >
                 ×
               </button>
@@ -982,7 +963,7 @@ const InputBar = memo(function InputBar({
         </div>
       )}
 
-      <div className="flex min-h-[56px] items-end gap-2.5 rounded-[28px] border border-[#e7e1d8] bg-white px-4 py-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] relative">
+      <div className="flex min-h-[56px] items-end gap-2.5 rounded-[28px] border border-hairline bg-surface-input px-4 py-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] relative transition-colors focus-within:border-coral/60 focus-within:shadow-[0_2px_16px_rgba(204,120,92,0.1)]">
         {/* Hidden File input */}
         <input
           type="file"
@@ -996,7 +977,7 @@ const InputBar = memo(function InputBar({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#6f675d] hover:bg-[#f5f1ea] transition-colors mb-0.5 cursor-pointer"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-soft hover:text-body-strong transition-colors mb-0.5 cursor-pointer"
           title="Đính kèm tài liệu"
           aria-label="Đính kèm tài liệu"
         >
@@ -1014,7 +995,7 @@ const InputBar = memo(function InputBar({
           disabled={disabled || isKeyMissing}
           rows={1}
           spellCheck={false}
-          className="max-h-[120px] min-h-9 flex-1 resize-none bg-transparent px-1 py-1.5 text-[15px] leading-5 text-[#2d2a26] outline-none placeholder:text-[#aaa39a] focus:outline-none focus:ring-0 focus:border-none"
+          className="max-h-[120px] min-h-9 flex-1 resize-none bg-transparent px-1 py-1.5 text-[15px] leading-5 text-body-strong outline-none placeholder:text-soft focus:outline-none focus:ring-0 focus:border-none"
           style={{ border: 'none', boxShadow: 'none', outline: 'none' }}
         />
 
@@ -1036,13 +1017,13 @@ const InputBar = memo(function InputBar({
           >
             {isKeyMissing ? (
               <>
-                <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+                <span className="w-1.5 h-1.5 rounded-full bg-error" />
                 <span className="font-semibold uppercase tracking-wider text-[10px]">No Key</span>
                 <ChevronDown size={10} className="opacity-60" />
               </>
             ) : (
               <>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#5db872] animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                 <span className="font-normal opacity-90 truncate max-w-[80px]">
                   {activeModel.split("/").pop()}
                 </span>
@@ -1076,7 +1057,7 @@ const InputBar = memo(function InputBar({
                       setShowModelDropdown(false);
                       window.dispatchEvent(new CustomEvent("open_settings", { detail: { tab: "ai_api" } }));
                     }}
-                    className="text-[11px] text-[#cc785c] hover:underline flex items-center gap-1.5 border-0 bg-transparent cursor-pointer font-semibold transition-colors"
+                    className="text-[11px] text-coral hover:underline flex items-center gap-1.5 border-0 bg-transparent cursor-pointer font-semibold transition-colors"
                   >
                     <Settings size={12} /> Thiết lập API
                   </button>
@@ -1149,7 +1130,7 @@ const InputBar = memo(function InputBar({
                   return (
                     <>
                       {/* Provider Tabs */}
-                      <div className="flex gap-1 p-1 bg-surface-soft dark:bg-stone-800/40 rounded-xl border border-hairline/40">
+                      <div className="flex gap-1 p-1 bg-surface-soft rounded-xl border border-hairline/40">
                         {activeProviders.map((p) => {
                           const PIcon = p.icon;
                           const isSelected = targetProviderId === p.id;
@@ -1164,11 +1145,11 @@ const InputBar = memo(function InputBar({
                               className={cn(
                                 "flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[12px] font-medium transition-all duration-200 cursor-pointer border-0",
                                 isSelected
-                                  ? "bg-white dark:bg-stone-700 text-stone-900 dark:text-stone-100 shadow-[0_1px_3px_rgba(0,0,0,0.06)] font-semibold"
+                                  ? "bg-surface-input text-ink shadow-[0_1px_3px_rgba(0,0,0,0.06)] font-semibold"
                                   : "text-muted hover:text-ink bg-transparent"
                               )}
                             >
-                              <PIcon size={13} className={isSelected ? "text-[#cc785c]" : "text-muted"} />
+                              <PIcon size={13} className={isSelected ? "text-coral" : "text-muted"} />
                               <span>{p.name}</span>
                             </button>
                           );
@@ -1183,7 +1164,7 @@ const InputBar = memo(function InputBar({
                           value={modelSearchQuery}
                           onChange={(e) => setModelSearchQuery(e.target.value)}
                           placeholder={`Tìm kiếm mô hình ${prov.name}...`}
-                          className="w-full bg-surface-soft border border-hairline/80 rounded-xl pl-9 pr-8 py-2 text-[12.5px] placeholder:text-muted focus:outline-none focus:border-[#cc785c]/60 text-ink font-sans"
+                          className="w-full bg-surface-soft border border-hairline/80 rounded-xl pl-9 pr-8 py-2 text-body-sm placeholder:text-muted focus:outline-none focus:border-coral/60 text-ink font-sans"
                         />
                         {modelSearchQuery && (
                           <button
@@ -1226,9 +1207,9 @@ const InputBar = memo(function InputBar({
                                   setShowModelDropdown(false);
                                 }}
                                 className={cn(
-                                  "w-full text-left px-3 py-2 rounded-xl text-[12.5px] transition-all duration-150 border border-transparent cursor-pointer bg-transparent leading-normal flex items-center justify-between gap-2",
+                                  "w-full text-left px-3 py-2 rounded-xl text-body-sm transition-all duration-150 border border-transparent cursor-pointer bg-transparent leading-normal flex items-center justify-between gap-2",
                                   isCurrentModel
-                                    ? "bg-[#cc785c]/10 dark:bg-[#cc785c]/15 text-[#cc785c] font-semibold border-[#cc785c]/25"
+                                    ? "bg-coral/10 text-coral font-semibold border-coral/25"
                                     : "text-ink hover:bg-surface-strong hover:text-ink/90"
                                 )}
                                 title={modelName}
@@ -1237,17 +1218,17 @@ const InputBar = memo(function InputBar({
                                   {displayPrefix && (
                                     <span className={cn(
                                       "text-[8.5px] uppercase tracking-wider font-semibold opacity-70 block w-full truncate",
-                                      isCurrentModel ? "text-[#cc785c]/80" : "text-muted"
+                                      isCurrentModel ? "text-coral/80" : "text-muted"
                                     )}>
                                       {displayPrefix}
                                     </span>
                                   )}
-                                  <span className="text-[12.5px] font-medium truncate w-full">
+                                  <span className="text-body-sm font-medium truncate w-full">
                                     {displayModel}
                                   </span>
                                 </div>
                                 {isCurrentModel && (
-                                  <Check size={13} className="flex-shrink-0 text-[#cc785c] opacity-90" />
+                                  <Check size={13} className="flex-shrink-0 text-coral opacity-90" />
                                 )}
                               </button>
                             );
@@ -1267,16 +1248,25 @@ const InputBar = memo(function InputBar({
           type={disabled ? "button" : "submit"}
           onClick={disabled ? onStop : undefined}
           disabled={disabled ? false : (isKeyMissing ? true : !value.trim())}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2f2a25] text-white disabled:bg-[#ded9d2] disabled:text-white transition-colors disabled:cursor-not-allowed hover:bg-stone-800 mb-0.5 cursor-pointer"
-          title={disabled ? "Dừng" : "Gửi tin nhắn"}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-dark text-on-dark disabled:bg-coral-disabled disabled:text-on-primary transition-colors disabled:cursor-not-allowed hover:opacity-90 mb-0.5 cursor-pointer"
+          title={disabled ? "Dừng" : "Gửi tin nhắn (Enter)"}
           aria-label={disabled ? "Dừng phản hồi" : "Gửi tin nhắn"}
         >
           {disabled ? (
-            <Square size={16} className="text-white" />
+            <Square size={16} className="text-on-dark" />
           ) : (
-            <Send size={15} className="text-white ml-0.5" />
+            <Send size={15} className="text-on-dark ml-0.5" />
           )}
         </button>
+      </div>
+
+      {/* Keyboard hint */}
+      <div className="mt-2 flex items-center justify-center gap-1.5 text-[10.5px]" style={{ color: "var(--soft)" }}>
+        <kbd className="px-1.5 py-0.5 rounded border border-hairline bg-surface-soft font-mono text-[10px]">Enter</kbd>
+        <span>gửi</span>
+        <span>•</span>
+        <kbd className="px-1.5 py-0.5 rounded border border-hairline bg-surface-soft font-mono text-[10px]">Shift + Enter</kbd>
+        <span>xuống dòng</span>
       </div>
     </form>
   );
@@ -1527,12 +1517,12 @@ export function ChatPage() {
     }
 
     return (
-      <div className="rounded-xl border border-red-200/80 bg-red-50/80 dark:bg-red-950/20 dark:border-red-900/50 px-4 py-3 text-[13px] text-red-700 dark:text-red-300 flex items-center justify-between gap-3 shadow-sm animate-fade-in text-left">
+      <div className="rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-body-sm text-error flex items-center justify-between gap-3 shadow-sm animate-fade-in text-left">
         <span>{error}</span>
         <button
           type="button"
           onClick={clearError}
-          className="px-2 py-1 rounded-md text-[11px] font-semibold hover:bg-red-100 dark:hover:bg-red-950/50"
+          className="px-2 py-1 rounded-md text-[11px] font-semibold hover:bg-error/20"
         >
           Đóng
         </button>
@@ -1544,7 +1534,7 @@ export function ChatPage() {
 
   return (
     <div
-      className="flex flex-col h-full bg-gradient-to-tr from-[#faf9f5] via-[#f7f4ee] to-[#f0e9dd] dark:from-[#141413] dark:via-[#1a1815] dark:to-[#221f1a]"
+      className="flex flex-col h-full bg-canvas"
     >
       {isEmpty ? (
         <div className="flex-1 overflow-y-auto flex flex-col pt-[18vh] pb-12 px-6">

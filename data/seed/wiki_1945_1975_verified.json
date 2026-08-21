@@ -1,0 +1,1119 @@
+{
+  "generated_by": "seed_wiki_corpus_1945_1975.py",
+  "source": "vi.wikipedia.org MediaWiki + REST summary (verified)",
+  "count": 100,
+  "pages": [
+    {
+      "title": "Cách mạng Tháng Tám",
+      "pageid": 56428,
+      "url": "https://vi.wikipedia.org/wiki/C%C3%A1ch_m%E1%BA%A1ng_Th%C3%A1ng_T%C3%A1m",
+      "extract": "Cách mạng tháng Tám, còn gọi là Tổng khởi nghĩa tháng Tám, là sự kiện Việt Minh tiến hành khởi nghĩa chống Đế quốc Nhật Bản, buộc Đế quốc Việt Nam bàn giao chính quyền trung ương và các địa phương và buộc Bảo Đại phải thoái vị trong tháng 8",
+      "years": [
+        1945
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Toàn quốc kháng chiến",
+      "pageid": 204703,
+      "url": "https://vi.wikipedia.org/wiki/To%C3%A0n_qu%E1%BB%91c_kh%C3%A1ng_chi%E1%BA%BFn",
+      "extract": "Toàn quốc kháng chiến là cách gọi để nói tới sự kiện ngày 19 tháng 12 năm 1946, khi cuộc chiến đấu giữa Quân đội Pháp và chính quyền Việt Nam Dân chủ Cộng hòa bùng nổ tại bắc vĩ tuyến 16, tức là toàn Việt Nam.",
+      "years": [
+        1946
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Việt Bắc",
+      "pageid": 96091,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Vi%E1%BB%87t_B%E1%BA%AFc",
+      "extract": "Chiến dịch Việt Bắc Thu - Đông 1947 là chiến dịch phản công của lực lượng vũ trang nước Việt Nam Dân chủ Cộng hòa trước Cuộc hành quân Léa do quân đội Pháp thực hiện tại phía Bắc Việt Nam trong Chiến tranh Đông Dương.",
+      "years": [
+        1947
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Biên giới",
+      "pageid": 41583,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Bi%C3%AAn_gi%E1%BB%9Bi",
+      "extract": "Chiến dịch Biên giới Thu đông 1950, còn gọi là Chiến dịch Lê Hồng Phong 2, là một chiến dịch trong Chiến tranh Đông Dương do Quân đội nhân dân Việt Nam thực hiện từ ngày 16 tháng 9 đến 14 tháng 10 năm 1950 nhằm phá vòng vây mà quân viễn chi",
+      "years": [
+        1950,
+        1950
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Hòa Bình",
+      "pageid": 788032,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_H%C3%B2a_B%C3%ACnh",
+      "extract": "Chiến dịch Hòa Bình là chiến dịch tiến công của Quân đội Nhân dân Việt Nam ở khu vực thị xã Hoà Bình - Sông Đà - Đường 6 nhằm tiêu diệt sinh lực địch, đánh bại kế hoạch chiếm đóng Hòa Bình của Pháp, phá vỡ phòng tuyến Sông Đà và tạo điều ki",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Tây Bắc",
+      "pageid": 788036,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_T%C3%A2y_B%E1%BA%AFc",
+      "extract": "Chiến dịch Tây Bắc là chiến dịch tiến công của Quân đội Nhân dân Việt Nam (QĐNDVN) trên hướng Tây Bắc Việt Nam nhằm tiêu diệt sinh lực đối phương, giải phóng một bộ phận đất đai, làm thất bại ý đồ của thực dân Pháp lập \"Xứ Thái tự trị\".",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Điện Biên Phủ",
+      "pageid": 7320,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_%C4%90i%E1%BB%87n_Bi%C3%AAn_Ph%E1%BB%A7",
+      "extract": "Trận Điện Biên Phủ, còn gọi là Chiến dịch Điện Biên Phủ, là trận đánh lớn nhất trong Chiến tranh Đông Dương lần thứ nhất diễn ra tại lòng chảo Mường Thanh, châu Điện Biên, tỉnh Lai Châu giữa Quân đội Nhân dân Việt Nam và Quân đội Liên hiệp ",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Hiệp định Genève 1954",
+      "pageid": 16599,
+      "url": "https://vi.wikipedia.org/wiki/Hi%E1%BB%87p_%C4%91%E1%BB%8Bnh_Gen%C3%A8ve_1954",
+      "extract": "Hiệp định Genève 1954 là hiệp định đình chiến được ký kết tại thành phố Genève, Thụy Sĩ nhằm khôi phục hòa bình ở Đông Dương. Hiệp định dẫn đến chấm dứt sự hiện diện của quân đội Pháp trên bán đảo Đông Dương và chính thức chấm dứt chế độ th",
+      "years": [
+        1954,
+        1954
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Việt Nam Dân chủ Cộng hòa",
+      "pageid": 3366,
+      "url": "https://vi.wikipedia.org/wiki/Vi%E1%BB%87t_Nam_D%C3%A2n_ch%E1%BB%A7_C%E1%BB%99ng_h%C3%B2a",
+      "extract": "Việt Nam Dân chủ Cộng hòa là một nhà nước tồn tại từ năm 1945 đến năm 1976 trong lịch sử Việt Nam.",
+      "years": [
+        1945,
+        1976
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Việt Nam Cộng hòa",
+      "pageid": 98,
+      "url": "https://vi.wikipedia.org/wiki/Vi%E1%BB%87t_Nam_C%E1%BB%99ng_h%C3%B2a",
+      "extract": "Việt Nam Cộng hòa là một nhà nước tồn tại từ năm 1955 đến năm 1975 trong lịch sử Việt Nam.",
+      "years": [
+        1955,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Quốc gia Việt Nam",
+      "pageid": 56474,
+      "url": "https://vi.wikipedia.org/wiki/Qu%E1%BB%91c_gia_Vi%E1%BB%87t_Nam",
+      "extract": "Quốc gia Việt Nam là một chính phủ thuộc Liên bang Đông Dương thuộc Liên hiệp Pháp, tuyên bố chủ quyền toàn bộ lãnh thổ Việt Nam, tồn tại trong giai đoạn từ giữa năm 1949 đến 1955. Thủ đô đặt tại Sài Gòn, nhưng quốc trưởng Bảo Đại lại sống ",
+      "years": [
+        1949,
+        1955
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Ngô Đình Diệm",
+      "pageid": 990,
+      "url": "https://vi.wikipedia.org/wiki/Ng%C3%B4_%C4%90%C3%ACnh_Di%E1%BB%87m",
+      "extract": "Ngô Đình Diệm là chính khách người Việt Nam. Ông từng làm quan triều Nguyễn thời vua Bảo Đại, sau đó làm Thủ tướng cuối cùng của Quốc gia Việt Nam, rồi trở thành Tổng thống Đệ nhất Việt Nam Cộng hòa từ năm 1955 sau khi thành công trong việc",
+      "years": [
+        1955,
+        1963
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Phong trào Đồng khởi",
+      "pageid": 176024,
+      "url": "https://vi.wikipedia.org/wiki/Phong_tr%C3%A0o_%C4%90%E1%BB%93ng_kh%E1%BB%9Fi",
+      "extract": "Đồng Khởi là phong trào do những thành viên Việt Minh ở lại miền Nam Việt Nam kêu gọi nhân dân nổi dậy đồng loạt chống lại Hoa Kỳ và chính phủ Việt Nam Cộng hòa. Trước hết là những vùng nông thôn rộng lớn ở Nam Bộ và cả vùng núi Nam Trung b",
+      "years": [
+        1959,
+        1960
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam",
+      "pageid": 7763,
+      "url": "https://vi.wikipedia.org/wiki/M%E1%BA%B7t_tr%E1%BA%ADn_D%C3%A2n_t%E1%BB%99c_Gi%E1%BA%A3i_ph%C3%B3ng_mi%E1%BB%81n_Nam_Vi%E1%BB%87t_Nam",
+      "extract": "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam là một tổ chức liên minh chính trị hoạt động chống lại Hoa Kỳ, Việt Nam Cộng hòa và các đồng minh khác trong thời kỳ kháng chiến chống Mỹ. Đây là tổ chức được thành lập theo đường lối của Đảng C",
+      "years": [
+        1969
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Đường Trường Sơn",
+      "pageid": 15170,
+      "url": "https://vi.wikipedia.org/wiki/%C4%90%C6%B0%E1%BB%9Dng_Tr%C6%B0%E1%BB%9Dng_S%C6%A1n",
+      "extract": "Đường Trường Sơn, Đường Hồ Chí Minh hay Đường 559, còn có biệt danh là Đường mòn Hồ Chí Minh hay Đường dây \"Ông Cụ\", là mạng lưới giao thông hậu cần quân sự chạy từ lãnh thổ miền Bắc vào miền Nam Việt Nam, được Quân đội nhân dân Việt Nam ph",
+      "years": [
+        1959,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sự kiện Vịnh Bắc Bộ",
+      "pageid": 90309,
+      "url": "https://vi.wikipedia.org/wiki/S%E1%BB%B1_ki%E1%BB%87n_V%E1%BB%8Bnh_B%E1%BA%AFc_B%E1%BB%99",
+      "extract": "Sự kiện Vịnh Bắc Bộ là một cuộc chạm trán tầm cỡ quốc tế dẫn tới việc Hoa Kỳ tham gia trực tiếp hơn vào cuộc Chiến tranh xâm lược Việt Nam. Sự kiện bao gồm hai cuộc đụng độ; sự kiện lần đầu, được chứng minh là đã xảy ra, vào ngày 2 tháng Tá",
+      "years": [
+        1964,
+        1964
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến tranh Việt Nam",
+      "pageid": 779,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam",
+      "extract": "Chiến tranh Việt Nam, Chiến tranh Đông Dương lần thứ hai, hay Cuộc kháng chiến chống Mỹ cứu nước theo cách gọi ở Việt Nam, là cuộc xung đột diễn ra tại Việt Nam, Lào và Campuchia từ ngày 1 tháng 11 năm 1955 đến ngày 30 tháng 4 năm 1975 khi ",
+      "years": [
+        1955,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sự kiện Tết Mậu Thân",
+      "pageid": 14210,
+      "url": "https://vi.wikipedia.org/wiki/S%E1%BB%B1_ki%E1%BB%87n_T%E1%BA%BFt_M%E1%BA%ADu_Th%C3%A2n",
+      "extract": "Sự kiện Tết Mậu Thân là cuộc tổng tiến công và vận động quần chúng nổi dậy giành chính quyền vào dịp Tết Mậu Thân năm 1968 của Quân Giải phóng miền Nam Việt Nam. Chiến dịch diễn ra trên hầu hết các đô thị tại miền Nam, đánh vào những khu vự",
+      "years": [
+        1968
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Việt Nam hóa chiến tranh",
+      "pageid": 592245,
+      "url": "https://vi.wikipedia.org/wiki/Vi%E1%BB%87t_Nam_h%C3%B3a_chi%E1%BA%BFn_tranh",
+      "extract": "Việt Nam hóa chiến tranh hay Đông Dương hóa chiến tranh là chiến lược của Chính phủ Hoa Kỳ dưới thời tổng thống Richard Nixon trong Chiến tranh Việt Nam, được áp dụng từ ngày 8 tháng 6 năm 1969 trên toàn Đông Dương nhằm từng bước chuyển trá",
+      "years": [
+        1969
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Hiệp định Paris 1973",
+      "pageid": 14847,
+      "url": "https://vi.wikipedia.org/wiki/Hi%E1%BB%87p_%C4%91%E1%BB%8Bnh_Paris_1973",
+      "extract": "Hiệp định Paris về Việt Nam là hiệp định chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam do 4 bên tham chiến: Hoa Kỳ, Việt Nam Dân chủ Cộng hòa, Cộng hòa miền Nam Việt Nam và Việt Nam Cộng hòa ký kết tại Paris ngày 27 tháng 1 năm 1973. Về",
+      "years": [
+        1973,
+        1969,
+        1973
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Hồ Chí Minh",
+      "pageid": 5529,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_H%E1%BB%93_Ch%C3%AD_Minh",
+      "extract": "Chiến dịch Hồ Chí Minh, tên ban đầu là Chiến dịch Giải phóng Sài Gòn – Gia Định, là chiến dịch cuối cùng của Quân Giải phóng miền Nam Việt Nam trong Cuộc Tổng tấn công và nổi dậy mùa Xuân năm 1975 và Chiến tranh Việt Nam. Đây cũng là chiến ",
+      "years": [
+        1975,
+        1975,
+        1975,
+        1976
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sự kiện 30 tháng 4 năm 1975",
+      "pageid": 4638,
+      "url": "https://vi.wikipedia.org/wiki/S%E1%BB%B1_ki%E1%BB%87n_30_th%C3%A1ng_4_n%C4%83m_1975",
+      "extract": "Sự kiện 30 tháng 4 năm 1975, hay được biết đến với tên gọi của truyền thông quốc tế là sự kiện Sài Gòn sụp đổ và tại Việt Nam là Ngày Giải phóng miền Nam, thống nhất đất nước, là sự kiện Quân Giải phóng miền Nam Việt Nam (QGPMNVN) tiến vào ",
+      "years": [
+        1975,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Hồ Chí Minh",
+      "pageid": 375318,
+      "url": "https://vi.wikipedia.org/wiki/H%E1%BB%93_Ch%C3%AD_Minh",
+      "extract": "Hồ Chí Minh, tên khai sinh là Nguyễn Sinh Cung, tên khi đi học là Nguyễn Tất Thành, còn được gọi phổ biến tại Việt Nam với tên gọi Bác Hồ hoặc Nguyễn Ái Quốc, là một nhà cách mạng và chính khách người Việt Nam. Ông là người sáng lập Đảng Cộ",
+      "years": [
+        1945,
+        1969,
+        1945,
+        1955,
+        1956,
+        1960,
+        1951
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Võ Nguyên Giáp",
+      "pageid": 867,
+      "url": "https://vi.wikipedia.org/wiki/V%C3%B5_Nguy%C3%AAn_Gi%C3%A1p",
+      "extract": "Võ Nguyên Giáp, tên khai sinh là Võ Giáp còn được gọi là Tướng Giáp hoặc Anh Văn, là một nhà lãnh đạo quân sự và chính khách người Việt Nam. Ông là Đại tướng đầu tiên của Quân đội nhân dân Việt Nam, nguyên Ủy viên Bộ Chính trị, nguyên Bí th",
+      "years": [
+        1946,
+        1954,
+        1955,
+        1975,
+        1979
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Phạm Văn Đồng",
+      "pageid": 1291,
+      "url": "https://vi.wikipedia.org/wiki/Ph%E1%BA%A1m_V%C4%83n_%C4%90%E1%BB%93ng",
+      "extract": "Phạm Văn Đồng, bí danh Anh Tô, là một nhà cách mạng, nhà ngoại giao và chính khách người Việt Nam. Ông từng giữ chức Thủ tướng đầu tiên của nước Cộng hòa Xã hội chủ nghĩa Việt Nam từ năm 1976 cho đến khi nghỉ hưu năm 1987. Trước đó ông từng",
+      "years": [
+        1976,
+        1955,
+        1976
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Lê Duẩn",
+      "pageid": 6297,
+      "url": "https://vi.wikipedia.org/wiki/L%C3%AA_Du%E1%BA%A9n",
+      "extract": "Lê Duẩn là một chính trị gia người Việt Nam, Bí thư Thứ nhất Đảng Lao động Việt Nam từ năm 1960 đến năm 1976 và Tổng Bí thư Ban Chấp hành Trung ương Đảng Cộng sản Việt Nam từ năm 1976 đến năm 1986. Với tổng thời gian tại nhiệm kéo dài 25 nă",
+      "years": [
+        1960,
+        1976,
+        1976
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trường Chinh",
+      "pageid": 18218,
+      "url": "https://vi.wikipedia.org/wiki/Tr%C6%B0%E1%BB%9Dng_Chinh",
+      "extract": "Trường Chinh là một nhà cách mạng, nhà chính trị và lý luận chính trị người Việt Nam. Ông từng đảm nhận nhiều chức vụ quan trọng trong hệ thống chính trị như: Chủ tịch Hội đồng Nhà nước giai đoạn 1981–1987, Tổng Bí thư Ban Chấp hành Trung ư",
+      "years": [
+        1941,
+        1956,
+        1960,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Văn Thiệu",
+      "pageid": 1387,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_V%C4%83n_Thi%E1%BB%87u",
+      "extract": "Nguyễn Văn Thiệu là một sĩ quan, chính khách người Việt Nam, từng giữ chức tổng thống Việt Nam Cộng hòa, Chủ tịch Đảng Dân chủ và Mặt trận Quốc gia Dân chủ Xã hội từ năm 1967 đến năm 1975. Trong cương vị một trung tướng bộ binh của Quân lực",
+      "years": [
+        1967,
+        1975,
+        1965,
+        1967,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Nguyễn Cao Kỳ",
+      "pageid": 16474,
+      "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_Cao_K%E1%BB%B3",
+      "extract": "Nguyễn Cao Kỳ là Tướng lĩnh Quân lực Việt Nam Cộng hòa thuộc Quân chủng Không lực, cấp bậc Thiếu tướng trước khi tham gia chính trường và trở thành Thủ tướng Việt Nam Cộng hòa trong chính phủ quân sự từ năm 1965 đến năm 1967. Sau đó ông làm",
+      "years": [
+        1965,
+        1967,
+        1971
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Dương Văn Minh",
+      "pageid": 2340,
+      "url": "https://vi.wikipedia.org/wiki/D%C6%B0%C6%A1ng_V%C4%83n_Minh",
+      "extract": "Dương Văn Minh, là một trong những nhân vật chính trị và quân sự quan trọng của Việt Nam Cộng hòa trong thời kỳ Chiến tranh Việt Nam. Ông từng là tướng lĩnh cấp cao của Quân lực Việt Nam Cộng hòa (QLVNCH) và đảm nhiệm nhiều vai trò lãnh đạo",
+      "years": [
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bảo Đại",
+      "pageid": 15247,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_%C4%90%E1%BA%A1i",
+      "extract": "Bảo Đại, tên khai sinh là Nguyễn Phúc (Phước) Vĩnh Thụy (阮福永瑞), là vị hoàng đế thứ 13 và là vị vua cuối cùng của triều đại nhà Nguyễn, cũng là vị hoàng đế cuối cùng của chế độ quân chủ trong lịch sử Việt Nam.",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Henri Navarre",
+      "pageid": 197933,
+      "url": "https://vi.wikipedia.org/wiki/Henri_Navarre",
+      "extract": "Henri Eugène Navarre là một tướng của quân đội Pháp. Ông đã tham gia Chiến tranh thế giới thứ nhất, Chiến tranh thế giới thứ hai và là chỉ huy thứ 7 của Quân đội viễn chinh Pháp vùng Viễn Đông trong Chiến tranh Đông Dương. Navarre là tổng c",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Christian de Castries",
+      "pageid": 197925,
+      "url": "https://vi.wikipedia.org/wiki/Christian_de_Castries",
+      "extract": "Christian Marie Ferdinand de la Croix de Castries là một sĩ quan chỉ huy người Pháp bị bắt sống tại trận Điện Biên Phủ năm 1954. Tại Việt Nam, Christian de Castries thường được viết Tướng Đờ Cát, hay Đờ Ca-xtơ-ri.",
+      "years": [
+        1954
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Quân đội nhân dân Việt Nam",
+      "pageid": 1278,
+      "url": "https://vi.wikipedia.org/wiki/Qu%C3%A2n_%C4%91%E1%BB%99i_nh%C3%A2n_d%C3%A2n_Vi%E1%BB%87t_Nam",
+      "extract": "Quân đội nhân dân Việt Nam là lực lượng quân sự của Việt Nam đồng thời là lực lượng nòng cốt của Lực lượng vũ trang nhân dân Việt Nam. Theo Bộ Quốc phòng Việt Nam, sứ mệnh là: \"vì độc lập tự do của Tổ quốc, vì chủ nghĩa xã hội, vì hạnh phúc",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Quân lực Việt Nam Cộng hòa",
+      "pageid": 8542,
+      "url": "https://vi.wikipedia.org/wiki/Qu%C3%A2n_l%E1%BB%B1c_Vi%E1%BB%87t_Nam_C%E1%BB%99ng_h%C3%B2a",
+      "extract": "Quân lực Việt Nam Cộng hòa là lực lượng quân đội của Việt Nam Cộng hòa, thành lập vào năm 1955 và giải thể vào năm 1975 cùng với sự sụp đổ của chế độ Việt Nam Cộng hòa. Vào cuối năm 1972, đây là lực lượng quân đội có quy mô lớn nhất Đông Na",
+      "years": [
+        1955,
+        1975,
+        1972
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Việt Minh",
+      "pageid": 1232,
+      "url": "https://vi.wikipedia.org/wiki/Vi%E1%BB%87t_Minh",
+      "extract": "Việt Nam Độc lập Đồng minh hay Việt Nam Độc lập Đồng minh Hội, gọi tắt là Việt Minh, là liên minh chính trị cánh tả mang danh nghĩa dân tộc chủ nghĩa do Đảng Cộng sản Đông Dương thành lập ngày 19 tháng 5 năm 1941 với mục đích công khai là \"",
+      "years": [
+        1941
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Đảng Cộng sản Việt Nam",
+      "pageid": 3849,
+      "url": "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%A3ng_C%E1%BB%99ng_s%E1%BA%A3n_Vi%E1%BB%87t_Nam",
+      "extract": "Đảng Cộng sản Việt Nam là đảng cầm quyền và là chính đảng duy nhất được phép hoạt động tại Việt Nam theo Hiến pháp. Theo Cương lĩnh và Điều lệ chính thức hiện nay, Đảng là đại diện của giai cấp công nhân, nhân dân lao động và của cả dân tộc",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Hà Nội",
+      "pageid": 80,
+      "url": "https://vi.wikipedia.org/wiki/H%C3%A0_N%E1%BB%99i",
+      "extract": "Hà Nội là thủ đô của nước Cộng hòa xã hội chủ nghĩa Việt Nam. Đây là thành phố trực thuộc trung ương lớn thứ hai về quy mô dân số, được xếp loại đô thị đặc biệt, có vị trí là trung tâm văn hóa, chính trị, một trong hai trung tâm kinh tế, gi",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Sài Gòn",
+      "pageid": 23747,
+      "url": "https://vi.wikipedia.org/wiki/S%C3%A0i_G%C3%B2n",
+      "extract": "Sài Gòn là một địa danh tại miền Nam Việt Nam. Trong lịch sử, địa danh này được sử dụng cho nhiều đơn vị hành chính khác nhau. Hiện tại, địa danh này được dùng chính thức để chỉ đến phường Sài Gòn, trung tâm hành chính của Thành phố Hồ Chí ",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Huế",
+      "pageid": 11244,
+      "url": "https://vi.wikipedia.org/wiki/Hu%E1%BA%BF",
+      "extract": "Huế là một trong bảy thành phố trực thuộc trung ương và là thành phố di sản của Việt Nam. Thành phố là một trong các trung tâm văn hóa, y tế và giáo dục lớn của Việt Nam. Đây là thành phố ven biển cực nam thuộc vùng Bắc Trung Bộ, miền Trung",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Điện Biên Phủ",
+      "pageid": 507188,
+      "url": "https://vi.wikipedia.org/wiki/%C4%90i%E1%BB%87n_Bi%C3%AAn_Ph%E1%BB%A7",
+      "extract": "Điện Biên Phủ là một địa danh tại Tây Bắc Bộ Việt Nam. Trong lịch sử, địa danh này được sử dụng cho nhiều đơn vị hành chính khác nhau. Hiện tại, địa danh này được dùng chính thức để chỉ đến phường Điện Biên Phủ, một đơn vị hành chính cấp xã",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Khe Sanh",
+      "pageid": 36202,
+      "url": "https://vi.wikipedia.org/wiki/Khe_Sanh",
+      "extract": "Khe Sanh là một xã thuộc tỉnh Quảng Trị, Việt Nam.",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Quảng Trị",
+      "pageid": 6500,
+      "url": "https://vi.wikipedia.org/wiki/Qu%E1%BA%A3ng_Tr%E1%BB%8B",
+      "extract": "Quảng Trị là một tỉnh ven biển gần cực nam thuộc vùng Bắc Trung Bộ, miền Trung của Việt Nam.",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Duyên hải Nam Trung Bộ và Tây Nguyên",
+      "pageid": 4069,
+      "url": "https://vi.wikipedia.org/wiki/Duy%C3%AAn_h%E1%BA%A3i_Nam_Trung_B%E1%BB%99_v%C3%A0_T%C3%A2y_Nguy%C3%AAn",
+      "extract": "Duyên hải Nam Trung Bộ và Tây Nguyên, còn gọi là vùng Tây Nguyên – Nam Trung Bộ hay ngắn gọn hơn là Nam Trung Bộ, là một phân vùng địa phương của Miền Trung Việt Nam.",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bản mẫu:Chủ đề chiến tranh Việt Nam",
+      "pageid": 13715581,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_m%E1%BA%ABu%3ACh%E1%BB%A7_%C4%91%E1%BB%81_chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam",
+      "extract": "",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "no-extract"
+    },
+    {
+      "title": "Bản mẫu:Chiến tranh Việt Nam",
+      "pageid": 14242,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_m%E1%BA%ABu%3AChi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam",
+      "extract": "",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "no-extract"
+    },
+    {
+      "title": "Bản mẫu:Chiến tranh Việt Nam/sandbox",
+      "pageid": 19546480,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_m%E1%BA%ABu%3AChi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam%2Fsandbox",
+      "extract": "",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "no-extract"
+    },
+    {
+      "title": "Bản mẫu:Chiến tranh Việt Nam/testcases",
+      "pageid": 19546482,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_m%E1%BA%ABu%3AChi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam%2Ftestcases",
+      "extract": "",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "no-extract"
+    },
+    {
+      "title": "16 tấn vàng của Việt Nam Cộng hòa",
+      "pageid": 129579,
+      "url": "https://vi.wikipedia.org/wiki/16_t%E1%BA%A5n_v%C3%A0ng_c%E1%BB%A7a_Vi%E1%BB%87t_Nam_C%E1%BB%99ng_h%C3%B2a",
+      "extract": "Khi nhà nước Việt Nam Cộng hòa sụp đổ vào tháng Tư năm 1975, trong ngân khoản dự trữ của chính phủ Việt Nam Cộng hòa cất trong Ngân hàng Quốc gia Việt Nam có 16 tấn vàng, gồm có 1.234 thoi vàng với trị giá 71,658 triệu đô la Mỹ, theo giá và",
+      "years": [
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Trường Cộng đồng Mỹ tại Sài Gòn",
+      "pageid": 19791389,
+      "url": "https://vi.wikipedia.org/wiki/Tr%C6%B0%E1%BB%9Dng_C%E1%BB%99ng_%C4%91%E1%BB%93ng_M%E1%BB%B9_t%E1%BA%A1i_S%C3%A0i_G%C3%B2n",
+      "extract": "Trường Cộng đồng Mỹ tại Sài Gòn được thành lập vào năm 1954 nhằm cung cấp trường học kiểu Mỹ cho con cái phụ thuộc của người Mỹ làm việc cho các tổ chức chính phủ Hoa Kỳ tại Sài Gòn, Việt Nam Cộng hòa. Một số tổ chức đó bao gồm Đại sứ quán ",
+      "years": [
+        1954,
+        1965
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Ăn cơm quốc gia thờ ma cộng sản",
+      "pageid": 19862554,
+      "url": "https://vi.wikipedia.org/wiki/%C4%82n_c%C6%A1m_qu%E1%BB%91c_gia_th%E1%BB%9D_ma_c%E1%BB%99ng_s%E1%BA%A3n",
+      "extract": "\"Ăn cơm quốc gia thờ ma cộng sản\" là câu nói chỉ trích chính trị vào thời kỳ chiến tranh Việt Nam. Câu nói này chỉ trích những người Việt Nam hưởng lợi lộc từ chính phủ Việt Nam Cộng hòa (VNCH) nhưng lại đi ủng hộ Đảng Cộng sản Việt Nam. Tr",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Ấp Chiến lược",
+      "pageid": 76113,
+      "url": "https://vi.wikipedia.org/wiki/%E1%BA%A4p_Chi%E1%BA%BFn_l%C6%B0%E1%BB%A3c",
+      "extract": "Ấp Chiến lược là một \"quốc sách\" do chính phủ Mỹ và Đệ Nhất Cộng hòa Việt Nam sử dụng trong Chiến tranh Việt Nam từ năm đầu năm 1963 để đối phó với Mặt trận Dân tộc Giải phóng miền Nam Việt Nam. Để tránh gây ác cảm với người dân, những năm ",
+      "years": [
+        1963,
+        1964,
+        1965
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bản ghi nhớ Zilch",
+      "pageid": 19850251,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_ghi_nh%E1%BB%9B_Zilch",
+      "extract": "Bản ghi nhớ Zilch là một tài liệu mật dài một trang của chính phủ Mỹ do Cố vấn An ninh Quốc gia Henry Kissinger gửi cho Tổng thống Richard Nixon vào ngày 3 tháng 1 năm 1972, bàn về tình hình quân sự tại Lào trong chiến tranh Việt Nam.",
+      "years": [
+        1972
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bảo quốc Huân chương",
+      "pageid": 23296,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_qu%E1%BB%91c_Hu%C3%A2n_ch%C6%B0%C6%A1ng",
+      "extract": "Bảo quốc Huân chương là huân chương cao quý nhất của Quốc Gia Việt Nam, được Việt Nam Cộng hòa kế thừa, dành tưởng thưởng cho các quân nhân trong tất cả binh chủng hay thường dân bên hành chính dân sự đã có \"chiến tích xuất sắc trong công c",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bão Wendy (1968)",
+      "pageid": 19908983,
+      "url": "https://vi.wikipedia.org/wiki/B%C3%A3o_Wendy_(1968)",
+      "extract": "Bão Wendy, còn gọi là bão cuồng phong Lusing theo tên địa phương của Philippines, hay bão số 7 năm 1968 theo cách gọi của Việt Nam, là một cơn bão nhiệt đới có cường độ rất mạnh tác động đến một số quốc gia và vùng lãnh thổ khu vực Đông Á v",
+      "years": [
+        1968,
+        1968,
+        1968
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bắc Triều Tiên trong Chiến tranh Việt Nam",
+      "pageid": 19740371,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%AFc_Tri%E1%BB%81u_Ti%C3%AAn_trong_Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam",
+      "extract": "Cộng hòa Dân chủ Nhân dân Triều Tiên dưới sự lãnh đạo của chủ tịch Kim Nhật Thành đã từng đóng vai trò hạn chế trong chiến tranh Việt Nam. Từ năm 1965 đến 1968, với tư cách là đồng minh của Việt Nam Dân chủ Cộng hòa, Triều Tiên đã gửi khoản",
+      "years": [
+        1965,
+        1968,
+        1968,
+        1973,
+        1973,
+        1969
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bến Thủy",
+      "pageid": 1749486,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%BFn_Th%E1%BB%A7y",
+      "extract": "Bến Thủy là một địa danh ở tỉnh Nghệ An, Việt Nam. Trong lịch sử, địa danh này được sử dụng cho nhiều đơn vị hành chính khác nhau, tuy nhiên ngày nay, tên này không còn được sử dụng cho đơn vị hành chính nào nữa.",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bếp Hoàng Cầm",
+      "pageid": 29052,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BA%BFp_Ho%C3%A0ng_C%E1%BA%A7m",
+      "extract": "Bếp Hoàng Cầm ra đời từ chiến dịch Hòa Bình và rất phổ biến trong chiến dịch Điện Biên Phủ. Đây là một loại bếp dã chiến, có công dụng làm tan loãng khói bếp tỏa ra khi nấu ăn nhằm tránh bị máy bay phát hiện từ trên cao, cũng như ở gần. Bếp",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Biến cố Phật giáo 1963",
+      "pageid": 27570,
+      "url": "https://vi.wikipedia.org/wiki/Bi%E1%BA%BFn_c%E1%BB%91_Ph%E1%BA%ADt_gi%C3%A1o_1963",
+      "extract": "Biến cố Phật giáo 1963, còn được gọi là sự kiện đàn áp Phật giáo 1963, pháp nạn Phật giáo Việt Nam 1963 hay gọi đơn giản là phong trào Phật giáo 1963 là một sự kiện đỉnh điểm trong cao trào đấu tranh đòi quyền tự do và bình đẳng tôn giáo củ",
+      "years": [
+        1963,
+        1963,
+        1963,
+        1963,
+        1963,
+        1963
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến tranh biên giới Việt Nam – Campuchia",
+      "pageid": 15372,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_bi%C3%AAn_gi%E1%BB%9Bi_Vi%E1%BB%87t_Nam_%E2%80%93_Campuchia",
+      "extract": "Chiến tranh biên giới Việt Nam – Campuchia, hay còn được gọi là Chiến tranh biên giới Tây Nam; tiếng Khmer: សង្គ្រាមកម្ពុជា-វៀតណាម, UNGEGN: Sângkréam Kâmpŭchéa-Viĕtnam; Những người theo chủ nghĩa dân tộc Khmer gọi là Việt Nam xâm lược Campu",
+      "years": [
+        1978
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Biệt chính Nhân dân",
+      "pageid": 19946624,
+      "url": "https://vi.wikipedia.org/wiki/Bi%E1%BB%87t_ch%C3%ADnh_Nh%C3%A2n_d%C3%A2n",
+      "extract": "Biệt chính Nhân dân là tổ chức bán dân sự của chính quyền Việt Nam Cộng hòa tồn tại trong thời kỳ chiến tranh Việt Nam từ năm 1966 đến năm 1975.",
+      "years": [
+        1966,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Biệt đội Thiên Nga",
+      "pageid": 19946625,
+      "url": "https://vi.wikipedia.org/wiki/Bi%E1%BB%87t_%C4%91%E1%BB%99i_Thi%C3%AAn_Nga",
+      "extract": "Biệt đội Thiên Nga là đơn vị tình báo nữ trực thuộc Cảnh sát Đặc biệt trong hệ thống Cảnh sát Quốc gia Việt Nam Cộng hòa, hoạt động từ năm 1968 đến năm 1975. Đây là một trong những lực lượng bí mật được thành lập nhằm đối phó với chiến lược",
+      "years": [
+        1968,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Biệt động Sài Gòn",
+      "pageid": 1336539,
+      "url": "https://vi.wikipedia.org/wiki/Bi%E1%BB%87t_%C4%91%E1%BB%99ng_S%C3%A0i_G%C3%B2n",
+      "extract": "Biệt động Sài Gòn là danh xưng của lực lượng đặc công quân Giải phóng miền Nam, chuyên làm nhiệm vụ tập kích nhằm vào các cơ sở của quân đội Hoa Kỳ và Việt Nam Cộng hòa cũng như các công trình công cộng trong môi trường đô thị tại Sài Gòn t",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bộ chỉ huy Quân sự Hàn Quốc tại Việt Nam",
+      "pageid": 19857103,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BB%99_ch%E1%BB%89_huy_Qu%C3%A2n_s%E1%BB%B1_H%C3%A0n_Qu%E1%BB%91c_t%E1%BA%A1i_Vi%E1%BB%87t_Nam",
+      "extract": "Bộ chỉ huy Quân sự Hàn Quốc tại Việt Nam, là cơ quan chỉ huy quân sự thống nhất đối với các đơn vị quân sự của Hàn Quốc tại miền Nam Việt Nam trong thời kỳ chiến tranh Việt Nam.",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bộ chỉ huy Viện trợ Quân sự Mỹ tại Việt Nam",
+      "pageid": 455286,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BB%99_ch%E1%BB%89_huy_Vi%E1%BB%87n_tr%E1%BB%A3_Qu%C3%A2n_s%E1%BB%B1_M%E1%BB%B9_t%E1%BA%A1i_Vi%E1%BB%87t_Nam",
+      "extract": "Bộ chỉ huy Viện trợ Quân sự Hoa Kỳ tại Việt Nam, viết tắt là MACV, đọc theo âm tiếng Việt là Mắc-vi) là cơ quan chỉ huy quân sự thống nhất đối với các đơn vị quân sự của Mỹ tại miền Nam Việt Nam trong thời kỳ chiến tranh Việt Nam.",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Bộ đội Bình Xuyên",
+      "pageid": 13931,
+      "url": "https://vi.wikipedia.org/wiki/B%E1%BB%99_%C4%91%E1%BB%99i_B%C3%ACnh_Xuy%C3%AAn",
+      "extract": "Bộ đội Bình Xuyên là một tổ chức chính trị - quân sự tồn tại ở khu vực Nam Bộ trong khoảng 1945 đến 1960.",
+      "years": [
+        1945,
+        1960
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến tranh Việt Nam (miền Nam, 1954–1959)",
+      "pageid": 10533,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam_(mi%E1%BB%81n_Nam%2C_1954%E2%80%931959)",
+      "extract": "Tình hình Miền Nam Việt Nam giai đoạn 1954-1959 là một giai đoạn của Chiến tranh Việt Nam ở miền Nam Việt Nam. Trong lịch sử quân sự Việt Nam hiện đại, giai đoạn này còn được gọi là \"Chiến tranh một phía\". Đây cũng là một phần của chiến lượ",
+      "years": [
+        1954,
+        1959,
+        1954,
+        1959
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến tranh Việt Nam (quốc tế, 1960–1965)",
+      "pageid": 57213,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam_(qu%E1%BB%91c_t%E1%BA%BF%2C_1960%E2%80%931965)",
+      "extract": "",
+      "years": [
+        1960,
+        1965
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Các địa bàn quân sự của Quân Giải phóng miền Nam Việt Nam",
+      "pageid": 188844,
+      "url": "https://vi.wikipedia.org/wiki/C%C3%A1c_%C4%91%E1%BB%8Ba_b%C3%A0n_qu%C3%A2n_s%E1%BB%B1_c%E1%BB%A7a_Qu%C3%A2n_Gi%E1%BA%A3i_ph%C3%B3ng_mi%E1%BB%81n_Nam_Vi%E1%BB%87t_Nam",
+      "extract": "Trong chiến tranh Việt Nam, mặt trận là hình thức bố trí binh lực đồng thời là không gian tác chiến của các đơn vị Quân đội nhân dân Việt Nam trong đó có Quân Giải phóng miền Nam Việt Nam Về danh nghĩa, các lực lượng quân sự chiến đấu chống",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Các nước lớn trong chiến cục 1972 tại Việt Nam",
+      "pageid": 368891,
+      "url": "https://vi.wikipedia.org/wiki/C%C3%A1c_n%C6%B0%E1%BB%9Bc_l%E1%BB%9Bn_trong_chi%E1%BA%BFn_c%E1%BB%A5c_1972_t%E1%BA%A1i_Vi%E1%BB%87t_Nam",
+      "extract": "Các nước lớn Hoa Kỳ, Liên Xô, Trung Quốc đều ủng hộ bên này hoặc bên kia trong Chiến tranh Việt Nam một cách riêng rẽ. Nhưng trong Chiến cục năm 1972 tại Việt Nam, họ đã hình thành những quan hệ song phương Mỹ - Trung, Mỹ - Xô có ảnh hưởng ",
+      "years": [
+        1972,
+        1972
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Cải tạo lao động",
+      "pageid": 47444,
+      "url": "https://vi.wikipedia.org/wiki/C%E1%BA%A3i_t%E1%BA%A1o_lao_%C4%91%E1%BB%99ng",
+      "extract": "Cải tạo lao động là tên gọi hình thức giam giữ mà pháp luật một số nước thực hiện đối với một bộ phận các nhân vật mà các chính phủ sở tại kết án vì cách hành vi vi phạm pháp luật, vướng vào tệ nạn xã hội hoặc là các nhân vật hoạt động chốn",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Can thiệp của Hoa Kỳ trong Chiến tranh Việt Nam",
+      "pageid": 803681,
+      "url": "https://vi.wikipedia.org/wiki/Can_thi%E1%BB%87p_c%E1%BB%A7a_Hoa_K%E1%BB%B3_trong_Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam",
+      "extract": "Hoa Kỳ can thiệp quân sự tại Việt Nam trong giai đoạn 1948–1975 là quá trình diễn biến của hàng loạt các chính sách, biện pháp chính trị, ngoại giao và quân sự của Mỹ nhằm thực hiện những mục tiêu của họ tại khu vực Đông Dương. Quá trình nà",
+      "years": [
+        1948,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Căn cứ không quân Bình Thủy",
+      "pageid": 3309407,
+      "url": "https://vi.wikipedia.org/wiki/C%C4%83n_c%E1%BB%A9_kh%C3%B4ng_qu%C3%A2n_B%C3%ACnh_Th%E1%BB%A7y",
+      "extract": "Căn cứ không quân Bình Thủy là một căn cứ không quân cũ của Việt Nam Cộng Hòa, được xây dựng bởi Hoa Kỳ vào năm 1965 và được sử dụng bởi Không lực Việt Nam Cộng Hòa (SVNAF) và Không quân Hoa Kỳ trong thời kỳ chiến tranh Việt Nam trong Vùng ",
+      "years": [
+        1965,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Căn cứ không quân Tân Sơn Nhứt",
+      "pageid": 89885,
+      "url": "https://vi.wikipedia.org/wiki/C%C4%83n_c%E1%BB%A9_kh%C3%B4ng_qu%C3%A2n_T%C3%A2n_S%C6%A1n_Nh%E1%BB%A9t",
+      "extract": "Căn cứ không quân Tân Sơn Nhứt là sân bay dân sự và là căn cứ không quân của Không lực Hoa Kỳ và Không lực Việt Nam Cộng Hòa trong thời kỳ Chiến tranh Việt Nam. Căn cứ không quân này được Pháp xây dựng năm 1920 với đường băng bằng đất phục ",
+      "years": [
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Câu lạc bộ Du thuyền Vịnh Bắc Bộ",
+      "pageid": 19790900,
+      "url": "https://vi.wikipedia.org/wiki/C%C3%A2u_l%E1%BA%A1c_b%E1%BB%99_Du_thuy%E1%BB%81n_V%E1%BB%8Bnh_B%E1%BA%AFc_B%E1%BB%99",
+      "extract": "Câu lạc bộ Du thuyền Vịnh Bắc Bộ là biệt danh vui nhộn của Hạm đội 7 Hoa Kỳ trong chiến tranh Việt Nam. Trong suốt chiến tranh tại Việt Nam, Hạm đội 7 đã tham gia vào các hoạt động chiến đấu chống lại quân địch thông qua các đợt không kích ",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chia cắt Việt Nam",
+      "pageid": 1407408,
+      "url": "https://vi.wikipedia.org/wiki/Chia_c%E1%BA%AFt_Vi%E1%BB%87t_Nam",
+      "extract": "\nSự chia cắt Việt Nam là tình trạng cắt cứ sâu sắc và phân tranh mạnh mẽ mà quyết liệt trên các vùng miền của các lực lượng chính trị - xã hội - quân sự và ý thức hệ ở nước Việt Nam.",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Brotherhood",
+      "pageid": 19796850,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Brotherhood",
+      "extract": "Chiến dịch Brotherhood là hoạt động nhân đạo do Tổng thống Magsaysay phát động nhằm đưa đoàn tình nguyện viên Philippines đến Sài Gòn cứu viện, cải thiện điều kiện vệ sinh và hỗ trợ thuốc men cho những người dân tị nạn Việt Nam. Chiến dịch ",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Đường 9 – Khe Sanh",
+      "pageid": 101950,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_%C4%90%C6%B0%E1%BB%9Dng_9_%E2%80%93_Khe_Sanh",
+      "extract": "Chiến dịch Đường 9 – Khe Sanh còn được gọi là \"Chiến dịch Đường 9\" hay \"Trận Khe Sanh\", là một chiến dịch chính yếu trong chiến cục năm 1968 tại Việt Nam.",
+      "years": [
+        1968
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Enhance và Enhance Plus",
+      "pageid": 19796848,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Enhance_v%C3%A0_Enhance_Plus",
+      "extract": "Chiến dịch Enhance và Enhance Plus là hoạt động chuyển giao một số lượng lớn trang thiết bị và căn cứ quân sự của quân đội Mỹ cho chính phủ Việt Nam Cộng hòa trước khi Hiệp định Hòa bình Paris chấm dứt sự dính líu của nước Mỹ trong chiến tr",
+      "years": [
+        1972
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Golden Flow",
+      "pageid": 19746208,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Golden_Flow",
+      "extract": "Chiến dịch Golden Flow là thuật ngữ không chính thức được đặt ra từ thời Nixon để chỉ việc kiểm tra ma túy bắt buộc đối với tất cả quân nhân nghĩa vụ vừa trở về từ Việt Nam, vốn thuộc về một chương trình dưới sự chỉ đạo của Tiến sĩ Jerome J",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Homecoming",
+      "pageid": 1331543,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Homecoming",
+      "extract": "Chiến dịch Homecoming là một loạt các cuộc đàm phán ngoại giao nhằm trả tự do cho 591 tù binh chiến tranh của Mỹ do Việt Nam Dân chủ Cộng hòa tổ chức vào tháng Giêng năm 1973. Ngày 12 tháng 2 năm 1973, ba chiếc vận tải cơ C-141 đã bay tới t",
+      "years": [
+        1973,
+        1973
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Hòn La",
+      "pageid": 19479487,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_H%C3%B2n_La",
+      "extract": "Chiến dịch Hòn La, mật hiệu KHR1 hay R1, là một chiến dịch vận tải đường biển lớn bậc nhất của lực lượng Giải phóng quân vào miền Nam Việt Nam trong thời kỳ chiến tranh. Quân Giải phóng miền Nam Việt Nam đã triển khai hoạt động ứng phó với ",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Hump",
+      "pageid": 1440752,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Hump",
+      "extract": "Chiến dịch Hump là một chiến dịch trong Chiến tranh Việt Nam được thực hiện bởi Lữ đoàn Không vận 173 của Quân đội Hoa Kỳ tại khu vực cách Biên Hòa gần 30 km về phía bắc, diễn ra từ ngày 5 tháng 11 đến ngày 8 tháng 11 năm 1965.",
+      "years": [
+        1965
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch K8",
+      "pageid": 3636086,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_K8",
+      "extract": "Chiến dịch K8 hay chiến dịch K.8, Kế hoạch 8 là một chiến dịch trong cuộc chiến tranh Việt Nam kéo dài từ tháng 8 năm 1966 đến cuối năm 1967. Đây là cuộc trường chinh sơ tán bằng đường bộ hơn 30.000 học sinh từ 5 đến 15 tuổi ở Quảng Bình, Q",
+      "years": [
+        1966,
+        1967,
+        1966,
+        1967,
+        1973
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Lam Sơn 719",
+      "pageid": 31368,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Lam_S%C6%A1n_719",
+      "extract": "Chiến dịch Lam Sơn 719 hay Cuộc Hành quân Hạ Lào hay Chiến dịch đường 9 - Nam Lào là một chiến dịch trong Chiến tranh Việt Nam, do Quân lực Việt Nam Cộng hòa (QLVNCH) thực hiện với sự yểm trợ của không quân và pháo binh Mỹ. Mục tiêu của chi",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Lộc Ninh (1967)",
+      "pageid": 804896,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_L%E1%BB%99c_Ninh_(1967)",
+      "extract": "Trận Lộc Ninh (1967) xảy ra từ 27 tháng 10 đến 10 tháng 12 năm 1967 giữa Quân Giải phóng miền Nam Việt Nam với liên quân Hoa Kỳ - Việt Nam Cộng hòa. Kết quả là liên quân Mỹ-VNCH chuyển từ thế tấn công sang thế phòng thủ bị động. Trong chiến",
+      "years": [
+        1967,
+        1967,
+        1967
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Marigold",
+      "pageid": 19746210,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Marigold",
+      "extract": "Chiến dịch Marigold là mật danh của phía Mỹ dành cho nỗ lực bí mật bị thất bại nhằm đạt cho bằng được giải pháp thỏa hiệp trong chiến tranh Việt Nam, do nhà ngoại giao Ba Lan Janusz Lewandowski, thành viên của Ủy ban Kiểm soát Quốc tế, và Đ",
+      "years": [
+        1966
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Market Time",
+      "pageid": 1331263,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Market_Time",
+      "extract": "Chiến dịch Market Time (tiếng Anh: Operation Market Time là một hoạt động tổng lực kéo dài từ tháng 3 năm 1965 đến tháng 12 năm 1972, chủ yếu của Hải quân Mỹ nhằm ngăn chặn binh lực và tiếp tế hậu cần thâm nhập theo đường biển từ Bắc Việt N",
+      "years": [
+        1965,
+        1972,
+        1965
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Nước Lũ",
+      "pageid": 19928640,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_N%C6%B0%E1%BB%9Bc_L%C5%A9",
+      "extract": "Chiến dịch Nước Lũ là một loạt các cuộc tấn công nhắm vào nhiều ngôi chùa Phật giáo tại các thành phố lớn ở Việt Nam Cộng hòa vào ngày 21 tháng 8 năm 1963. Lực lượng Đặc biệt của Quân lực Việt Nam Cộng hòa dưới sự chỉ đạo của Đại tá Lê Quan",
+      "years": [
+        1963
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Phụng Hoàng",
+      "pageid": 80333,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Ph%E1%BB%A5ng_Ho%C3%A0ng",
+      "extract": "Chiến dịch/Kế hoạch/Chương trình Phụng Hoàng/Phượng Hoàng (1968-1975) là chiến dịch tình báo, ám sát bí mật trong Chiến tranh Việt Nam được tiến hành bởi Phủ Đặc ủy Trung ương Tình báo Việt Nam Cộng hòa (CIO) với sự phối hợp của Cục Tình bá",
+      "years": [
+        1968,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Sa Thầy (1966)",
+      "pageid": 3690308,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Sa_Th%E1%BA%A7y_(1966)",
+      "extract": "Chiến dịch Sa Thầy (1966) là một chiến dịch của Quân Giải phóng miền Nam Việt Nam trong Chiến tranh Việt Nam bao gồm 34 trận kéo dài từ 19/10 đến 06/12/1966 nhằm chống lại Quân đội Hoa Kỳ và Quân lực Việt Nam Cộng hòa, mở rộng vùng giải phó",
+      "years": [
+        1966,
+        1966,
+        1966
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Sa Thầy (1967)",
+      "pageid": 14120932,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Sa_Th%E1%BA%A7y_(1967)",
+      "extract": "Chiến dịch Sa Thầy (1967) là một chiến dịch của Quân Giải phóng miền Nam Việt Nam trong chiến tranh Việt Nam bao gồm 140 trận kéo dài từ 14/02 đến 30/04/1967 nhằm chống lại Quân đội Hoa Kỳ và Quân lực Việt Nam Cộng hòa, mở rộng vùng giải ph",
+      "years": [
+        1967,
+        1967,
+        1967
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Sea Dragon",
+      "pageid": 2287063,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Sea_Dragon",
+      "extract": "Chiến dịch Sea Dragon diễn ra trong chiến tranh Việt Nam là một loạt các chiến dịch hải quân của Hoa Kỳ bắt đầu từ năm 1966 nhằm cắt đứt các tuyến vận tải và liên lạc từ Việt Nam Dân chủ Cộng hòa vào miền nam Việt Nam, đánh phá các mục tiêu",
+      "years": [
+        1966
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến dịch Tết 1969",
+      "pageid": 514973,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_T%E1%BA%BFt_1969",
+      "extract": "Chiến dịch Tết 1969 là một loạt các cuộc tấn công của Quân Giải phóng miền Nam Việt Nam nhằm vào các lực lượng Hoa Kỳ tại Nam Việt Nam vào dịp Tết Nguyên Đán năm 1969. Cũng như chiến dịch diễn ra vào Tết Nguyên Đán năm trước đó, mục đích củ",
+      "years": [
+        1969,
+        1969,
+        1969,
+        1969
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến khu C",
+      "pageid": 19850253,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_khu_C",
+      "extract": "Chiến khu C là khu vực ở Việt Nam Cộng hòa tập trung xung quanh thị trấn Katum bị bỏ hoang gần biên giới Campuchia, nơi tập trung mạnh mẽ hoạt động của Quân đội Nhân dân Việt Nam (QĐNDVN) và Mặt trận Dân tộc Giải phóng miền Nam Việt Nam (MT",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến khu Đ",
+      "pageid": 574561,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_khu_%C4%90",
+      "extract": "Chiến khu Đ là một căn cứ quân sự ở miền Đông Nam Bộ của Mặt trận Việt Minh và Quân đội nhân dân Việt Nam trong Chiến tranh Đông Dương, và của Mặt trận Dân tộc Giải phóng miền Nam Việt Nam và Quân Giải phóng miền Nam Việt Nam trong Chiến tr",
+      "years": [
+        1946
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến lược tìm và diệt",
+      "pageid": 93980,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_l%C6%B0%E1%BB%A3c_t%C3%ACm_v%C3%A0_di%E1%BB%87t",
+      "extract": "Chiến lược tìm và diệt hay lùng và diệt là một chiến lược quân sự đã trở thành một phần của Chiến tranh Việt Nam. Nội dung của chiến lược này là đưa những lực lượng mặt đất tiến nhập vào lãnh thổ thù địch để tiêu diệt những lực lượng đối ph",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến tranh cục bộ (Chiến tranh Việt Nam)",
+      "pageid": 785346,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_c%E1%BB%A5c_b%E1%BB%99_(Chi%E1%BA%BFn_tranh_Vi%E1%BB%87t_Nam)",
+      "extract": "Chiến tranh cục bộ là một chiến lược quân sự của Hoa Kỳ trong Chiến tranh Việt Nam. Nội dung cơ bản của chiến lược này là tận dụng ưu thế hỏa lực, công nghệ và quân số của lực lượng viễn chinh Mỹ để đè bẹp Quân Giải phóng miền Nam, đồng thờ",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến tranh nhân dân",
+      "pageid": 923345,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_nh%C3%A2n_d%C3%A2n",
+      "extract": "Chiến tranh nhân dân là chiến lược quân sự tại Việt Nam để chỉ chung các cuộc chiến tranh giải phóng dân tộc và bảo vệ Tổ quốc do nhân dân Việt Nam tiến hành trong tiến trình lịch sử, được hệ thống thành lý luận trong hai cuộc Chiến tranh Đ",
+      "years": [
+        1945,
+        1954,
+        1954,
+        1975
+      ],
+      "in_scope_hint": true,
+      "type": "standard"
+    },
+    {
+      "title": "Chiến tranh phá hoại",
+      "pageid": 13790732,
+      "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_ph%C3%A1_ho%E1%BA%A1i",
+      "extract": "Chiến tranh phá hoại là thuật ngữ sử dụng bởi Việt Nam Dân chủ Cộng hòa để mô tả các hoạt động ném bom của quân đội Mỹ trên khắp miền Bắc Việt Nam trong thời kỳ chiến tranh Việt Nam. Chiến lược này tiến hành bằng không quân và hải quân.",
+      "years": [],
+      "in_scope_hint": true,
+      "type": "standard"
+    }
+  ]
+}
