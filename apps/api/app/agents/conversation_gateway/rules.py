@@ -195,6 +195,8 @@ HISTORY_ENTITY_HINTS = [
     "bạch đằng",
     "đinh bộ lĩnh",
     "lý thái tổ",
+    "khởi nghĩa",
+    "lam sơn",
     "lê lợi",
     "gia long",
     "sài gòn",

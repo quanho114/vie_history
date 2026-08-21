@@ -46,6 +46,16 @@ def fallback_classification(query: str, ctx: SessionContext) -> ChatClassificati
         "cách mạng",
         "mậu thân",
         "kháng chiến",
+        "khởi nghĩa",
+        "bạch đằng",
+        "quang trung",
+        "nguyễn huệ",
+        "lam sơn",
+        "lê lợi",
+        "trận",
+        "tướng",
+        "vua",
+        "triều đại",
     ]
     if any(h in q for h in history_hints) or has_year:
         return ChatClassification(
