@@ -145,12 +145,16 @@ def filter_items_by_entity(
 
 
 def query_requires_entity_evidence(query: str) -> str | None:
-    """If query is a person factoid, return focus entity that evidence must mention."""
+    """If query mentions a specific historical entity, return focus entity that evidence must mention."""
+    q_lower = (query or "").lower()
+    # Check for historical figures or specific entities in query
+    for kw in ["quang trung", "nguyễn huệ", "bạch đằng", "lam sơn", "lê lợi", "ngô quyền", "trần hưng đạo"]:
+        if kw in q_lower:
+            return kw
+
     if not is_person_factoid_query(query):
-        # Multi-token capitalized-like name without "là ai" still: if query short and 2–4 tokens
         entity = extract_focus_entity(query)
         if entity and 2 <= len(entity.split()) <= 4 and len(query.split()) <= 8:
-            # only force when it looks like a name query (not full event sentence)
             if not any(
                 k in _fold(query)
                 for k in ("chien dich", "hiep dinh", "tran ", "su kien", "tai sao", "y nghia")

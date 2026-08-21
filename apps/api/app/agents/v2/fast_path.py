@@ -291,29 +291,8 @@ async def run_fast_grounded(
         {"query": search_query, "top_k": top_k, "filters": filters}
     )
     tool_calls = 1
-    # Second hop: pure entity string if first hop empty or will fail entity grade
-    if focus_entity and (
-        not retrieved
-        or (
-            is_person_factoid_query(query)
-            and not any(
-                focus_entity.casefold() in (str(h.get("document_title") or "") + str(h.get("content") or "")).casefold()
-                for h in retrieved[:3]
-            )
-        )
-    ):
-        more = await hybrid_search(
-            {"query": focus_entity, "top_k": top_k, "filters": filters}
-        )
-        tool_calls += 1
-        if more:
-            seen = {str(h.get("chunk_id") or h.get("content_hash") or id(h)) for h in (retrieved or [])}
-            for h in more:
-                key = str(h.get("chunk_id") or h.get("content_hash") or id(h))
-                if key not in seen:
-                    retrieved = list(retrieved or []) + [h]
-                    seen.add(key)
 
+    # Quality filter: check if retrieved chunks have any actual relevance
     raw_retrieved = list(retrieved or [])
     ledger = chunks_to_ledger(raw_retrieved[:top_k])
     trace = append_trace(
@@ -329,81 +308,48 @@ async def run_fast_grounded(
     )
 
     grade_info = grade_evidence(query, ledger, scoped_to_document=False)
-    # Always apply grade filter — empty relevant_items must wipe off-topic hits
     if "relevant_items" in grade_info:
         ledger = list(grade_info.get("relevant_items") or [])
-    grade = grade_info["evidence_grade"]
-    # Promote residual Incorrect+ledger only when entity gate not required/failed empty
-    if grade == "Incorrect" and ledger:
-        grade = "Ambiguous"
-        grade_info = {
-            **grade_info,
-            "soft_incorrect_to_ambiguous": True,
-            "evidence_grade": grade,
+    grade = grade_info.get("evidence_grade", "Incorrect")
+
+    # If evidence grade rejects all chunks or grade is Incorrect, fail closed to safe refusal
+    if not ledger or grade == "Incorrect":
+        answer = "Mình chưa tìm thấy đoạn tư liệu nào trong kho chỉ mục (1945–1975) khớp với câu hỏi này. Hệ thống chỉ trả lời khi có tài liệu nguồn chứng minh."
+        state = {
+            "execution_mode": "fast",
+            "executed_mode": "fast",
+            "evidence_ledger": [],
+            "evidence_grade": "Incorrect",
+            "tool_call_count": tool_calls,
+            "research_round": 1,
+            "repair_attempts": 0,
+            "final_answer": answer,
+            "answer": answer,
+            "termination_reason": "empty_evidence_closed",
+            "trace": append_trace(trace, event="grade_fail_closed", details=grade_info),
+            "verification_result": {
+                "citation_validity": False,
+                "provenance_validity": False,
+                "citation_coverage": 0.0,
+                "weighted_claim_support": 0.0,
+                "unsupported_critical_count": 0,
+                "contradiction_count": 0,
+            },
+            "final_quality_gate": {
+                "pass": False,
+                "termination_reason": "empty_evidence_closed",
+            },
+            "llm_compose_calls": 0,
+            "used_llm": False,
+            "llm_called": False,
+            "citations": [],
+            "retrieved_chunks": [],
+            "agent_trace": trace,
         }
-    trace = append_trace(trace, event="grade", details=grade_info)
+        state["run_metrics"] = build_run_metrics(state)
+        return state
 
-    # Do NOT soft-keep raw off-topic hits for person factoids (prevents junk extractive).
-    # For general open Q&A, soft-keep only when entity gate is not active.
-    if not ledger:
-        if raw_retrieved and not focus_entity:
-            ledger = chunks_to_ledger(raw_retrieved[: min(3, len(raw_retrieved))])
-            grade = "Ambiguous"
-            grade_info = {
-                **grade_info,
-                "soft_raw_keep": True,
-                "evidence_grade": grade,
-            }
-            trace = append_trace(trace, event="grade_soft_raw_keep", details=grade_info)
-        else:
-            from app.agents.common.no_hard_block import soft_empty_answer
-
-            entity_hint = f" về «{focus_entity}»" if focus_entity else ""
-            answer = (
-                soft_empty_answer()
-                if not focus_entity
-                else (
-                    f"Mình chưa khớp được đoạn tư liệu đáng tin về «{focus_entity}» trong kho chỉ mục. "
-                    "Bạn thử hỏi lại đúng họ tên, hoặc mở Tài liệu nguồn để kiểm tra doc đã nạp."
-                )
-            )
-            state = {
-                "execution_mode": "fast",
-                "executed_mode": "fast",
-                "evidence_ledger": [],
-                "evidence_grade": grade if grade else "Incorrect",
-                "tool_call_count": tool_calls,
-                "research_round": 1,
-                "repair_attempts": 0,
-                "final_answer": answer,
-                "answer": answer,
-                "termination_reason": "empty_retrieval_soft"
-                if not focus_entity
-                else "entity_evidence_missing",
-                "trace": trace,
-                "verification_result": {
-                    "citation_validity": False,
-                    "provenance_validity": False,
-                    "citation_coverage": 0.0,
-                    "weighted_claim_support": 0.0,
-                    "unsupported_critical_count": 0,
-                    "contradiction_count": 0,
-                },
-                "final_quality_gate": {
-                    "pass": False,
-                    "termination_reason": "entity_evidence_missing"
-                    if focus_entity
-                    else "empty_retrieval_soft",
-                },
-                "llm_compose_calls": 0,
-                "used_llm": False,
-                "citations": [],
-                "retrieved_chunks": [],
-                "agent_trace": trace,
-            }
-            state["run_metrics"] = build_run_metrics(state)
-            return state
-
+    # ── LLM Composition & Verification ───────────────────────────────────
     draft = await compose(query, ledger)
     if llm_compose_calls == 0 and compose is not None and draft:
         llm_compose_calls = 0
