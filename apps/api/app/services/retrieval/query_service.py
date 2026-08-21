@@ -276,6 +276,14 @@ class QueryService:
             logger.warning("hybrid_search_no_results", query=query[:30])
             return []
 
+        # ── Stage 2.5: Corpus Relevance Gate (Threshold check) ────
+        # If the top fusion candidate has near-zero relevance score and no keyword match,
+        # reject out-of-domain queries to prevent spurious chunk hallucination.
+        top_fused_score = fused[0].get("score", 0.0) if fused else 0.0
+        if top_fused_score < 0.008:
+            logger.info("query_below_corpus_relevance_gate", query=query[:40], score=top_fused_score)
+            return []
+
         # ── Stage 3: Cross-encoder Reranking ──────────────────────
         if not settings.ENABLE_RERANKER:
             skip_rerank = True

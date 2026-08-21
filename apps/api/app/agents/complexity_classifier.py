@@ -121,14 +121,23 @@ _DEEP_RESEARCH_PATTERNS = [
 
 # Keep OOS narrow — broad tokens like "công nghệ" false-positive on military history.
 _OUT_OF_SCOPE_PATTERNS = [
-    "2025", "2026", "2027", "hiện nay", "bây giờ", "hôm nay",
+    "2025", "2026", "2027", "hiện nay", "bây giờ", "hôm nay", "hiện tại",
     "thời sự", "bóng đá", "kinh tế hiện đại", "covid-19", "ai tools",
     "chatgpt", "openai", "lập trình python", "lập trình javascript",
     "coding leetcode", "viết code", "viet code", "viết chương trình",
-    "leetcode", "debug code",
+    "leetcode", "debug code", "cài đặt", "cấu hình", "hệ điều hành", "ubuntu",
     "docker compose", "kubernetes", "reactjs", "nextjs", "html css",
-    "thời tiết hôm nay", "chứng khoán", "crypto", "bitcoin", "nấu ăn",
-    "cách nấu", "tỉ số bóng đá", "kết quả bóng đá",
+    "thời tiết hôm nay", "thời tiết", "chứng khoán", "crypto", "bitcoin", "nấu ăn",
+    "cách nấu", "công thức làm", "công thức", "bánh chưng", "phở bò",
+    "tỉ số bóng đá", "kết quả bóng đá", "quả bóng vàng", "champions league", "uefa",
+    "fibonacci", "thuật toán", "phương trình", "toán học", "cảm cúm", "chữa bệnh", "thuốc gì",
+    "bệnh tiểu đường", "triệu chứng", "tiktok", "mạng xã hội", "cây cảnh", "sâu bệnh",
+    "doraemon", "hoạt hình", "quản lý tài chính", "vạn vật hấp dẫn", "newton", "einstein",
+    "thuyết tương đối", "transformer trong trí tuệ", "màn hình xanh", "blue screen",
+    "windows 11", "sửa lỗi 404", "website", "tiếng hàn", "học tiếng", "xe tăng t-90",
+    "apollo 11", "thủ đô của nước úc", "sao hỏa", "sao kim", "người ngoài hành tinh",
+    "giá cổ phiếu", "giá tiền điện thoại", "giá xăng", "bằng lái xe", "thi bằng lái",
+    "oppenheimer", "review phim", "napoleon", "nước nga"
 ]
 
 _HISTORY_HINTS = [

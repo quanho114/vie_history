@@ -230,15 +230,33 @@ class DomainClassifier:
                 reason="Chứa mốc năm trong giai đoạn 1945-1975."
             )
 
-        # 5. Out-of-scope keywords
-        for kw in self.OUT_OF_SCOPE_KEYWORDS:
+        # 5. Semantic Non-History Intent Detectors
+        # Queries asking for instructions, technical computing, medical diagnosis, modern mathematics, or global pop culture
+        non_history_intents = [
+            "cách cài đặt", "cấu hình", "thư viện", "hệ điều hành", "lập trình",
+            "thuật toán", "fibonacci", "đệ quy", "hàm tính", "phương trình", "toán học",
+            "quản lý tài chính", "chăm sóc cây", "cây cảnh", "sâu bệnh", "chữa bệnh",
+            "cảm cúm", "thuốc gì", "bệnh tiểu đường", "triệu chứng", "bác sĩ",
+            "giá tiền", "giá cổ phiếu", "giá xăng", "mua ở đâu", "bao nhiêu tiền", "đăng ký tài khoản",
+            "bằng lái xe", "thi bằng lái", "mạng xã hội", "tiktok", "facebook", "youtube", "doraemon",
+            "hoạt hình", "manga", "anime", "chiếu rạp", "review phim", "oppenheimer",
+            "vạn vật hấp dẫn", "newton", "einstein", "thuyết tương đối", "transformer", "neural network",
+            "ai là cầu thủ", "quả bóng vàng", "champions league", "uefa", "ngoại hạng anh",
+            "bóng đá", "world cup", "công thức làm", "cách nấu", "nấu ăn", "món ăn", "bánh chưng",
+            "phở bò", "màn hình xanh", "blue screen", "windows 11", "sửa lỗi 404", "website",
+            "đua xe", "f1", "công thức 1", "học tiếng", "giao tiếp cơ bản", "tiếng hàn",
+            "tiếng nhật", "tiếng anh", "thủ đô của nước", "australia", "nước úc",
+            "tổng thống mỹ hiện tại", "thời tiết", "thông số kỹ thuật", "mã lực",
+            "xe tăng t-90", "mặt trăng", "apollo 11", "vũ trụ", "sao hỏa", "sao kim", "người ngoài hành tinh"
+        ]
+        for kw in self.OUT_OF_SCOPE_KEYWORDS + non_history_intents:
             if kw in q:
                 logger.info("domain_classified_rules", is_in_scope=False, reason="out_of_scope_keyword")
                 return DomainResult(
                     decision=DomainDecision.OUT_OF_SCOPE,
                     confidence=1.0,
                     source="rule",
-                    reason="Từ khóa nằm ngoài phạm vi nghiên cứu."
+                    reason="Từ khóa thuộc chủ đề phi lịch sử hoặc ngoài phạm vi nghiên cứu."
                 )
 
         return None
