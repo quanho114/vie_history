@@ -6,6 +6,7 @@ All notable changes to HistoriAI are documented here.
 
 ### Added
 
+- Added Windows, macOS, and Ubuntu installation guides with platform-specific commands and official Docker links.
 - Added a bounded ReAct query runtime with explicit preflight, complexity routing, tool use, repair paths, clarification, safe progress events, and citation-aware synthesis.
 - Added project-scoped document and ingestion-job access controls with JWT authentication and RBAC support.
 - Added ingestion provenance and cross-store quality checks for PostgreSQL, Qdrant, and Meilisearch.
@@ -14,6 +15,7 @@ All notable changes to HistoriAI are documented here.
 
 ### Changed
 
+- Standardized the Docker Compose network so the core and full-stack profiles work together without manual network creation.
 - Made ReAct the default agent architecture and kept the legacy Gateway/V2 workflow opt-in.
 - Improved hybrid retrieval with BM25 alias augmentation, reciprocal-rank fusion, era-aware metadata boosts, document deduplication, and stronger lexical anchor gates.
 - Updated the web chat to display safe progress traces and grounded citation metadata without exposing raw model thoughts.

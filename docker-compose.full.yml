@@ -145,4 +145,4 @@ services:
 networks:
   historiai-network:
     name: historiai-network
-    external: true
+    driver: bridge

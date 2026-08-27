@@ -73,34 +73,149 @@ Runtime baseline in the checked-in development environment: `sentence-transforme
 
 ---
 
-## 🚀 Quick Start (Local Development)
+## Installation by platform
 
-### 1. Start Core Infrastructure (Docker)
+<div align="center">
+  <a href="#windows"><img alt="Windows" src="https://img.shields.io/badge/Windows_10%2B-0078D4?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="#macos"><img alt="macOS" src="https://img.shields.io/badge/macOS_12%2B-111111?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="#ubuntu"><img alt="Ubuntu" src="https://img.shields.io/badge/Ubuntu_22.04%2B-E95420?style=for-the-badge&logo=ubuntu&logoColor=white"></a>
+</div>
 
-```bash
-docker compose up -d
-# Starts: PostgreSQL (12703), Redis (12704), Qdrant (12705), Meilisearch (12707)
+HistoriAI can run entirely with Docker. This is the recommended path for a
+first run because PostgreSQL, Redis, Qdrant, Meilisearch, the API, and the web
+client start together.
+
+### Prerequisites
+
+- Git
+- [Docker Desktop](https://docs.docker.com/desktop/) on Windows/macOS, or [Docker Engine with the Compose plugin](https://docs.docker.com/engine/install/ubuntu/) on Ubuntu
+- An LLM API key in `.env` for generated answers. Ollama can be used instead for a local provider.
+- Python 3.11+ and Node.js 20+ are only needed for the optional host development mode.
+
+### Windows
+
+Install Docker Desktop with the WSL 2 backend, then open PowerShell. If the
+tools are not installed yet, you can use `winget`:
+
+```powershell
+winget install --id Git.Git -e
+winget install --id Docker.DockerDesktop -e
+
+git clone https://github.com/quanho114/vie_history.git
+Set-Location Vie_history
+Copy-Item .env.example .env
+notepad .env
 ```
 
-### 2. Setup Backend Environment
+Start the full stack after Docker Desktop reports that it is running:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.full.yml exec api alembic upgrade head
+docker compose -f docker-compose.yml -f docker-compose.full.yml ps
+```
+
+If PowerShell blocks local scripts while setting up a host development
+environment, allow scripts for the current user with
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+### macOS
+
+Install Docker Desktop and Git with Homebrew, then use Terminal:
 
 ```bash
+brew install git
+brew install --cask docker
+open -a Docker
+
+git clone https://github.com/quanho114/vie_history.git
+cd Vie_history
+cp .env.example .env
+${EDITOR:-nano} .env
+```
+
+Start the full stack:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.full.yml exec api alembic upgrade head
+docker compose -f docker-compose.yml -f docker-compose.full.yml ps
+```
+
+### Ubuntu
+
+Install Git and Docker Engine with the official Docker instructions for your
+Ubuntu release. Then use a shell:
+
+```bash
+sudo apt update
+sudo apt install -y git
+
+git clone https://github.com/quanho114/vie_history.git
+cd Vie_history
+cp .env.example .env
+${EDITOR:-nano} .env
+```
+
+If your user is not already allowed to run Docker without `sudo`, run
+`sudo usermod -aG docker "$USER"`, sign out and back in, then start the stack:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.full.yml exec api alembic upgrade head
+docker compose -f docker-compose.yml -f docker-compose.full.yml ps
+```
+
+### Open the app
+
+All three platforms use the same local URLs:
+
+- Web client: <http://localhost:12702>
+- API: <http://localhost:12701>
+- API health: <http://localhost:12701/health>
+
+Stop the stack with:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.full.yml down
+```
+
+### Optional: run API and web locally
+
+Use this mode when you want hot reload and local debugging. Start the core
+services first with `docker compose up -d`, then create a Python environment:
+
+```bash
+# macOS / Ubuntu / WSL
 cd apps/api
 python3 -m venv venv
 source venv/bin/activate
 pip install -e ".[dev]"
-
-# Run database migrations
 python -m alembic upgrade head
-
-# Start API server
-uvicorn app.main:app --host 0.0.0.0 --port 12701 --reload
+cd ../web
+npm ci
 ```
 
-### 3. Seed Verified Corpus & Index Search Engines
+```powershell
+# Windows PowerShell, from the repository root
+py -3.11 -m venv apps/api/venv
+& .\apps\api\venv\Scripts\Activate.ps1
+Set-Location apps/api
+python -m pip install -e ".[dev]"
+python -m alembic upgrade head
+Set-Location ..\web
+npm ci
+```
+
+Run the API with `uvicorn app.main:app --host 0.0.0.0 --port 12701 --reload`
+from `apps/api`, and run the web client with `npm run dev` from `apps/web`.
+
+### Optional: populate the local corpus
+
+Run these commands from the repository root after installing the API
+dependencies. They seed the verified documents and rebuild both search indexes:
 
 ```bash
-# Seed 350 curated historical documents and populate Qdrant & Meilisearch
 PYTHONPATH=apps/api:. python scripts/fast_populate_corpus.py
 PYTHONPATH=apps/api:. python scripts/reset_search_indexes.py --meili --qdrant-embed
 ```

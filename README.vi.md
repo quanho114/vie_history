@@ -37,75 +37,195 @@ Future work có thể phục hồi Wiki/Timeline/Graph dưới dạng read-only 
 
 ---
 
-## 🚀 Khởi Động Nhanh (Docker Compose)
+## 🚀 Cài đặt theo hệ điều hành
 
-Nếu bạn chỉ muốn thử nghiệm hoặc chạy demo nhanh toàn bộ hệ thống mà không cần cài đặt môi trường cục bộ:
+<div align="center">
+  <a href="#windows"><img alt="Windows" src="https://img.shields.io/badge/Windows_10%2B-0078D4?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="#macos"><img alt="macOS" src="https://img.shields.io/badge/macOS_12%2B-111111?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="#ubuntu"><img alt="Ubuntu" src="https://img.shields.io/badge/Ubuntu_22.04%2B-E95420?style=for-the-badge&logo=ubuntu&logoColor=white"></a>
+</div>
 
-```bash
-# 1. Clone dự án và truy cập thư mục
-git clone <repo-url> Vie_history
-cd Vie_history
+Đường chạy nhanh được khuyến nghị là Docker Compose. Bạn không cần cài Python
+hoặc Node.js nếu chỉ muốn chạy bản demo full-stack.
 
-# 2. Tạo cấu hình môi trường từ mẫu
-cp .env.example .env
-# Chỉnh sửa .env để điền LLM API Key (ví dụ: OPENAI_API_KEY)
+Yêu cầu chung: [Docker Desktop](https://docs.docker.com/desktop/) cho Windows/macOS,
+hoặc [Docker Engine kèm Compose plugin](https://docs.docker.com/engine/install/ubuntu/)
+cho Ubuntu. Python 3.11+ và Node.js 20+ chỉ cần khi chạy local development.
 
-# 3. Tạo mạng Docker và khởi động dịch vụ
-docker network create historiai-network 2>/dev/null || true
+### Windows
+
+Cài Docker Desktop với backend **WSL 2**, sau đó mở PowerShell. Nếu máy chưa có
+các công cụ cần thiết, có thể dùng `winget`:
+
+```powershell
+winget install --id Git.Git -e
+winget install --id Docker.DockerDesktop -e
+
+git clone https://github.com/quanho114/vie_history.git
+Set-Location Vie_history
+Copy-Item .env.example .env
+notepad .env
+```
+
+Khi Docker Desktop đã chạy:
+
+```powershell
 docker compose -f docker-compose.yml -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.full.yml exec api alembic upgrade head
+docker compose -f docker-compose.yml -f docker-compose.full.yml ps
 ```
 
-Ứng dụng web sẽ khả dụng tại: `http://localhost:12702`
+Nếu PowerShell chặn script khi chạy local, mở quyền cho user hiện tại:
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
----
+### macOS
 
-## 🛠️ Quy Trình Cài Đặt Phát Triển (Local Setup)
-
-### Bước 1: Khởi động các Dịch vụ Docker Core
+Cài Docker Desktop và Git bằng Homebrew, sau đó dùng Terminal:
 
 ```bash
-docker network create historiai-network 2>/dev/null || true
-docker compose up -d
+brew install git
+brew install --cask docker
+open -a Docker
+
+git clone https://github.com/quanho114/vie_history.git
+cd Vie_history
+cp .env.example .env
+${EDITOR:-nano} .env
 ```
 
-### Bước 2: Cài đặt Backend API
+Khởi động full-stack:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.full.yml exec api alembic upgrade head
+docker compose -f docker-compose.yml -f docker-compose.full.yml ps
+```
+
+### Ubuntu
+
+Cài Git và Docker Engine theo hướng dẫn chính thức của Docker cho phiên bản
+Ubuntu đang dùng:
+
+```bash
+sudo apt update
+sudo apt install -y git
+
+git clone https://github.com/quanho114/vie_history.git
+cd Vie_history
+cp .env.example .env
+${EDITOR:-nano} .env
+```
+
+Nếu user hiện tại chưa chạy Docker không cần `sudo`, chạy
+`sudo usermod -aG docker "$USER"`, đăng xuất rồi đăng nhập lại. Sau đó:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.full.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.full.yml exec api alembic upgrade head
+docker compose -f docker-compose.yml -f docker-compose.full.yml ps
+```
+
+### Mở ứng dụng
+
+Các hệ điều hành đều dùng chung địa chỉ:
+
+- Web: <http://localhost:12702>
+- API: <http://localhost:12701>
+- API health: <http://localhost:12701/health>
+
+Dừng hệ thống:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.full.yml down
+```
+
+### 🛠️ Chạy code trực tiếp để phát triển (tuỳ chọn)
+
+Khởi động dịch vụ core trước bằng `docker compose up -d`, sau đó cài dependency.
+
+macOS / Ubuntu / WSL:
 
 ```bash
 cd apps/api
 python3 -m venv venv
 source venv/bin/activate
 pip install -e ".[dev]"
-ALEMBIC_AUTOCOMMIT=true alembic upgrade head
+python -m alembic upgrade head
+cd ../web
+npm ci
 ```
 
-### Bước 3: Cài đặt Frontend
+Windows PowerShell:
+
+```powershell
+py -3.11 -m venv apps/api/venv
+& .\apps\api\venv\Scripts\Activate.ps1
+Set-Location apps/api
+python -m pip install -e ".[dev]"
+python -m alembic upgrade head
+Set-Location ..\web
+npm ci
+```
+
+### Nạp corpus mẫu (tuỳ chọn)
+
+Sau khi cài dependency backend, chạy từ thư mục gốc để nạp tài liệu mẫu và
+rebuild cả hai search index:
+
+macOS / Ubuntu / WSL:
 
 ```bash
-cd apps/web
-npm install
+PYTHONPATH=apps/api:. python scripts/fast_populate_corpus.py
+PYTHONPATH=apps/api:. python scripts/reset_search_indexes.py --meili --qdrant-embed
+```
+
+Windows PowerShell:
+
+```powershell
+$env:PYTHONPATH = "apps/api;."
+python scripts/fast_populate_corpus.py
+python scripts/reset_search_indexes.py --meili --qdrant-embed
 ```
 
 ---
 
 ## ⚙️ Chạy Môi Trường Phát Triển
 
-Mở **3 cửa sổ Terminal** riêng biệt và chạy các lệnh sau:
+Mở **3 cửa sổ Terminal** riêng biệt.
 
-*   **Terminal 1 (Backend API)**:
-    ```bash
-    cd apps/api && source venv/bin/activate
-    uvicorn app.main:app --host 0.0.0.0 --port 12701 --reload
-    ```
-*   **Terminal 2 (Background Worker)**:
-    ```bash
-    cd apps/api && source venv/bin/activate
-    rq worker ingest-queue --url redis://localhost:12704/0
-    ```
-*   **Terminal 3 (Frontend Web)**:
-    ```bash
-    cd apps/web
-    npm run dev
-    ```
+macOS / Ubuntu / WSL:
+
+```bash
+# Terminal 1: API
+cd apps/api && source venv/bin/activate
+uvicorn app.main:app --host 0.0.0.0 --port 12701 --reload
+
+# Terminal 2: background worker
+cd apps/api && source venv/bin/activate
+rq worker ingest-queue --url redis://localhost:12704/0
+
+# Terminal 3: frontend
+cd apps/web
+npm run dev
+```
+
+Windows PowerShell:
+
+```powershell
+# Terminal 1: API
+Set-Location apps/api
+& .\venv\Scripts\Activate.ps1
+python -m uvicorn app.main:app --host 0.0.0.0 --port 12701 --reload
+
+# Terminal 2: background worker
+Set-Location apps/api
+& .\venv\Scripts\Activate.ps1
+rq worker ingest-queue --url redis://localhost:12704/0
+
+# Terminal 3: frontend
+Set-Location apps/web
+npm run dev
+```
 
 ---
 

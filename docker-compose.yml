@@ -18,6 +18,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - historiai-network
 
   # === CACHE ===
 
@@ -42,6 +44,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - historiai-network
 
   # === VECTOR SEARCH ===
 
@@ -61,6 +65,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - historiai-network
 
   # === MEILISEARCH (BM25) ===
   # Persistent lexical index with Vietnamese synonyms.
@@ -84,6 +90,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - historiai-network
 
 # === VOLUMES ===
 
@@ -92,3 +100,8 @@ volumes:
   redis_data:
   qdrant_data:
   meili_data:
+
+networks:
+  historiai-network:
+    name: historiai-network
+    driver: bridge
