@@ -92,6 +92,11 @@ def build_evidence_ledger(
             if query:
                 relevant, rejected = partition_evidence_items(query, [candidate])
                 if not relevant:
+                    from app.agents.common.subject_gate import query_requires_entity_evidence
+                    req_ent = query_requires_entity_evidence(query)
+                    if req_ent:
+                        rejected_items.extend(rejected)
+                        continue
                     # Soft admit single strong/year match instead of dropping all hits
                     soft = soft_recover_evidence_items(query, [candidate], limit=1)
                     if not soft:

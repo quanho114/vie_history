@@ -7,6 +7,7 @@ from app.agents.domain_classifier import DomainResult, DomainDecision
 async def test_orchestrator_ambiguous_domain_uses_evidence_gate(monkeypatch):
     from app.core.config import settings
     monkeypatch.setattr(settings, "ENABLE_CONVERSATION_GATEWAY", False)
+    monkeypatch.setattr(settings, "ENABLE_REACT_AGENT", False)
     orchestrator = AgentOrchestrator(enable_safety=False)
     mock_classifier = MagicMock()
     mock_classifier.classify_rules.return_value = None
@@ -37,6 +38,7 @@ async def test_orchestrator_ambiguous_domain_uses_evidence_gate(monkeypatch):
 async def test_orchestrator_credential_checking_caching(monkeypatch):
     from app.core.config import settings
     monkeypatch.setattr(settings, "ENABLE_CONVERSATION_GATEWAY", False)
+    monkeypatch.setattr(settings, "ENABLE_REACT_AGENT", False)
     orchestrator = AgentOrchestrator()
     mock_classifier = MagicMock()
     mock_classifier.classify_rules.return_value = DomainResult(
@@ -72,6 +74,7 @@ async def test_orchestrator_credential_checking_caching(monkeypatch):
 async def test_orchestrator_capability_routing(monkeypatch):
     from app.core.config import settings
     monkeypatch.setattr(settings, "ENABLE_CONVERSATION_GATEWAY", False)
+    monkeypatch.setattr(settings, "ENABLE_REACT_AGENT", False)
     orchestrator = AgentOrchestrator()
     db_mock = MagicMock()
 

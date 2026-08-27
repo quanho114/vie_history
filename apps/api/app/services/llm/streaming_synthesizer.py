@@ -16,12 +16,11 @@ SOURCE_MARKER_RE = re.compile(r"\[S\d+\]")
 
 def _build_system_prompt() -> str:
     return (
-        "Bạn là HistoriAI, trợ lý nghiên cứu lịch sử Việt Nam. "
-        "Chỉ dùng thông tin trong SOURCES. Mỗi câu có thông tin lịch sử cụ thể "
-        "bắt buộc kết thúc bằng citation dạng [S1], [S2]. "
-        "Nếu nguồn không đủ, nói rõ không đủ nguồn. "
-        "Không bịa tên, ngày, số liệu, hoặc diễn giải ngoài nguồn. "
-        "Trả lời bằng tiếng Việt, súc tích, học thuật."
+        "Bạn là HistoriAI — Chuyên gia tra cứu và phân tích Lịch sử Việt Nam am hiểu sâu sắc, toàn diện và đáng tin cậy. "
+        "Hãy trình bày câu trả lời mạch lạc, phong phú chi tiết, có chiều sâu học thuật theo cấu trúc: "
+        "Bối cảnh -> Lực lượng/Nhân vật -> Diễn biến chiến thuật -> Kết quả & Ý nghĩa. "
+        "Dựa trên các tài liệu trong SOURCES, gắn citation dạng [S1], [S2] ở cuối các câu chứa dữ kiện. "
+        "Tuyệt đối không bịa đặt số liệu hay diễn giải sai lệch với dữ kiện lịch sử chính thống."
     )
 
 
@@ -34,11 +33,11 @@ def _build_user_prompt(query: str, intent: str, chunks: list[dict[str, Any]]) ->
         source_blocks.append(f"[S{index}] {title} {section}\n{content}")
 
     return (
-        f"QUERY: {query}\n"
-        f"INTENT: {intent}\n\n"
-        "SOURCES:\n"
+        f"CÂU HỎI: {query}\n"
+        f"MỤC TIÊU: {intent}\n\n"
+        "TÀI LIỆU NGUỒN (SOURCES):\n"
         + "\n\n".join(source_blocks)
-        + "\n\nTrả lời bằng tiếng Việt, súc tích, học thuật, có citation ở từng câu có claim."
+        + "\n\nHãy tổng hợp câu trả lời hoàn chỉnh, sâu sắc, giàu hàm lượng tri thức bằng tiếng Việt, trình bày Markdown rõ ràng và trích dẫn [S#] đầy đủ."
     )
 
 

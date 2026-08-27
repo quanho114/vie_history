@@ -25,6 +25,8 @@ export interface Document {
   entity_events: string[] | null
   status: "pending" | "approved" | "rejected" | "archived"
   quality_score: number
+  created_by: string | null
+  project_id: string | null
   created_at: string
 }
 
@@ -47,14 +49,15 @@ export interface Session {
 }
 
 export interface Message {
-  id: string
-  session_id: string
-  role: "user" | "assistant" | "system"
-  content: string
-  mode: string | null
-  citations: Citation[] | null
-  trace: ResponseTrace | null
-  created_at: string
+  id: string;
+  session_id: string;
+  role: "user" | "assistant" | "system";
+  content: string;
+  mode: string | null;
+  citations: Citation[] | null;
+  trace: ResponseTrace | null;
+  clarification?: ClarificationPayload | null;
+  created_at: string;
 }
 
 export interface Citation {
@@ -67,12 +70,27 @@ export interface Citation {
   score: number
 }
 
+export interface ThoughtStep {
+  id: string
+  step: number
+  type: "thought" | "action" | "observation" | "repair" | "stage"
+  title: string
+  content?: string
+  tool?: string
+  args?: Record<string, unknown>
+  summary?: string
+  status: "pending" | "running" | "success" | "warning" | "failed"
+  timestamp: number
+}
+
 export interface ResponseTrace {
   intent: string
   workflow: string
   tools_used: string[]
   retrieval_ms: number
   generation_ms: number
+  total_ms?: number
+  elapsed_ms?: number
   cache_hit: boolean
   verification: {
     sufficient_evidence: boolean
@@ -85,6 +103,7 @@ export interface ResponseTrace {
     action: string
     status: string
   }[]
+  reasoning_steps?: ThoughtStep[]
   planner_result?: {
     question_type?: string
     complexity?: string
@@ -125,6 +144,8 @@ export interface IngestJob {
   error_message: string | null
   logs: { timestamp: string; level: string; message: string }[]
   document_id: string | null
+  user_id: string | null
+  project_id: string | null
   started_at: string | null
   finished_at: string | null
   created_at: string
@@ -132,6 +153,7 @@ export interface IngestJob {
 
 export interface QueryRequest {
   query: string
+  project_id?: string
   session_id?: string
   filters?: QueryFilters
   mode?: string
@@ -161,14 +183,42 @@ export interface TokenResponse {
 }
 
 // ─── Chat Types (localStorage-based) ───────────────────────────────────────
+export interface RoutingContext {
+  family_id: string;
+  candidate_id: string;
+  source_message_id?: string;
+}
+
+export interface ClarificationOption {
+  id?: string;
+  label: string;
+  description?: string;
+}
+
+export interface ClarificationQuestion {
+  id: string;
+  question: string;
+  options: ClarificationOption[];
+  recommended?: number;
+  multi?: boolean;
+}
+
+export interface ClarificationPayload {
+  family_id?: string;
+  questions: ClarificationQuestion[];
+}
+
 
 export interface ChatMessage {
-  id: string
-  role: 'user' | 'assistant'
-  content: string
-  timestamp: number
-  tags?: string[]
-  attachedDocs?: string[]
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: number;
+  tags?: string[];
+  attachedDocs?: string[];
+  citations?: Citation[] | null;
+  trace?: ResponseTrace | null;
+  clarification?: ClarificationPayload;
 }
 
 export interface ChatConversation {

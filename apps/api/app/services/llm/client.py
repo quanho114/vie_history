@@ -6,10 +6,10 @@ import asyncio
 import json
 import os
 import re
+import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import AsyncIterator, Any, Callable, Awaitable
-
 import httpx
 
 from app.core.config import settings
@@ -119,6 +119,28 @@ class BaseLLMClient(ABC):
         """Generate a complete response (non-streaming)."""
         raise NotImplementedError
 
+    @abstractmethod
+    async def generate_with_tools(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        temperature: float = 0.1,
+        system: str | None = None,
+    ) -> dict[str, Any]:
+        """Generate a response with tool calling support.
+
+        Returns:
+            dict with:
+                - thought: str | None
+                - tool_calls: list[dict[str, Any]] (each {"id": str, "name": str, "args": dict})
+                - content: str | None
+                - finish_reason: str | None ("tool_calls" | "stop")
+        """
+        raise NotImplementedError
+
+
+# Alias for compatibility
+LLMClient = BaseLLMClient
 
 class AnthropicClient(BaseLLMClient):
     """Anthropic Claude API client with streaming support."""
@@ -139,13 +161,13 @@ class AnthropicClient(BaseLLMClient):
                 "POST",
                 self.STREAM_URL,
                 headers={
-                    "x-api-key": settings.ANTHROPIC_API_KEY,
+                    "x-api-key": getattr(settings, "ANTHROPIC_API_KEY", "") or os.environ.get("ANTHROPIC_API_KEY", ""),
                     "anthropic-version": "2023-06-01",
                     "content-type": "application/json",
                     "anthropic-beta": "interleaved-thinking-2025-05-14",
                 },
                 json={
-                    "model": settings.ANTHROPIC_MODEL,
+                    "model": getattr(settings, "ANTHROPIC_MODEL", "claude-3-5-sonnet-20241022") or os.environ.get("ANTHROPIC_MODEL", "claude-3-5-sonnet-20241022"),
                     "max_tokens": max_tokens,
                     "system": system,
                     "messages": messages,
@@ -186,7 +208,7 @@ class AnthropicClient(BaseLLMClient):
         async with httpx.AsyncClient(timeout=settings.LLM_REQUEST_TIMEOUT_SECONDS) as client:
             messages = [{"role": "user", "content": prompt}]
             body = {
-                "model": settings.ANTHROPIC_MODEL,
+                "model": getattr(settings, "ANTHROPIC_MODEL", "claude-3-5-sonnet-20241022") or os.environ.get("ANTHROPIC_MODEL", "claude-3-5-sonnet-20241022"),
                 "max_tokens": max_tokens,
                 "messages": messages,
                 "temperature": _get_temperature(kwargs.get("temperature")),
@@ -196,7 +218,7 @@ class AnthropicClient(BaseLLMClient):
             response = await client.post(
                 self.STREAM_URL,
                 headers={
-                    "x-api-key": settings.ANTHROPIC_API_KEY,
+                    "x-api-key": getattr(settings, "ANTHROPIC_API_KEY", "") or os.environ.get("ANTHROPIC_API_KEY", ""),
                     "anthropic-version": "2023-06-01",
                     "content-type": "application/json",
                 },
@@ -207,6 +229,121 @@ class AnthropicClient(BaseLLMClient):
             return "".join(
                 block.get("text", "") for block in data.get("content", [])
             )
+
+    async def generate_with_tools(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        temperature: float = 0.1,
+        system: str | None = None,
+    ) -> dict[str, Any]:
+        anthropic_tools = []
+        for t in tools:
+            func = t.get("function", t)
+            anthropic_tools.append({
+                "name": func.get("name", ""),
+                "description": func.get("description", ""),
+                "input_schema": func.get("parameters", {"type": "object", "properties": {}}),
+            })
+
+        anthropic_messages = []
+        extracted_system = system or ""
+        for m in messages:
+            role = m.get("role")
+            content = m.get("content")
+            if role == "system":
+                if not extracted_system:
+                    extracted_system = content or ""
+            elif role == "tool":
+                anthropic_messages.append({
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": m.get("tool_call_id", ""),
+                            "content": str(content or ""),
+                        }
+                    ],
+                })
+            elif role == "assistant" and m.get("tool_calls"):
+                content_blocks = []
+                if content:
+                    content_blocks.append({"type": "text", "text": str(content)})
+                for tc in m.get("tool_calls", []):
+                    func = tc.get("function", {})
+                    args_val = func.get("arguments", {})
+                    if isinstance(args_val, str):
+                        try:
+                            args_val = json.loads(args_val)
+                        except Exception:
+                            args_val = {}
+                    content_blocks.append({
+                        "type": "tool_use",
+                        "id": tc.get("id", ""),
+                        "name": func.get("name", tc.get("name", "")),
+                        "input": args_val,
+                    })
+                anthropic_messages.append({
+                    "role": "assistant",
+                    "content": content_blocks,
+                })
+            else:
+                anthropic_messages.append({
+                    "role": role,
+                    "content": content or "",
+                })
+
+        body: dict[str, Any] = {
+            "model": getattr(settings, "ANTHROPIC_MODEL", "claude-3-5-sonnet-20241022") or os.environ.get("ANTHROPIC_MODEL", "claude-3-5-sonnet-20241022"),
+            "max_tokens": 2048,
+            "messages": anthropic_messages,
+            "temperature": _get_temperature(temperature),
+        }
+        if extracted_system:
+            body["system"] = extracted_system
+        if anthropic_tools:
+            body["tools"] = anthropic_tools
+
+        async with httpx.AsyncClient(timeout=settings.LLM_REQUEST_TIMEOUT_SECONDS) as client:
+            response = await client.post(
+                self.STREAM_URL,
+                headers={
+                    "x-api-key": getattr(settings, "ANTHROPIC_API_KEY", "") or os.environ.get("ANTHROPIC_API_KEY", ""),
+                    "anthropic-version": "2023-06-01",
+                    "content-type": "application/json",
+                },
+                json=body,
+            )
+            response.raise_for_status()
+            data = response.json()
+
+            thought: str | None = None
+            content_parts: list[str] = []
+            tool_calls: list[dict[str, Any]] = []
+
+            for block in data.get("content", []):
+                b_type = block.get("type")
+                if b_type == "text":
+                    content_parts.append(block.get("text", ""))
+                elif b_type == "thinking":
+                    thought = block.get("thinking")
+                elif b_type == "tool_use":
+                    tool_calls.append({
+                        "id": block.get("id", ""),
+                        "name": block.get("name", ""),
+                        "args": block.get("input", {}),
+                    })
+
+            content_str = "".join(content_parts).strip() if content_parts else None
+            stop_reason = data.get("stop_reason")
+            finish_reason = "tool_calls" if (stop_reason == "tool_use" or tool_calls) else "stop"
+
+            return {
+                "thought": thought,
+                "tool_calls": tool_calls,
+                "content": content_str,
+                "finish_reason": finish_reason,
+            }
 
 
 class OpenAICompatibleClient(BaseLLMClient):
@@ -448,6 +585,269 @@ class OpenAICompatibleClient(BaseLLMClient):
 
         return await _do_request()
 
+    async def generate_with_tools(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        temperature: float = 0.1,
+        system: str | None = None,
+    ) -> dict[str, Any]:
+        """Generate response with tool calling support."""
+        resolved_model = await self._resolve_model()
+        prepared_messages: list[dict[str, Any]] = []
+
+        if system:
+            has_system = any(m.get("role") == "system" for m in messages)
+            if not has_system:
+                prepared_messages.append({"role": "system", "content": system})
+
+        for m in messages:
+            prepared_messages.append(dict(m))
+
+        payload: dict[str, Any] = {
+            "model": resolved_model,
+            "temperature": _get_temperature(temperature),
+            "messages": prepared_messages,
+        }
+        if tools:
+            payload["tools"] = tools
+            payload["tool_choice"] = "auto"
+
+        logger.info(
+            "llm_generate_with_tools_request",
+            model=resolved_model,
+            message_count=len(prepared_messages),
+            tool_count=len(tools) if tools else 0,
+        )
+
+        async def _do_request() -> dict[str, Any]:
+            last_error: Exception | None = None
+            request_timeout = settings.LLM_REQUEST_TIMEOUT_SECONDS
+            timeout_cfg = httpx.Timeout(request_timeout, connect=min(5.0, request_timeout), read=request_timeout)
+            max_retries = _max_retries()
+
+            for attempt in range(max_retries + 1):
+                try:
+                    async with httpx.AsyncClient(timeout=timeout_cfg) as client:
+                        response = await client.post(
+                            f"{self.base_url}/chat/completions",
+                            headers={
+                                "Authorization": f"Bearer {self.api_key}",
+                                "content-type": "application/json",
+                            },
+                            json=payload,
+                        )
+                        if response.status_code == 429 and attempt < max_retries:
+                            detail = response.text[:1000]
+                            wait = _parse_retry_after(detail) or (_BASE_DELAY * (2 ** attempt))
+                            logger.warning("llm_rate_limited_retrying", attempt=attempt + 1, wait_s=round(wait, 2))
+                            await asyncio.sleep(wait)
+                            last_error = RuntimeError(f"LLM provider returned HTTP 429: {detail}")
+                            continue
+
+                        try:
+                            response.raise_for_status()
+                        except httpx.HTTPStatusError as exc:
+                            raise RuntimeError(
+                                f"LLM provider returned HTTP {response.status_code}: {response.text[:1000]}"
+                            ) from exc
+
+                        content_type = response.headers.get("content-type", "") if hasattr(response, "headers") and response.headers else ""
+                        resp_text = response.text if isinstance(getattr(response, "text", None), str) else ""
+                        is_sse = "text/event-stream" in content_type or (resp_text.strip().startswith("data:"))
+                        if is_sse:
+                            # Parse SSE chunks into standard tool call or content format
+                            accumulated_content = ""
+                            accumulated_thought = ""
+                            parsed_tool_calls: list[dict[str, Any]] = []
+                            tool_call_building: dict[int, dict[str, Any]] = {}
+                            finish_reason: str | None = None
+
+                            for line in response.text.splitlines():
+                                line = line.strip()
+                                if not line.startswith("data:"):
+                                    continue
+                                data_str = line[5:].strip()
+                                if data_str in ("", "[DONE]"):
+                                    continue
+                                try:
+                                    chunk = json.loads(data_str)
+                                    choice = chunk.get("choices", [{}])[0] if chunk.get("choices") else {}
+                                    delta = choice.get("delta", {})
+                                    if choice.get("finish_reason"):
+                                        finish_reason = choice.get("finish_reason")
+
+                                    # Accumulate content / reasoning
+                                    if delta.get("content"):
+                                        accumulated_content += delta.get("content")
+                                    if delta.get("reasoning_content") or delta.get("thought") or delta.get("reasoning"):
+                                        accumulated_thought += (delta.get("reasoning_content") or delta.get("thought") or delta.get("reasoning"))
+
+                                    # Accumulate streaming tool calls
+                                    for tc in (delta.get("tool_calls") or []):
+                                        tc_idx = tc.get("index", 0)
+                                        if tc_idx not in tool_call_building:
+                                            tool_call_building[tc_idx] = {
+                                                "id": tc.get("id") or f"call_{uuid.uuid4().hex[:8]}",
+                                                "name": tc.get("function", {}).get("name") or tc.get("name") or "",
+                                                "args_str": "",
+                                            }
+                                        if tc.get("id"):
+                                            tool_call_building[tc_idx]["id"] = tc["id"]
+                                        func_name = tc.get("function", {}).get("name") or tc.get("name")
+                                        if func_name:
+                                            tool_call_building[tc_idx]["name"] = func_name
+                                        args_chunk = tc.get("function", {}).get("arguments") or tc.get("args") or ""
+                                        if isinstance(args_chunk, str):
+                                            tool_call_building[tc_idx]["args_str"] += args_chunk
+                                        elif isinstance(args_chunk, dict):
+                                            tool_call_building[tc_idx]["args_dict"] = args_chunk
+                                except Exception:
+                                    continue
+
+                            for idx in sorted(tool_call_building.keys()):
+                                item = tool_call_building[idx]
+                                raw_args_str = item.get("args_str", "").strip()
+                                if "args_dict" in item:
+                                    args = item["args_dict"]
+                                elif raw_args_str:
+                                    try:
+                                        args = json.loads(raw_args_str)
+                                    except Exception:
+                                        from app.services.llm.json_parser import parse_llm_json
+                                        try:
+                                            args = parse_llm_json(raw_args_str)
+                                        except Exception:
+                                            args = {"raw_arguments": raw_args_str}
+                                else:
+                                    args = {}
+                                parsed_tool_calls.append({
+                                    "id": item["id"],
+                                    "name": item["name"],
+                                    "args": args if isinstance(args, dict) else {"value": args},
+                                })
+
+                            raw_content = accumulated_content.strip() or None
+                            thought = accumulated_thought.strip() or None
+                            if raw_content:
+                                think_match = re.search(r"<think>(.*?)</think>", raw_content, re.DOTALL)
+                                if think_match:
+                                    if not thought:
+                                        thought = think_match.group(1).strip()
+                                    raw_content = re.sub(r"<think>.*?</think>", "", raw_content, flags=re.DOTALL).strip()
+                                raw_content = _strip_thinking_tags(raw_content)
+
+                            if not finish_reason or finish_reason in ("null", "none"):
+                                finish_reason = "tool_calls" if parsed_tool_calls else "stop"
+                            elif finish_reason in ("tool_calls", "function_call"):
+                                finish_reason = "tool_calls"
+
+                            return {
+                                "thought": thought,
+                                "tool_calls": parsed_tool_calls,
+                                "content": raw_content if (raw_content is not None and raw_content != "") else None,
+                                "finish_reason": finish_reason,
+                            }
+
+                        data = response.json()
+                        choice = data.get("choices", [{}])[0] if data.get("choices") else {}
+                        msg = choice.get("message", {})
+
+                        # Extract thought / reasoning
+                        thought: str | None = msg.get("reasoning_content") or msg.get("thought") or msg.get("reasoning")
+                        raw_content: str | None = msg.get("content")
+
+                        if raw_content:
+                            think_match = re.search(r"<think>(.*?)</think>", raw_content, re.DOTALL)
+                            if think_match:
+                                if not thought:
+                                    thought = think_match.group(1).strip()
+                                raw_content = re.sub(r"<think>.*?</think>", "", raw_content, flags=re.DOTALL).strip()
+                            raw_content = _strip_thinking_tags(raw_content)
+
+                        content = raw_content if (raw_content is not None and raw_content != "") else None
+
+                        # Extract tool calls
+                        raw_tool_calls = msg.get("tool_calls") or []
+                        parsed_tool_calls: list[dict[str, Any]] = []
+
+                        for tc in raw_tool_calls:
+                            tc_id = tc.get("id") or f"call_{uuid.uuid4().hex[:8]}"
+                            func = tc.get("function", {})
+                            name = func.get("name") or tc.get("name") or ""
+                            raw_args = func.get("arguments") if "arguments" in func else tc.get("args")
+
+                            if isinstance(raw_args, dict):
+                                args = raw_args
+                            elif isinstance(raw_args, str):
+                                raw_args_str = raw_args.strip()
+                                if not raw_args_str:
+                                    args = {}
+                                else:
+                                    try:
+                                        args = json.loads(raw_args_str)
+                                        if not isinstance(args, dict):
+                                            args = {"value": args}
+                                    except json.JSONDecodeError as json_err:
+                                        logger.warning(
+                                            "malformed_tool_call_arguments",
+                                            tool_name=name,
+                                            raw_args=raw_args_str,
+                                            error=str(json_err),
+                                        )
+                                        from app.services.llm.json_parser import parse_llm_json
+                                        try:
+                                            parsed = parse_llm_json(raw_args_str)
+                                            args = parsed if isinstance(parsed, dict) else {"value": parsed}
+                                        except Exception:
+                                            args = {"raw_arguments": raw_args_str, "parse_error": str(json_err)}
+                            else:
+                                args = {}
+
+                            parsed_tool_calls.append({
+                                "id": tc_id,
+                                "name": name,
+                                "args": args,
+                            })
+
+                        finish_reason = choice.get("finish_reason")
+                        if not finish_reason or finish_reason in ("null", "none"):
+                            finish_reason = "tool_calls" if parsed_tool_calls else "stop"
+                        elif finish_reason in ("tool_calls", "function_call"):
+                            finish_reason = "tool_calls"
+
+                        return {
+                            "thought": thought,
+                            "tool_calls": parsed_tool_calls,
+                            "content": content,
+                            "finish_reason": finish_reason,
+                        }
+
+                except (httpx.RequestError, httpx.HTTPStatusError) as exc:
+                    last_error = exc
+                    if attempt < max_retries:
+                        wait = _BASE_DELAY * (2 ** attempt)
+                        logger.warning("llm_request_failed_retrying", attempt=attempt + 1, error=str(exc), wait_s=round(wait, 2))
+                        await asyncio.sleep(wait)
+                    else:
+                        raise RuntimeError(f"LLM generate_with_tools failed after retries: {str(exc)}") from exc
+
+            raise last_error or RuntimeError("LLM generate_with_tools failed after retries")
+
+        cb = _get_circuit_breaker()
+        if cb:
+            async def _fallback() -> dict[str, Any]:
+                logger.warning("llm_circuit_breaker_fallback_tools", model=resolved_model)
+                return {
+                    "thought": None,
+                    "tool_calls": [],
+                    "content": "[Dịch vụ LLM tạm thời không khả dụng. Vui lòng thử lại sau.]",
+                    "finish_reason": "stop",
+                }
+            return await cb.execute(_do_request, _fallback)
+
+        return await _do_request()
+
 
 class OllamaClient(BaseLLMClient):
     """Ollama local LLM client with streaming support."""
@@ -517,9 +917,88 @@ class OllamaClient(BaseLLMClient):
             response.raise_for_status()
             return response.json().get("response", "")
 
+    async def generate_with_tools(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        temperature: float = 0.1,
+        system: str | None = None,
+    ) -> dict[str, Any]:
+        prepared_messages = list(messages)
+        if system and not any(m.get("role") == "system" for m in messages):
+            prepared_messages.insert(0, {"role": "system", "content": system})
+
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": prepared_messages,
+            "stream": False,
+            "options": {
+                "temperature": _get_temperature(temperature),
+                "num_predict": 2048,
+            },
+        }
+        if tools:
+            payload["tools"] = tools
+
+        async with httpx.AsyncClient(timeout=settings.LLM_REQUEST_TIMEOUT_SECONDS) as client:
+            response = await client.post(
+                f"{self.base_url}/api/chat",
+                json=payload,
+            )
+            response.raise_for_status()
+            data = response.json()
+            msg = data.get("message", {})
+            content = msg.get("content") or None
+            raw_tool_calls = msg.get("tool_calls") or []
+
+            parsed_tool_calls = []
+            for tc in raw_tool_calls:
+                func = tc.get("function", {})
+                args = func.get("arguments", {})
+                if isinstance(args, str):
+                    try:
+                        args = json.loads(args)
+                    except Exception:
+                        args = {"raw_arguments": args}
+                parsed_tool_calls.append({
+                    "id": tc.get("id") or f"call_{uuid.uuid4().hex[:8]}",
+                    "name": func.get("name", ""),
+                    "args": args if isinstance(args, dict) else {"value": args},
+                })
+
+            finish_reason = "tool_calls" if parsed_tool_calls else "stop"
+            return {
+                "thought": None,
+                "tool_calls": parsed_tool_calls,
+                "content": content,
+                "finish_reason": finish_reason,
+            }
+
 
 class MockLLMClient(BaseLLMClient):
     """Mock LLM client for testing and offline execution."""
+
+    def __init__(self, mock_tool_responses: list[dict[str, Any]] | None = None) -> None:
+        self.mock_tool_responses: list[dict[str, Any]] = list(mock_tool_responses or [])
+
+    def add_mock_tool_response(
+        self,
+        thought: str | None = None,
+        tool_calls: list[dict[str, Any]] | None = None,
+        content: str | None = None,
+        finish_reason: str | None = None,
+    ) -> None:
+        """Enqueue a mock response for generate_with_tools."""
+        self.mock_tool_responses.append({
+            "thought": thought,
+            "tool_calls": tool_calls or [],
+            "content": content,
+            "finish_reason": finish_reason or ("tool_calls" if tool_calls else "stop"),
+        })
+
+    def set_mock_tool_responses(self, responses: list[dict[str, Any]]) -> None:
+        """Set or replace mock responses queue."""
+        self.mock_tool_responses = list(responses)
 
     async def astream(self, prompt: str, **kwargs) -> AsyncIterator[LLMToken]:
         answer = self._generate_response(prompt)
@@ -530,6 +1009,79 @@ class MockLLMClient(BaseLLMClient):
 
     async def generate(self, prompt: str, **kwargs) -> str:
         return self._generate_response(prompt)
+
+    async def generate_with_tools(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        temperature: float = 0.1,
+        system: str | None = None,
+    ) -> dict[str, Any]:
+        # 1. If queued mock responses exist, pop the first one
+        if self.mock_tool_responses:
+            resp = self.mock_tool_responses.pop(0)
+            return {
+                "thought": resp.get("thought"),
+                "tool_calls": resp.get("tool_calls", []),
+                "content": resp.get("content"),
+                "finish_reason": resp.get("finish_reason") or ("tool_calls" if resp.get("tool_calls") else "stop"),
+            }
+
+        # 2. Dynamic heuristic simulation based on message history and tools
+        user_query = ""
+        has_tool_observation = False
+
+        for m in reversed(messages):
+            role = m.get("role")
+            if role == "tool":
+                has_tool_observation = True
+            elif role == "user" and not user_query:
+                user_query = str(m.get("content") or "")
+
+        # If tools are available and no tool observation has occurred yet in this turn
+        if tools and not has_tool_observation:
+            tool_names = [
+                t.get("function", {}).get("name") or t.get("name")
+                for t in tools
+                if (t.get("function", {}).get("name") or t.get("name"))
+            ]
+
+            selected_tool = "search_history"
+            if "timeline_search" in tool_names and any(kw in user_query.lower() for kw in ("thời gian", "năm", "mốc", "niên biểu", "timeline")):
+                selected_tool = "timeline_search"
+            elif "entity_graph" in tool_names and any(kw in user_query.lower() for kw in ("quan hệ", "nhân vật", "liên hệ", "gia phả")):
+                selected_tool = "entity_graph"
+            elif "search_history" in tool_names:
+                selected_tool = "search_history"
+            elif "hybrid_search" in tool_names:
+                selected_tool = "hybrid_search"
+            elif tool_names:
+                selected_tool = tool_names[0]
+
+            thought = f"Tôi cần tìm kiếm tư liệu lịch sử liên quan đến câu hỏi: '{user_query}'"
+            tool_calls = [
+                {
+                    "id": f"call_mock_{uuid.uuid4().hex[:6]}",
+                    "name": selected_tool,
+                    "args": {"query": user_query or "Lịch sử Việt Nam"},
+                }
+            ]
+            return {
+                "thought": thought,
+                "tool_calls": tool_calls,
+                "content": None,
+                "finish_reason": "tool_calls",
+            }
+
+        # 3. Final answer synthesis after tool observation or when no tools are requested
+        content = self._generate_response(user_query)
+        thought = "Đã thu thập đủ chứng cứ lịch sử từ cơ sở dữ liệu. Tiến hành tổng hợp câu trả lời chi tiết." if has_tool_observation else None
+        return {
+            "thought": thought,
+            "tool_calls": [],
+            "content": content,
+            "finish_reason": "stop",
+        }
 
     def _generate_response(self, prompt: str) -> str:
         import re
@@ -568,7 +1120,6 @@ class MockLLMClient(BaseLLMClient):
                 return "Dựa trên các tài liệu thu thập: " + ". ".join(content_sentences[:3]) + "."
 
         return "Hệ thống đã ghi nhận câu hỏi của bạn. Đây là câu trả lời mô phỏng cho câu hỏi nghiên cứu lịch sử Việt Nam, hoạt động dựa trên các nguồn tài liệu được trích dẫn trong cơ sở dữ liệu RAG."
-
 
 def get_llm_client() -> BaseLLMClient:
     """Factory to get the configured LLM client with context-awareness and header overrides."""

@@ -224,6 +224,48 @@ class CitationVerifier:
             return 1.0
         return 0.0
 
+    async def verify_answer(
+        self,
+        answer: str,
+        context: Optional[Any] = None,
+        chunks: Optional[List[Dict[str, Any]]] = None,
+    ) -> Dict[str, Any]:
+        """Verify an answer against context string or chunk list.
+
+        Args:
+            answer: Generated draft answer text to verify.
+            context: Formatted context string or list of source chunks.
+            chunks: Optional explicit list of chunk dictionaries.
+
+        Returns:
+            Dictionary with 'passed', 'unsupported_claims', 'claims', and 'needs_rewrite'.
+        """
+        if chunks is None:
+            if isinstance(context, list):
+                chunks = context
+            elif isinstance(context, str) and context.strip():
+                chunks = [{"content": context.strip()}]
+            else:
+                chunks = []
+
+        result = await self.verify(answer, chunks)
+        claims = result.get("claims", [])
+        unsupported_claims = [
+            c["sentence"]
+            for c in claims
+            if c.get("status") in ("unsupported", "partially_supported")
+        ]
+        needs_rewrite = result.get("needs_rewrite", False) or bool(unsupported_claims)
+        passed = not needs_rewrite and len(unsupported_claims) == 0
+
+        return {
+            "passed": passed,
+            "unsupported_claims": unsupported_claims,
+            "claims": claims,
+            "needs_rewrite": needs_rewrite,
+            "verified_answer": result.get("verified_answer", answer),
+        }
+
     async def verify(self, answer: str, chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
         """
         Verify the answer against source chunks using multi-aspect calibrated scoring.

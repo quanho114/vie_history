@@ -11,6 +11,7 @@ from app.core.database import get_db
 from app.containers import get_orchestrator
 from app.core.config import settings
 from app.core.security import CurrentUser
+from app.core.scoping import user_can_access_project
 from app.core.logging import logger
 from app.models.session import Session, Message
 from app.schemas.query import (
@@ -274,6 +275,26 @@ async def get_or_create_session(
     return session
 
 
+async def _build_scoped_filters(
+    request: QueryRequest,
+    current_user,
+    db: AsyncSession,
+) -> dict | None:
+    """Keep retrieval aligned with the request's project visibility scope."""
+    filters = dict(request.filters or {})
+    if request.project_id:
+        if not await user_can_access_project(db, current_user, request.project_id):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have access to this project",
+            )
+        filters["project_id"] = request.project_id
+    else:
+        # Project-bound documents must never enter the shared corpus search.
+        filters.setdefault("project_id", "__shared__")
+    return filters
+
+
 @router.post("", response_model=QueryResponse)
 async def query(
     request: QueryRequest,
@@ -288,6 +309,7 @@ async def query(
     """
     llm_context_tokens = _resolve_and_set_llm_context(http_request.headers, current_user)
     try:
+        scoped_filters = await _build_scoped_filters(request, current_user, db)
         session = await get_or_create_session(request, current_user, db)
 
         user_message = Message(
@@ -304,7 +326,7 @@ async def query(
             query=effective_query,
             db=db,
             mode=request.mode,
-            filters=request.filters,
+            filters=scoped_filters,
             session_id=session.id,
         )
 
@@ -365,6 +387,7 @@ async def query_stream(
         trace = {}
 
         try:
+            scoped_filters = await _build_scoped_filters(request, current_user, db)
             session = await get_or_create_session(request, current_user, db)
 
             user_message = Message(
@@ -383,12 +406,56 @@ async def query_stream(
                 query=effective_query,
                 db=db,
                 mode=request.mode,
-                filters=request.filters,
+                filters=scoped_filters,
                 session_id=session.id,
+                routing_context=request.routing_context,
             ):
                 event_type = event.get("type")
                 if event_type == "stage":
                     yield _event({"type": "stage", "stage": event["stage"]})
+                elif event_type == "progress":
+                    yield _event({
+                        "type": "progress",
+                        "stage": event.get("stage", "processing"),
+                        "message": event.get("message", "Đang xử lý câu hỏi."),
+                        "step": event.get("step", 0),
+                    })
+                elif event_type == "thought":
+                    # Never forward raw model reasoning, even if an older
+                    # execution path still emits an internal thought event.
+                    yield _event({
+                        "type": "progress",
+                        "stage": "reasoning",
+                        "message": "Đang xử lý câu hỏi và kiểm tra nguồn.",
+                        "step": event.get("step", 0),
+                    })
+                elif event_type == "action":
+                    yield _event({
+                        "type": "action",
+                        "tool": event.get("tool"),
+                        "args": event.get("args") or {},
+                        "step": event.get("step", 0),
+                    })
+                elif event_type == "observation":
+                    yield _event({
+                        "type": "observation",
+                        "tool": event.get("tool"),
+                        "summary": event.get("summary") or "",
+                        "step": event.get("step", 0),
+                    })
+                elif event_type == "repair":
+                    yield _event({
+                        "type": "repair",
+                        "content": event.get("content") or "",
+                        "summary": event.get("summary") or "",
+                        "step": event.get("step", 0),
+                        "trace": event.get("trace") or {},
+                    })
+                elif event_type == "clarification":
+                    yield _event({
+                        "type": "clarification",
+                        "data": event.get("data") or event.get("args") or event.get("questions") or {},
+                    })
                 elif event_type == "token":
                     token_text = event["token"]
                     final_answer_parts.append(token_text)
@@ -400,8 +467,17 @@ async def query_stream(
                     intent = trace.get("intent", intent)
                 elif event_type == "trace_step":
                     yield _event({"type": "trace_step", "step": event["step"]})
+                elif event_type == "error":
+                    yield _event({"type": "error", "error": event.get("error", "Error")})
+                    return
                 elif event_type == "done":
-                    pass
+                    if not final_answer_parts and event.get("content"):
+                        final_answer_parts.append(event["content"])
+                    if not citations and event.get("citations"):
+                        citations = event["citations"]
+                    if not trace and event.get("trace"):
+                        trace = event["trace"]
+                        intent = trace.get("intent", intent)
 
             final_answer = "".join(final_answer_parts)
 
@@ -470,7 +546,7 @@ async def query_debug(
         query=request.query,
         db=db,
         mode=request.mode,
-        filters=request.filters,
+        filters=await _build_scoped_filters(request, current_user, db),
     )
     return {
         "query": request.query,

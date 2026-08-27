@@ -7,10 +7,11 @@ import { cn } from "@/lib/utils/cn";
 import { Send, Paperclip, Search, Copy, ThumbsUp, ThumbsDown, RefreshCw, Share2, Square, Check, Key, Settings, ChevronDown, Sliders, ChevronRight, AlertCircle, Bot, Sparkles, BookOpen, Compass, Milestone } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { Message, Citation } from "@/types";
+import type { Message, Citation, RoutingContext } from "@/types";
 import { LiveThinkingPanel } from "@/components/Chat/LiveThinkingPanel";
 import { PROVINCES_DATA } from "@/components/UI/VietnamMap";
 import { normalizeMarkdownTables } from "@/lib/utils/markdown";
+import { ClarificationCard } from "@/components/Chat/ClarificationCard";
 
 /* ========================================
    Spike-mark SVG Logo
@@ -573,13 +574,19 @@ function formatCitationsInText(
 function MessageRow({
   message,
   isStreaming,
+  isLatestMessage = false,
   onRegenerate,
   liveTrace,
+  liveReasoningSteps,
+  currentStage,
 }: {
   message: Message;
   isStreaming?: boolean;
+  isLatestMessage?: boolean;
   onRegenerate?: () => void;
   liveTrace?: Array<{ agent: string; action: string; status: string }> | null;
+  liveReasoningSteps?: ThoughtStep[] | null;
+  currentStage?: string | null;
 }) {
   const isUser = message.role === "user";
 
@@ -623,7 +630,9 @@ function MessageRow({
         {!isUser && (
           <LiveThinkingPanel
             liveTrace={isStreaming ? (liveTrace || null) : null}
+            liveReasoningSteps={isStreaming ? (liveReasoningSteps || null) : null}
             isStreaming={!!isStreaming}
+            currentStage={currentStage}
             finalTrace={message.trace}
           />
         )}
@@ -636,10 +645,10 @@ function MessageRow({
             wordBreak: "normal",
             overflowWrap: "break-word",
             whiteSpace: "pre-wrap"
-          } : undefined}
+          } : (!message.content && !isStreaming && message.clarification ? { padding: 0, backgroundColor: "transparent", border: "none", boxShadow: "none" } : undefined)}
         >
           {/* AI message with markdown + cursor */}
-          {!isUser && (
+          {!isUser && (message.content || isStreaming) && (
             <div className="prose prose-sm max-w-none w-full markdown-content">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
@@ -766,6 +775,36 @@ function MessageRow({
               )}
             </div>
           )}
+          {/* Interactive Clarification Card (Hiển thị cho tin nhắn cuối cùng hoặc tin nhắn chưa có câu trả lời tiếp theo) */}
+          {!isUser &&
+            message.clarification &&
+            message.clarification.questions &&
+            message.clarification.questions.length > 0 && (
+              <div className="mt-2">
+                <ClarificationCard
+                  questions={message.clarification.questions}
+                  onSubmit={(answers) => {
+                    const text = Object.values(answers).filter(Boolean).join("; ");
+                    const question = message.clarification?.questions[0];
+                    const selectedLabel = question ? answers[question.id] : undefined;
+                    const selectedOption = question?.options.find((option) => option.label === selectedLabel);
+                    const routingContext: RoutingContext | undefined =
+                      message.clarification?.family_id && selectedOption?.id
+                        ? {
+                            family_id: message.clarification.family_id,
+                            candidate_id: selectedOption.id,
+                            source_message_id: message.id,
+                          }
+                        : undefined;
+                    if (text) {
+                      useChatStore.getState().sendMessage(text, undefined, routingContext);
+                    }
+                  }}
+                  disabled={isStreaming || !isLatestMessage}
+                />
+              </div>
+            )}
+
 
           {/* User message plain text */}
           {isUser && message.content}
@@ -784,7 +823,8 @@ function MessageRow({
 
         {/* Citations */}
         {!isUser &&
-          uniqueCitations.length > 0 && (
+          uniqueCitations.length > 0 &&
+          message.content && (
             <div className="mt-3 pt-3 w-full" style={{ borderTop: "1px solid var(--hairline-soft)" }}>
               <p
                 className="mb-2 text-[10px] font-semibold uppercase tracking-widest"
@@ -1312,6 +1352,7 @@ export function ChatPage() {
     isStreaming,
     currentStage,
     liveTrace,
+    liveReasoningSteps,
     error,
     clearError,
     sendMessage,
@@ -1332,7 +1373,7 @@ export function ChatPage() {
         const finalQuery = q || "";
 
         if (finalQuery.trim()) {
-          const provider = localStorage.getItem("active_provider") || "gemini";
+          const provider = localStorage.getItem("active_provider") || "openai";
           const keyName = provider === "9router" ? "router_key" : `${provider}_key`;
           const hasKey = provider === "ollama" || !!(localStorage.getItem(keyName)?.trim());
           
@@ -1353,13 +1394,13 @@ export function ChatPage() {
     }
   }, [searchParams, setSearchParams, sendMessage]);
 
-  const [activeProvider, setActiveProvider] = useState(() => localStorage.getItem("active_provider") || "gemini");
+  const [activeProvider, setActiveProvider] = useState(() => localStorage.getItem("active_provider") || "openai");
   const [activeModel, setActiveModel] = useState(() => {
-    const provider = localStorage.getItem("active_provider") || "gemini";
+    const provider = localStorage.getItem("active_provider") || "openai";
     return getStoredModel(provider);
   });
   const [isKeyMissing, setIsKeyMissing] = useState(() => {
-    const provider = localStorage.getItem("active_provider") || "gemini";
+    const provider = localStorage.getItem("active_provider") || "openai";
     if (provider === "ollama") return false;
     const keyName = provider === "9router" ? "router_key" : `${provider}_key`;
     const key = localStorage.getItem(keyName);
@@ -1368,7 +1409,7 @@ export function ChatPage() {
 
   useEffect(() => {
     const handleSettingsChange = () => {
-      const provider = localStorage.getItem("active_provider") || "gemini";
+      const provider = localStorage.getItem("active_provider") || "openai";
       setActiveProvider(provider);
       setActiveModel(getStoredModel(provider));
 
@@ -1572,6 +1613,7 @@ export function ChatPage() {
                   <MessageRow
                     key={message.id}
                     message={message}
+                    isLatestMessage={index === currentMessages.length - 1}
                     onRegenerate={
                       index > 0 && currentMessages[index - 1].role === "user"
                         ? () => handleRegenerate(message)
@@ -1587,6 +1629,20 @@ export function ChatPage() {
                         index === currentMessages.length - 1 &&
                         message.role === "assistant"
                         ? liveTrace
+                        : null
+                    }
+                    liveReasoningSteps={
+                      isStreaming &&
+                        index === currentMessages.length - 1 &&
+                        message.role === "assistant"
+                        ? liveReasoningSteps
+                        : null
+                    }
+                    currentStage={
+                      isStreaming &&
+                        index === currentMessages.length - 1 &&
+                        message.role === "assistant"
+                        ? currentStage
                         : null
                     }
                   />

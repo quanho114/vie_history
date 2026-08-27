@@ -1,4 +1,8 @@
-"""Agent graph factory — V2 AdaptiveGraphRunner is the sole runtime."""
+"""Optional V2 AdaptiveGraphRunner factory.
+
+The application default is the ReAct path exposed by AgentOrchestrator. This
+factory remains available for explicit adaptive/deep workflows and tests.
+"""
 
 from __future__ import annotations
 

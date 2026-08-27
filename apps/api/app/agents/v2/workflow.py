@@ -30,22 +30,12 @@ Composer = Callable[[str, list[dict[str, Any]]], Awaitable[str]]
 
 
 async def _default_hybrid_search(arguments: dict[str, Any]) -> list[dict[str, Any]]:
-    from app.core.context import benchmark_cache_policy_var
-    from app.services.cache.retrieval_cache import get_retrieval_cache
     from app.services.retrieval.query_service import QueryService
 
     query = str(arguments.get("query", ""))
     top_k = int(arguments.get("top_k") or 5)
     filters = arguments.get("filters")
-    cache = await get_retrieval_cache()
-    if cache is not None and benchmark_cache_policy_var.get() != "cold":
-        cached = await cache.get(query, filters if isinstance(filters, dict) else None, top_k)
-        if cached is not None:
-            return cached
-    results = await QueryService().hybrid_search(query=query, top_k=top_k, filters=filters)
-    if cache is not None and results and benchmark_cache_policy_var.get() != "cold":
-        await cache.set(query, filters if isinstance(filters, dict) else None, top_k, results)
-    return results
+    return await QueryService().hybrid_search(query=query, top_k=top_k, filters=filters)
 
 
 async def _default_composer(query: str, evidence: list[dict[str, Any]]) -> str:

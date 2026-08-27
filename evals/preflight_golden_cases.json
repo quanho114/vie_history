@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "ambiguous-bach-dang-singular",
+      "query": "trận Bạch Đằng diễn biến thế nào",
+      "expected_action": "clarify",
+      "expected_candidate_ids": ["bach-dang-938", "bach-dang-981", "bach-dang-1288"]
+    },
+    {
+      "id": "resolved-bach-dang-938",
+      "query": "trận Bạch Đằng của Ngô Quyền",
+      "expected_action": "proceed",
+      "expected_candidate_id": "bach-dang-938"
+    },
+    {
+      "id": "overview-bach-dang",
+      "query": "kể về các trận Bạch Đằng",
+      "expected_action": "answer_all",
+      "expected_candidate_ids": ["bach-dang-938", "bach-dang-981", "bach-dang-1288"]
+    },
+    {
+      "id": "current-world-cup",
+      "query": "World Cup năm 2026",
+      "expected_action": "web_required"
+    },
+    {
+      "id": "latest-world-news",
+      "query": "tin mới nhất về World Cup",
+      "expected_action": "web_required"
+    },
+    {
+      "id": "historical-geneva",
+      "query": "Hiệp định Genève năm 1954",
+      "expected_action": "proceed",
+      "expected_freshness": "historical"
+    },
+    {
+      "id": "unrelated-weather",
+      "query": "thời tiết hôm nay",
+      "expected_action": "web_required"
+    },
+    {
+      "id": "stale-routing-context",
+      "query": "kể về trận đó",
+      "routing_context": {"family_id": "bach-dang", "candidate_id": "missing"},
+      "expected_action": "refuse"
+    }
+  ]
+}

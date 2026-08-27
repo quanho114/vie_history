@@ -1,381 +1,318 @@
-import { useState, useEffect, useRef } from "react"
-import { cn } from "@/lib/utils/cn"
+import { useState, useEffect, useRef, memo, useCallback } from "react";
+import { cn } from "@/lib/utils/cn";
 import {
-  Compass,
+  ChevronDown,
+  Sparkles,
   Search,
   Calendar,
   GitCommit,
   Brain,
-  AlertTriangle,
-  CheckCircle,
-  Database,
-  BookOpen,
-  ChevronDown,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
   Loader2,
-  Sparkles,
-} from "lucide-react"
+  Copy,
+  Check,
+  RefreshCw,
+  FileText,
+} from "lucide-react";
+import type { ThoughtStep, ResponseTrace } from "@/types";
 
 export interface AgentTraceItem {
-  agent: string
-  action: string
-  status: "success" | "failed" | "pending" | string
+  agent: string;
+  action: string;
+  status: "success" | "failed" | "pending" | string;
 }
 
 interface LiveThinkingPanelProps {
-  liveTrace: AgentTraceItem[] | null
-  isStreaming: boolean
-  finalTrace: {
-    agent_trace?: AgentTraceItem[]
-    total_ms?: number
-    workflow?: string
-    verification_result?: {
-      total_claims?: number
-      supported_claims?: number
-      partial_claims?: number
-      unsupported_claims?: string[]
-      claim_support_rate?: number
-      needs_rewrite?: boolean
-    }
-    final_quality_gate?: {
-      pass?: boolean
-      reason?: string
-      claim_support_rate?: number
-      unsupported_claims?: string[]
-    }
-  } | null
+  liveTrace?: AgentTraceItem[] | null;
+  liveReasoningSteps?: ThoughtStep[] | null;
+  isStreaming: boolean;
+  currentStage?: string | null;
+  finalTrace: (Partial<ResponseTrace> & { agent_trace?: AgentTraceItem[] }) | null;
 }
 
-// ── Agent Icon Selector ──────────────────────────────────────
-function getAgentIcon(agentName: string, isActive: boolean = false) {
-  const name = (agentName ?? "").toLowerCase()
-  const cls = "w-3.5 h-3.5"
-  if (name.includes("supervisor") || name.includes("planner") || name.includes("greeting") || name.includes("fast") || name.includes("graph mode") || name.includes("agentic"))
-    return <Compass className={cn(cls, isActive ? "text-warning" : "text-warning/70")} />
-  if (name.includes("retrieval"))
-    return <Search className={cn(cls, isActive ? "text-teal" : "text-teal/70")} />
-  if (name.includes("timeline"))
-    return <Calendar className={cn(cls, isActive ? "text-success" : "text-success/70")} />
-  if (name.includes("graph"))
-    return <GitCommit className={cn(cls, isActive ? "text-coral" : "text-coral/70")} />
-  if (name.includes("world"))
-    return <Sparkles className={cn(cls, isActive ? "text-teal" : "text-teal/70")} />
-  if (name.includes("reasoning") || name.includes("synthesizer"))
-    return <Brain className={cn(cls, isActive ? "text-coral" : "text-coral/70")} />
-  if (name.includes("critic") || name.includes("reflection") || name.includes("early stop"))
-    return <AlertTriangle className={cn(cls, isActive ? "text-warning" : "text-warning/70")} />
-  if (name.includes("memory") || name.includes("consolidation"))
-    return <Database className={cn(cls, isActive ? "text-teal" : "text-teal/70")} />
-  return <BookOpen className={cn(cls, isActive ? "text-soft" : "text-soft/70")} />
+function getStepIcon(type?: string, name?: string) {
+  const s = `${type || ""} ${name || ""}`.toLowerCase();
+  const cls = "w-3.5 h-3.5 shrink-0";
+
+  if (s.includes("repair") || s.includes("hiệu chỉnh") || s.includes("sửa")) {
+    return <RefreshCw className={cn(cls, "text-amber-500")} />;
+  }
+  if (s.includes("search") || s.includes("retrieval") || s.includes("corpus") || s.includes("web") || s.includes("tra cứu") || s.includes("retrieve")) {
+    return <Search className={cn(cls, "text-sky-500")} />;
+  }
+  if (s.includes("timeline") || s.includes("lịch") || s.includes("niên biểu") || s.includes("thời gian")) {
+    return <Calendar className={cn(cls, "text-indigo-500")} />;
+  }
+  if (s.includes("graph") || s.includes("quan hệ") || s.includes("thực thể")) {
+    return <GitCommit className={cn(cls, "text-emerald-500")} />;
+  }
+  if (s.includes("verify") || s.includes("kiểm chứng") || s.includes("nli") || s.includes("gate") || s.includes("bằng chứng") || s.includes("grade")) {
+    return <ShieldCheck className={cn(cls, "text-teal-500")} />;
+  }
+  if (s.includes("observation") || s.includes("thu nhận") || s.includes("kết quả")) {
+    return <FileText className={cn(cls, "text-emerald-500")} />;
+  }
+  if (s.includes("reasoning") || s.includes("suy luận") || s.includes("phân tích") || s.includes("thought") || s.includes("compose")) {
+    return <Brain className={cn(cls, "text-coral")} />;
+  }
+  if (s.includes("route") || s.includes("gateway") || s.includes("phân loại") || s.includes("classify")) {
+    return <GitCommit className={cn(cls, "text-amber-600")} />;
+  }
+  return <Sparkles className={cn(cls, "text-coral")} />;
 }
 
-// ── Elapsed Timer ────────────────────────────────────────────
-function ElapsedTimer({ stopped }: { stopped?: boolean }) {
-  const [elapsed, setElapsed] = useState(0)
-  const startRef = useRef(Date.now())
+function ElapsedTimer({ isRunning, startTime }: { isRunning: boolean; startTime?: number }) {
+  const [elapsed, setElapsed] = useState(0);
+  const startRef = useRef(startTime || Date.now());
 
   useEffect(() => {
-    if (stopped) return
-    const interval = setInterval(() => {
-      setElapsed(Date.now() - startRef.current)
-    }, 100)
-    return () => clearInterval(interval)
-  }, [stopped])
+    if (startTime) {
+      startRef.current = startTime;
+    }
+  }, [startTime]);
 
-  return (
-    <span className="tabular-nums font-mono text-[11px]" style={{ color: "var(--muted)" }}>
-      {(elapsed / 1000).toFixed(1)}s
-    </span>
-  )
+  useEffect(() => {
+    if (!isRunning) return;
+    const timer = setInterval(() => {
+      setElapsed(Date.now() - startRef.current);
+    }, 100);
+    return () => clearInterval(timer);
+  }, [isRunning]);
+
+  return <span>{(elapsed / 1000).toFixed(1)}s</span>;
 }
 
-// ── Single Thinking Step ─────────────────────────────────────
-function ThinkingStep({ step, isActive }: { step: AgentTraceItem; isActive: boolean }) {
-  const isFailed = step.status === "failed"
-  const isPending = step.status === "pending"
+export const LiveThinkingPanel = memo(function LiveThinkingPanel({
+  liveTrace,
+  liveReasoningSteps,
+  isStreaming,
+  currentStage,
+  finalTrace,
+}: LiveThinkingPanelProps) {
+  // Luôn tự động mở rộng (isExpanded = true) khi đang suy nghĩ (streaming)
+  // để người dùng theo dõi tiến trình an toàn của tác vụ.
+  const [isExpanded, setIsExpanded] = useState(isStreaming);
+  const [copied, setCopied] = useState(false);
+  const [liveElapsedMs, setLiveElapsedMs] = useState(0);
+  const liveStartTimeRef = useRef(Date.now());
 
-  return (
-    <div className={cn("trace-rail flex items-start gap-2.5 text-[12px] transition-all duration-500", isActive ? "opacity-100" : "opacity-60")}>
-      <div
-        className={cn(
-          "w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5 bg-canvas border border-hairline",
-          isFailed && "bg-error/10 border-error/30",
-          isPending && "bg-warning/10 border-warning/30",
-          isActive && "trace-step-pulse border-coral/50"
-        )}
-      >
-        {getAgentIcon(step.agent, isActive)}
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5">
-          <span className="font-semibold truncate" style={{ color: "var(--ink)", fontSize: 12 }}>
-            {step.agent}
-          </span>
-          {isFailed && (
-            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-error/10 text-error border border-error/20 font-bold uppercase tracking-wider">
-              retry
-            </span>
-          )}
-        </div>
-        <p className="leading-relaxed mt-0.5 line-clamp-3" style={{ color: "var(--muted)", fontSize: 11 }}>
-          {step.action}
-        </p>
-      </div>
-    </div>
-  )
-}
-
-// ── Typing dots (shown when streaming but no steps yet) ───────
-function TypingDots() {
-  return (
-    <div className="flex items-center gap-2 px-3.5 py-2">
-      <div className="flex gap-1">
-        {[0, 0.15, 0.3].map((delay, i) => (
-          <span
-            key={i}
-            className="w-1.5 h-1.5 rounded-full bg-coral"
-            style={{ animation: `pulse 1s ease-in-out infinite`, animationDelay: `${delay}s` }}
-          />
-        ))}
-      </div>
-      <span className="text-[11px] italic" style={{ color: "var(--muted)" }}>
-        Đang phân loại câu hỏi...
-      </span>
-    </div>
-  )
-}
-
-// ── Main Component ───────────────────────────────────────────
-export function LiveThinkingPanel({ liveTrace, isStreaming, finalTrace }: LiveThinkingPanelProps) {
-  const panelRef = useRef<HTMLDivElement>(null)
-
-  // What to render
-  // IMPORTANT: while streaming, always prefer liveTrace (updated per-node via SSE).
-  // Only switch to finalTrace after streaming is fully done.
-  const isLive = isStreaming  // panel is "live" for the entire duration of the stream
-  const traceItems = isStreaming
-    ? (liveTrace || [])                                   // live: incremental per-node updates
-    : (finalTrace?.agent_trace || liveTrace || [])        // done: use final trace from message
-  const totalMs = finalTrace?.total_ms || 0
-  const hasSteps = traceItems.length > 0
-  const verification = finalTrace?.verification_result
-  const finalGate = finalTrace?.final_quality_gate
-
-  const hasFailed = traceItems.some(step => step.status === "failed")
-  const hasFinalGate = Boolean(finalGate)
-  const isSafeFallback = hasFinalGate && finalGate?.pass === false
-  const hasHardFailure = hasFailed && !hasFinalGate
-
-  // Expanded state: always open while streaming, collapsible after done
-  const [isExpanded, setIsExpanded] = useState(true)
-
-  // Keep expanded while streaming; auto-collapse 500ms after streaming ends
   useEffect(() => {
     if (isStreaming) {
-      setIsExpanded(true)
-      return
+      setIsExpanded(true);
+      liveStartTimeRef.current = Date.now();
+      const interval = setInterval(() => {
+        setLiveElapsedMs(Date.now() - liveStartTimeRef.current);
+      }, 100);
+      return () => clearInterval(interval);
     }
-    if (!isStreaming && hasSteps) {
-      const timer = setTimeout(() => setIsExpanded(false), 500)
-      return () => clearTimeout(timer)
-    }
-  }, [isStreaming, hasSteps])
+  }, [isStreaming]);
 
-  // Auto-scroll to latest step while live
-  useEffect(() => {
-    if (panelRef.current && isLive) {
-      panelRef.current.scrollTop = panelRef.current.scrollHeight
-    }
-  }, [traceItems.length, isLive])
+  const richSteps: ThoughtStep[] =
+    liveReasoningSteps && liveReasoningSteps.length > 0
+      ? liveReasoningSteps
+      : finalTrace?.reasoning_steps || [];
 
-  // Show panel whenever streaming (even before first trace item)
-  const shouldRender = isStreaming || hasSteps
-  if (!shouldRender) return null
+  const legacySteps: AgentTraceItem[] =
+    liveTrace && liveTrace.length > 0
+      ? liveTrace
+      : finalTrace?.agent_trace || [];
+
+  const hasRichSteps = richSteps.length > 0;
+  const hasLegacySteps = legacySteps.length > 0;
+  const hasSteps = hasRichSteps || hasLegacySteps;
+
+  const totalMs = finalTrace?.total_ms || finalTrace?.elapsed_ms || liveElapsedMs || 0;
+  const isLive = isStreaming;
+
+  const handleCopyReasoning = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    let textToCopy = "";
+
+    if (hasRichSteps) {
+      textToCopy = richSteps
+        .map((s, idx) => {
+          let str = `[${idx + 1}] ${s.title}\n`;
+          if (s.content) str += `${s.content}\n`;
+          if (s.tool) str += `Công cụ: ${s.tool}\n`;
+          if (s.summary) str += `Kết quả: ${s.summary}\n`;
+          return str;
+        })
+        .join("\n");
+    } else if (hasLegacySteps) {
+      textToCopy = legacySteps
+        .map((s, idx) => `[${idx + 1}] ${s.agent}: ${s.action}`)
+        .join("\n");
+    }
+
+    if (finalTrace?.verification_result) {
+      const v = finalTrace.verification_result;
+      textToCopy += `\n[Kiểm chứng NLI]: ${v.supported_claims || 0}/${v.total_claims || 0} mệnh đề đạt chuẩn (${Math.round((v.claim_support_rate || 1) * 100)}%)`;
+    }
+
+    if (textToCopy) {
+      navigator.clipboard.writeText(textToCopy.trim());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  }, [hasRichSteps, richSteps, hasLegacySteps, legacySteps, finalTrace]);
+
+  // If not streaming and no steps to show, render nothing
+  if (!isLive && !hasSteps) {
+    return null;
+  }
+
+  const stepCount = hasRichSteps ? richSteps.length : legacySteps.length;
+  const elapsedFormatted = totalMs > 0 ? (totalMs / 1000).toFixed(1) : "0.0";
+
+  const getStageLabel = () => {
+    if (!currentStage) return "Đang suy nghĩ...";
+    switch (currentStage) {
+      case "classifying":
+        return "Đang phân tích câu hỏi...";
+      case "retrieving":
+        return "Đang tra cứu tư liệu...";
+      case "verifying":
+        return "Đang kiểm chứng tính chân thực...";
+      case "generating":
+        return "Đang tổng hợp câu trả lời...";
+      default:
+        return `Đang xử lý (${currentStage})...`;
+    }
+  };
 
   return (
-    <div
-      className="mb-2 rounded-xl overflow-hidden"
-      style={{
-        border: isLive
-          ? "1px solid rgba(204,120,92,0.25)"
-          : isExpanded
-            ? "1px solid var(--hairline)"
-            : "none",
-        backgroundColor: isLive
-          ? "var(--surface-input)"
-          : isExpanded
-            ? "var(--surface-soft)"
-            : "transparent",
-        transition: "border-color 0.3s, background-color 0.3s",
-      }}
-    >
-      {/* ── Header ─────────────────────────────────────── */}
-      {!isLive ? (
+    <div className="mb-2.5 font-sans select-none text-[13px]">
+      {/* ─── Ultra-Sleek Trigger Line (DeepSeek-R1 / Claude 3.7 Style) ──────── */}
+      <div className="inline-flex items-center gap-1.5 group">
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] transition-colors hover:bg-surface-soft border-none bg-transparent"
-          style={{ cursor: "pointer", color: "var(--soft)" }}
-        >
-          <span className="font-medium">
-            {isExpanded ? "Ẩn quá trình phân tích" : "Xem quá trình phân tích"}
-          </span>
-          {totalMs > 0 && (
-            <span className="opacity-80 font-mono text-[10.5px]">
-              ({(totalMs / 1000).toFixed(1)}s • {traceItems.length} bước)
-            </span>
+          className={cn(
+            "inline-flex items-center gap-2 py-1 px-2.5 -ml-1 rounded-lg transition-all duration-200 cursor-pointer",
+            isLive
+              ? "text-coral bg-coral/8 hover:bg-coral/12 font-medium"
+              : "text-muted hover:text-ink hover:bg-surface-soft font-normal"
           )}
-          <ChevronDown
-            className={cn("w-3.5 h-3.5 transition-transform duration-200 ml-0.5", isExpanded && "rotate-180")}
-            style={{ color: "var(--muted)" }}
-          />
-        </button>
-      ) : (
-        <button
-          className="w-full px-3.5 py-2.5 flex items-center justify-between text-left border-none bg-transparent"
-          style={{ cursor: "default" }}
+          aria-expanded={isExpanded}
         >
-          <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded-md bg-coral/10 flex items-center justify-center">
-              <Loader2 className="w-3 h-3 text-coral animate-spin" />
-            </div>
-
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span
-                className="font-semibold text-[12px]"
-                style={{ color: "var(--coral)" }}
-              >
-                Đang suy luận...
+          {isLive ? (
+            <>
+              <Brain className="w-3.5 h-3.5 text-coral animate-pulse-slow shrink-0" />
+              <span className="text-[12.5px] font-medium tracking-tight">
+                {getStageLabel()}
               </span>
-              <span className="text-[11px]" style={{ color: "var(--muted)" }}>•</span>
-              <ElapsedTimer />
-              {hasSteps && (
-                <>
-                  <span className="text-[11px]" style={{ color: "var(--muted)" }}>•</span>
-                  <span className="text-[11px]" style={{ color: "var(--muted)" }}>
-                    {traceItems.length} bước
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-        </button>
-      )}
-
-      {/* ── Body — always visible while live ───────────── */}
-      <div
-        ref={panelRef}
-        className={cn(
-          "overflow-hidden transition-all duration-300 ease-in-out",
-          isLive
-            ? "max-h-[500px] overflow-y-auto opacity-100"   // always open while streaming
-            : isExpanded
-              ? "max-h-[400px] overflow-y-auto opacity-100"  // manually expanded after done
-              : "max-h-0 opacity-0"                          // collapsed
-        )}
-      >
-        <div className="px-3.5 pb-3">
-          <div className="h-px w-full mb-2.5" style={{ backgroundColor: "var(--hairline)" }} />
-
-          {/* No steps yet: show typing indicator */}
-          {!hasSteps && isLive && <TypingDots />}
-
-          {/* Steps list */}
-          <div className="space-y-2.5">
-            {traceItems.map((step, idx) => (
-              <ThinkingStep
-                key={idx}
-                step={step}
-                isActive={isLive && idx === traceItems.length - 1}
-              />
-            ))}
-          </div>
-
-          {!isLive && (verification || finalGate) && (
-            <div
-              className="mt-3 rounded-lg border px-3 py-2"
-              style={{
-                borderColor: "var(--hairline)",
-                backgroundColor: "var(--surface-card)",
-              }}
-            >
-              <div className="flex items-center gap-2">
-                {finalGate?.pass ? (
-                  <CheckCircle className="w-3.5 h-3.5 text-success flex-shrink-0" />
-                ) : (
-                  <AlertTriangle className="w-3.5 h-3.5 text-warning flex-shrink-0" />
-                )}
-                <span className="font-semibold text-[11.5px]" style={{ color: "var(--ink)" }}>
-                  Citation verification
+              <span className="font-mono text-[11px] opacity-80 tabular-nums">
+                (<ElapsedTimer isRunning={isLive} />)
+              </span>
+            </>
+          ) : (
+            <>
+              <Brain className="w-3.5 h-3.5 text-muted group-hover:text-coral transition-colors" />
+              <span className="text-[12.5px] tracking-tight">
+                {isExpanded
+                  ? "Thu gọn tiến trình"
+                  : `Đã xử lý trong ${elapsedFormatted}s`}
+              </span>
+              {stepCount > 0 && !isExpanded && (
+                <span className="text-muted/60 text-[11.5px]">
+                  ({stepCount} bước)
                 </span>
-              </div>
+              )}
+              <ChevronDown
+                className={cn(
+                  "w-3.5 h-3.5 text-muted transition-transform duration-200",
+                  isExpanded && "rotate-180 text-ink"
+                )}
+              />
+            </>
+          )}
+        </button>
 
-              {verification && (
-                <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[10.5px]" style={{ color: "var(--muted)" }}>
-                  <span>Claims: {verification.total_claims ?? 0}</span>
-                  <span>Supported: {verification.supported_claims ?? 0}</span>
-                  <span>Partial: {verification.partial_claims ?? 0}</span>
-                  <span>Unsupported: {verification.unsupported_claims?.length ?? 0}</span>
-                  <span>
-                    Support rate: {Math.round((verification.claim_support_rate ?? finalGate?.claim_support_rate ?? 0) * 100)}%
-                  </span>
+        {/* Copy button (Only on hover or when expanded) */}
+        {!isLive && hasSteps && isExpanded && (
+          <button
+            type="button"
+            onClick={handleCopyReasoning}
+            className="p-1 text-muted/70 hover:text-ink hover:bg-surface-soft rounded-md transition-colors"
+            title="Sao chép tiến trình xử lý"
+            aria-label="Sao chép tiến trình"
+          >
+            {copied ? (
+              <Check className="w-3 h-3 text-emerald-600" />
+            ) : (
+              <Copy className="w-3 h-3" />
+            )}
+          </button>
+        )}
+      </div>
+
+      {/* ─── Reasoning Content Block (Render only when has content & expanded) ─── */}
+      {isExpanded && hasSteps && (
+        <div className="mt-2 pl-3.5 ml-1.5 border-l-2 border-hairline hover:border-coral/40 transition-colors space-y-2 text-[12px] text-body/90 leading-relaxed">
+          {hasRichSteps ? (
+            richSteps.map((step, idx) => (
+              <div key={step.id || idx} className="space-y-0.5">
+                <div className="flex items-center gap-1.5 font-medium text-ink text-[12px]">
+                  {getStepIcon(step.type, step.title || step.tool)}
+                  <span>{step.title}</span>
+                  {step.tool && (
+                    <code className="text-[11px] font-mono text-coral bg-surface-soft px-1.5 py-0.2 rounded border border-hairline/60">
+                      {step.tool}
+                    </code>
+                  )}
                 </div>
-              )}
 
-              {finalGate?.reason && (
-                <p className="mt-1.5 line-clamp-2 text-[10.5px]" style={{ color: "var(--muted)" }}>
-                  {finalGate.reason}
-                </p>
-              )}
-            </div>
-          )}
+                {step.content && (
+                  <div className="text-body-muted text-[11.5px] pl-4 whitespace-pre-wrap leading-relaxed">
+                    {step.content}
+                  </div>
+                )}
 
-          {/* Live: "processing next step" indicator */}
-          {isLive && hasSteps && (
-            <div className="flex items-center gap-2 mt-2.5">
-              <div className="flex gap-1">
-                {[0, "0.2s", "0.4s"].map((delay, i) => (
-                  <span
-                    key={i}
-                    className="w-1.5 h-1.5 rounded-full bg-coral animate-pulse"
-                    style={{ animationDelay: String(delay) }}
-                  />
-                ))}
+                {step.summary && (
+                  <div className="text-emerald-700 dark:text-emerald-400 text-[11.5px] pl-4 flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                    <span>{step.summary}</span>
+                  </div>
+                )}
               </div>
-              <span className="text-[10px] italic" style={{ color: "var(--muted)" }}>
-                Đang xử lý bước tiếp theo...
-              </span>
-            </div>
+            ))
+          ) : (
+            legacySteps.map((step, idx) => (
+              <div key={idx} className="space-y-0.5 py-0.5">
+                <div className="flex items-center gap-2 font-medium text-ink text-[12px]">
+                  {getStepIcon(undefined, step.agent || step.action)}
+                  <span className="font-semibold text-ink text-[12px]">{step.agent}</span>
+                  {step.status === "success" && (
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                  )}
+                  {step.status === "failed" && (
+                    <AlertCircle className="w-3 h-3 text-rose-500 shrink-0" />
+                  )}
+                </div>
+                {step.action && step.action !== step.agent && (
+                  <p className="text-body-muted text-[11.5px] pl-5 leading-relaxed">
+                    {step.action}
+                  </p>
+                )}
+              </div>
+            ))
           )}
 
-          {/* Done */}
-          {!isLive && hasSteps && (
-            <div className="flex items-center gap-2 mt-2.5">
-              {hasHardFailure ? (
-                <>
-                  <AlertTriangle className="w-3 h-3 text-error flex-shrink-0" />
-                  <span className="text-[10px] italic text-error">
-                    Pipeline bị gián đoạn. Vui lòng kiểm tra lại cấu hình kết nối AI.
-                  </span>
-                </>
-              ) : isSafeFallback ? (
-                <>
-                  <AlertTriangle className="w-3 h-3 text-warning flex-shrink-0" />
-                  <span className="text-[10px] italic" style={{ color: "var(--muted)" }}>
-                    Pipeline hoàn tất, nhưng quality gate chuyển sang trả lời thận trọng vì thiếu bằng chứng.
-                  </span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle className="w-3 h-3 text-success flex-shrink-0" />
-                  <span className="text-[10px] italic" style={{ color: "var(--muted)" }}>
-                    Pipeline hoàn tất. Trả về kết quả tổng hợp.
-                  </span>
-                </>
-              )}
+          {/* NLI verification summary if available */}
+          {finalTrace?.verification_result && (
+            <div className="pt-1.5 flex items-center gap-1.5 text-[11.5px] text-emerald-700 dark:text-emerald-400 font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>
+                Kiểm chứng NLI: {finalTrace.verification_result.supported_claims ?? 0}/
+                {finalTrace.verification_result.total_claims ?? 0} mệnh đề đạt chuẩn (
+                {Math.round((finalTrace.verification_result.claim_support_rate ?? 1) * 100)}%)
+              </span>
             </div>
           )}
         </div>
-      </div>
+      )}
     </div>
-  )
-}
+  );
+});

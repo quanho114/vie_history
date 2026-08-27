@@ -96,10 +96,13 @@ def focus_chunks_for_query(
     return focused or chunks
 
 def build_fast_rag_prompt(query: str, chunks: list[dict[str, Any]]) -> FastRAGPrompt:
-    """Build a compact evidence-only prompt with stable [Sn] source IDs."""
+    """Build a compact evidence-only prompt with stable [Sn] source IDs and structural context."""
+    from app.services.retrieval.contextual_retrieval import enrich_chunks_with_structural_context
+
+    enriched = enrich_chunks_with_structural_context(chunks[:_MAX_SOURCES])
     blocks: list[str] = []
     used_chars = 0
-    for index, chunk in enumerate(chunks[:_MAX_SOURCES], 1):
+    for index, chunk in enumerate(enriched, 1):
         content = re.sub(r"\s+", " ", str(chunk.get("content") or "")).strip()
         if not content:
             continue

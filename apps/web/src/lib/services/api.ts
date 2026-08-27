@@ -1,4 +1,4 @@
-import type { TokenResponse, User, Session, Message, Document, IngestJob, QueryResponse } from "@/types"
+import type { TokenResponse, User, Session, Message, Document, IngestJob, QueryResponse, RoutingContext } from "@/types"
 import { API_BASE, apiUrl } from "@/lib/api/base"
 
 const DEFAULT_TIMEOUT_MS = 30000
@@ -190,11 +190,11 @@ function sanitizeKey(key: string | null): string {
 
 // === QUERY ===
 export const queryApi = {
-  async query(data: { query: string; session_id?: string; filters?: Record<string, unknown> }): Promise<QueryResponse> {
+  async query(data: { query: string; project_id?: string; session_id?: string; filters?: Record<string, unknown>; routing_context?: RoutingContext }): Promise<QueryResponse> {
     return request("/query", {
       method: "POST",
       headers: {
-        "X-Active-Provider": localStorage.getItem("active_provider") || "gemini",
+        "X-Active-Provider": localStorage.getItem("active_provider") || "openai",
         "X-Gemini-Key": sanitizeKey(localStorage.getItem("gemini_key")),
         "X-Gemini-Model": localStorage.getItem("gemini_model") || "gemini-1.5-pro",
         "X-Groq-Key": sanitizeKey(localStorage.getItem("groq_key")),
@@ -216,7 +216,7 @@ export const queryApi = {
   },
 
   async streamQuery(
-    data: { query: string; session_id?: string; filters?: Record<string, unknown> },
+    data: { query: string; project_id?: string; session_id?: string; filters?: Record<string, unknown>; mode?: string; routing_context?: RoutingContext },
     onChunk: (data: Record<string, unknown>) => void,
     signal?: AbortSignal
   ): Promise<void> {
@@ -227,7 +227,7 @@ export const queryApi = {
       headers: {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        "X-Active-Provider": localStorage.getItem("active_provider") || "gemini",
+        "X-Active-Provider": localStorage.getItem("active_provider") || "openai",
         "X-Gemini-Key": sanitizeKey(localStorage.getItem("gemini_key")),
         "X-Gemini-Model": localStorage.getItem("gemini_model") || "gemini-1.5-pro",
         "X-Groq-Key": sanitizeKey(localStorage.getItem("groq_key")),
@@ -288,11 +288,12 @@ export const queryApi = {
 
 // === DOCUMENTS ===
 export const documentsApi = {
-  async list(params?: { page?: number; status?: string; search?: string }): Promise<{ documents: Document[]; total: number }> {
+  async list(params?: { page?: number; status?: string; search?: string; project_id?: string }): Promise<{ documents: Document[]; total: number }> {
     const searchParams = new URLSearchParams()
     if (params?.page) searchParams.set("page", String(params.page))
     if (params?.status) searchParams.set("status", params.status)
     if (params?.search) searchParams.set("search", params.search)
+    if (params?.project_id) searchParams.set("project_id", params.project_id)
 
     const query = searchParams.toString()
     return request(`/documents${query ? `?${query}` : ""}`)
@@ -318,7 +319,7 @@ export const documentsApi = {
 
 // === INGEST ===
 export const ingestApi = {
-  async submitUrl(url: string, tags?: string[]): Promise<{
+  async submitUrl(url: string, tags?: string[], projectId?: string): Promise<{
     job_id: string
     status: string
     stage?: string | null
@@ -327,14 +328,15 @@ export const ingestApi = {
   }> {
     return request("/ingest/url", {
       method: "POST",
-      body: JSON.stringify({ url, tags }),
+      body: JSON.stringify({ url, tags, project_id: projectId }),
     })
   },
 
-  async jobs(params?: { page?: number; status?: string }): Promise<{ jobs: IngestJob[]; total: number }> {
+  async jobs(params?: { page?: number; status?: string; project_id?: string }): Promise<{ jobs: IngestJob[]; total: number }> {
     const searchParams = new URLSearchParams()
     if (params?.page) searchParams.set("page", String(params.page))
     if (params?.status) searchParams.set("status", params.status)
+    if (params?.project_id) searchParams.set("project_id", params.project_id)
 
     const query = searchParams.toString()
     return request(`/ingest/jobs${query ? `?${query}` : ""}`)
@@ -344,7 +346,7 @@ export const ingestApi = {
     return request(`/ingest/jobs/${id}`)
   },
 
-  async submitFile(file: File, tags?: string[]): Promise<{
+  async submitFile(file: File, tags?: string[], projectId?: string): Promise<{
     job_id: string
     status: string
     stage?: string | null
@@ -355,6 +357,7 @@ export const ingestApi = {
     const form = new FormData()
     form.append("upload", file)
     if (tags?.length) form.append("tags", tags.join(","))
+    if (projectId) form.append("project_id", projectId)
 
     const response = await fetch(`${API_BASE}/ingest/file`, {
       method: "POST",

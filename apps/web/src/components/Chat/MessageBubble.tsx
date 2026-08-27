@@ -2,6 +2,8 @@ import { useState, memo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { SpikeMark } from "../UI/SpikeMark";
+import { ClarificationCard } from "./ClarificationCard";
+import { LiveThinkingPanel } from "./LiveThinkingPanel";
 import type { ChatMessage } from "../../types";
 import { normalizeMarkdownTables } from "@/lib/utils/markdown";
 
@@ -11,6 +13,7 @@ interface MessageBubbleProps {
   isStreaming?: boolean;
   ariaPosInSet?: number;
   ariaSetSize?: number;
+  onClarificationSubmit?: (answers: Record<string, string>) => void;
 }
 
 export const MessageBubble = memo(function MessageBubble({
@@ -18,10 +21,9 @@ export const MessageBubble = memo(function MessageBubble({
   isLast,
   isStreaming,
   ariaPosInSet,
-  ariaSetSize
+  ariaSetSize,
+  onClarificationSubmit
 }: MessageBubbleProps) {
-  const [copied, setCopied] = useState(false);
-
   const copyToClipboard = async () => {
     await navigator.clipboard.writeText(message.content);
     setCopied(true);
@@ -89,6 +91,12 @@ export const MessageBubble = memo(function MessageBubble({
       </div>
 
       <div style={{ flex: 1, minWidth: 0 }}>
+        {message.trace && (
+          <LiveThinkingPanel
+            isStreaming={!!isStreaming}
+            finalTrace={message.trace}
+          />
+        )}
         <div
           style={{
             fontSize: 14,
@@ -116,6 +124,17 @@ export const MessageBubble = memo(function MessageBubble({
             />
           )}
         </div>
+        {message.clarification && message.clarification.questions && message.clarification.questions.length > 0 && (
+          <ClarificationCard
+            questions={message.clarification.questions}
+            onSubmit={(answers) => {
+              if (onClarificationSubmit) {
+                onClarificationSubmit(answers);
+              }
+            }}
+          />
+        )}
+
 
         {!isStreaming && message.tags && message.tags.length > 0 && (
           <div

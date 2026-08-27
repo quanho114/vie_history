@@ -22,6 +22,27 @@ from app.core.config import settings
 logger = get_logger("agent_orchestrator")
 
 
+def _safe_progress_label(step: int) -> str:
+    """Return a user-safe progress label without exposing model reasoning."""
+    labels = {
+        1: "Đang xác định phạm vi và loại câu hỏi.",
+        2: "Đang tra cứu và đối chiếu tư liệu phù hợp.",
+        3: "Đang kiểm tra độ nhất quán của bằng chứng.",
+        4: "Đang hoàn thiện câu trả lời có dẫn nguồn.",
+    }
+    return labels.get(step, "Đang xử lý câu hỏi và kiểm tra nguồn.")
+
+
+async def _assess_react_query(
+    query: str,
+    routing_context: dict[str, Any] | None = None,
+) -> Any:
+    """Run the unified semantic and freshness gate before ReAct retrieval."""
+    from app.agents.conversation_gateway.preflight import assess_preflight
+
+    return await assess_preflight(query, routing_context=routing_context)
+
+
 @dataclass
 class AgentResult:
     """Structured output returned by the agent pipeline."""
@@ -112,6 +133,45 @@ def _build_initial_state(
         "llm_repair_calls": 0,
     }
 
+async def _extract_recent_session_history(
+    session_id: str,
+    db: AsyncSession | None,
+    limit: int = 4,
+) -> list[dict[str, str]]:
+    """Fetch the last `limit` messages for `session_id` from PostgreSQL Message table.
+
+    Formats them as [{"role": m.role, "content": m.content}, ...] in chronological order.
+    """
+    if not session_id or db is None:
+        return []
+
+    try:
+        from sqlalchemy import desc, select
+        from app.models.session import Message
+
+        stmt = (
+            select(Message)
+            .where(Message.session_id == session_id)
+            .order_by(desc(Message.created_at))
+            .limit(limit)
+        )
+        result = await db.execute(stmt)
+        messages = list(result.scalars().all())
+        messages.reverse()
+        return [
+            {"role": m.role, "content": m.content}
+            for m in messages
+            if getattr(m, "role", None) and getattr(m, "content", None)
+        ]
+    except Exception as exc:
+        logger.warning(
+            "extract_recent_session_history_failed",
+            session_id=session_id,
+            error=str(exc),
+        )
+        return []
+
+
 
 # ─── Orchestrator ──────────────────────────────────────────────────────────────
 
@@ -140,6 +200,21 @@ class AgentOrchestrator:
         for i in range(0, len(text), chunk_size):
             yield {"type": "token", "token": text[i : i + chunk_size]}
             await asyncio.sleep(delay)
+
+    def _create_react_tool_registry(self, db: AsyncSession | None = None) -> Any:
+        """Build ReAct tools with the services owned by the application container.
+
+        ReAct used to fall back to the module-level registry. That registry creates a
+        new QueryService on every history search, which can reload the embedding model
+        and make a request look stuck. Keep the normal dependency-injected retriever
+        on the hot path while preserving the standalone fallback used by tests.
+        """
+        from app.agents.react.tools import create_default_tool_registry
+
+        return create_default_tool_registry(
+            query_service=self.retriever,
+            db=db,
+        )
 
     async def _generate_direct_llm(self, query: str, intent: str) -> str:
         """Generate gateway replies through the selected provider; never use static text."""
@@ -567,6 +642,246 @@ class AgentOrchestrator:
                 intent="factual",
             )
 
+    async def run_react_agent(
+        self,
+        query: str,
+        filters: dict | None = None,
+        session_id: str | None = None,
+        db: AsyncSession | None = None,
+    ) -> AgentResult:
+        """Execute the ReAct execution engine and return a structured AgentResult."""
+        started = perf_counter()
+
+        passed, safety_info = await self._safety_input_check(query, session_id)
+        if not passed:
+            return AgentResult(
+                answer=f"Câu hỏi không được chấp nhận: {safety_info.get('reason', 'Unknown')}",
+                citations=[],
+                mode="blocked",
+                trace={"blocked": True, "intent": "blocked", "workflow": "blocked"},
+                intent="blocked",
+                safety_info=safety_info,
+            )
+
+        from app.agents.react.engine import ReActEngine
+
+        engine = ReActEngine(
+            tool_registry=self._create_react_tool_registry(db=db),
+            enable_verification=getattr(settings, "ENABLE_VERIFICATION", True),
+        )
+        session_ctx: dict[str, Any] = {"session_id": session_id} if session_id else {}
+        if session_id and db is not None:
+            history = await _extract_recent_session_history(session_id=session_id, db=db, limit=4)
+            if history:
+                session_ctx["history"] = history
+
+        scratchpad = await engine.execute(
+            query=query,
+            session_context=session_ctx,
+            filters=filters,
+        )
+
+        answer_text = scratchpad.final_answer or scratchpad.draft_answer or "Không thể tổng hợp câu trả lời."
+        answer_text, extra_safety = await self._safety_output_check(answer_text, session_id)
+        safety_info.update(extra_safety)
+
+        citations = scratchpad.get_citations()
+        total_ms = int((perf_counter() - started) * 1000)
+
+        agent_trace_steps = []
+        tools_used: list[str] = []
+        for step_number, _thought in enumerate(scratchpad.thoughts, start=1):
+            agent_trace_steps.append({
+                "agent": "ReActEngine",
+                "action": _safe_progress_label(step_number),
+                "status": "success",
+            })
+        for msg in scratchpad.messages:
+            if msg.get("role") == "assistant" and msg.get("tool_calls"):
+                for tc in msg["tool_calls"]:
+                    func_name = (tc.get("function") or {}).get("name")
+                    if func_name:
+                        if func_name not in tools_used:
+                            tools_used.append(func_name)
+                        agent_trace_steps.append({
+                            "agent": "ReActEngine",
+                            "action": f"Tool call: {func_name}",
+                            "status": "success",
+                        })
+
+        trace_data: dict[str, Any] = {
+            "intent": "react",
+            "workflow": "react_agent",
+            "architecture_version": "react",
+            "requested_mode": "react",
+            "executed_mode": "react",
+            "steps": scratchpad.step_count,
+            "progress_steps": [
+                {"step": step_number, "message": _safe_progress_label(step_number)}
+                for step_number, _thought in enumerate(scratchpad.thoughts, start=1)
+            ],
+            "repair_count": scratchpad.repair_count,
+            "agent_trace": agent_trace_steps,
+            "tools_used": tools_used,
+            "total_ms": total_ms,
+            "retrieval_ms": 0,
+            "generation_ms": total_ms,
+            "cache_hit": False,
+        }
+
+        return AgentResult(
+            answer=answer_text,
+            citations=citations,
+            mode="react",
+            trace=trace_data,
+            intent="react",
+            chunks=list(scratchpad.evidence_pool.values()),
+            safety_info=safety_info,
+        )
+
+    async def run_react_agent_stream(
+        self,
+        query: str,
+        filters: dict | None = None,
+        session_id: str | None = None,
+        db: AsyncSession | None = None,
+        required_tool_calls: list[dict[str, Any]] | None = None,
+        preflight_trace: dict[str, Any] | None = None,
+    ) -> AsyncIterator[dict[str, Any]]:
+        """Run ReAct agent with SSE event streaming."""
+        started = perf_counter()
+
+        passed, safety_info = await self._safety_input_check(query, session_id)
+        if not passed:
+            yield {"type": "error", "error": "Câu hỏi không được chấp nhận."}
+            yield {"type": "done"}
+            return
+
+        from app.agents.react.engine import ReActEngine
+
+        engine = ReActEngine(
+            tool_registry=self._create_react_tool_registry(db=db),
+            enable_verification=getattr(settings, "ENABLE_VERIFICATION", True),
+        )
+        session_ctx: dict[str, Any] = {"session_id": session_id} if session_id else {}
+        if session_id and db is not None:
+            history = await _extract_recent_session_history(session_id=session_id, db=db, limit=4)
+            if history:
+                session_ctx["history"] = history
+
+        final_answer = ""
+        citations: list[dict[str, Any]] = []
+        trace_data: dict[str, Any] = {
+            "intent": "react",
+            "workflow": "react_agent",
+            "architecture_version": "react",
+            "requested_mode": "react",
+            "executed_mode": "react",
+            "routing": preflight_trace or {},
+            "tools_used": [],
+            "progress_steps": [],
+            "cache_hit": False,
+            "retrieval_ms": 0,
+            "generation_ms": 0,
+        }
+        async for ev in engine.stream_execute(
+            query=query,
+            session_context=session_ctx,
+            filters=filters,
+            required_tool_calls=required_tool_calls,
+        ):
+            if ev.type == "thought":
+                trace_data["progress_steps"].append({
+                    "step": ev.step,
+                    "message": _safe_progress_label(ev.step),
+                })
+                yield {
+                    "type": "progress",
+                    "stage": "reasoning",
+                    "message": _safe_progress_label(ev.step),
+                    "step": ev.step,
+                }
+            elif ev.type == "action":
+                if ev.tool and ev.tool not in trace_data["tools_used"]:
+                    trace_data["tools_used"].append(ev.tool)
+                yield {
+                    "type": "action",
+                    "tool": ev.tool,
+                    "args": ev.args or {},
+                    "step": ev.step,
+                }
+            elif ev.type == "observation":
+                yield {
+                    "type": "observation",
+                    "tool": ev.tool,
+                    "summary": ev.summary or "",
+                    "step": ev.step,
+                }
+            elif ev.type == "repair":
+                yield {
+                    "type": "repair",
+                    "content": ev.content or "",
+                    "summary": ev.summary or "",
+                    "step": ev.step,
+                    "trace": ev.trace or {},
+                }
+            elif ev.type == "clarification":
+                safe_trace = {
+                    key: value
+                    for key, value in (ev.trace or {}).items()
+                    if key != "thoughts"
+                }
+                yield {
+                    "type": "clarification",
+                    "tool": ev.tool or "ask_clarification",
+                    "args": ev.args or {},
+                    "step": ev.step,
+                    "trace": safe_trace,
+                }
+                return
+            elif ev.type == "error":
+                yield {"type": "error", "error": ev.content or ev.summary or "Required tool failed."}
+                return
+            elif ev.type == "final_answer":
+                final_answer = ev.content or ""
+                citations = ev.citations or []
+                if ev.trace:
+                    trace_data.update({
+                        key: value
+                        for key, value in ev.trace.items()
+                        if key != "thoughts"
+                    })
+
+                final_answer, extra_safety = await self._safety_output_check(final_answer, session_id)
+                safety_info.update(extra_safety)
+
+                async for tok in self._stream_static_text(final_answer, delay=0.005):
+                    yield tok
+
+                yield {"type": "citations", "citations": citations}
+                total_ms = int((perf_counter() - started) * 1000)
+                trace_data["total_ms"] = total_ms
+                trace_data["generation_ms"] = total_ms
+                yield {"type": "trace", "trace": trace_data}
+
+            elif ev.type == "done":
+                if not final_answer and ev.content:
+                    final_answer = ev.content
+                    citations = ev.citations or []
+                    async for tok in self._stream_static_text(final_answer, delay=0.005):
+                        yield tok
+                    yield {"type": "citations", "citations": citations}
+                    total_ms = int((perf_counter() - started) * 1000)
+                    trace_data["total_ms"] = total_ms
+                    trace_data["generation_ms"] = total_ms
+                    yield {"type": "trace", "trace": trace_data}
+
+                yield {
+                    "type": "done",
+                    "content": final_answer,
+                    "citations": citations,
+                    "trace": trace_data,
+                }
     # ─── Public API ──────────────────────────────────────────────────────────
 
     async def answer(
@@ -588,9 +903,23 @@ class AgentOrchestrator:
                 answer=f"Câu hỏi không được chấp nhận: {safety_info.get('reason', 'Unknown')}",
                 citations=[],
                 mode="blocked",
-                trace={"blocked": True},
+                trace={"blocked": True, "intent": "blocked", "workflow": "blocked"},
                 intent="blocked",
                 safety_info=safety_info,
+            )
+
+        # ── ReAct Agent Path ──────────────────────────────────────────────
+        use_react = (mode == "react") or (
+            getattr(settings, "ENABLE_REACT_AGENT", False)
+            and getattr(settings, "DEFAULT_AGENT_MODE", "react") == "react"
+            and mode in ("react", "agentic", None, "")
+        )
+        if use_react:
+            return await self.run_react_agent(
+                query=query,
+                filters=filters,
+                session_id=session_id,
+                db=db,
             )
 
         from app.core.credentials import CredentialValidator
@@ -1170,6 +1499,7 @@ class AgentOrchestrator:
         mode: str | None = None,
         filters: dict | None = None,
         session_id: str | None = None,
+        routing_context: dict[str, Any] | None = None,
     ) -> AsyncIterator[dict]:
         """
         Execute the agent pipeline with SSE streaming.
@@ -1185,6 +1515,83 @@ class AgentOrchestrator:
             yield {"type": "error", "error": f"Câu hỏi không được chấp nhận."}
             yield {"type": "done"}
             return
+        # ── ReAct Agent Stream Path ───────────────────────────────────────
+        use_react = (mode == "react") or (
+            getattr(settings, "ENABLE_REACT_AGENT", False)
+            and getattr(settings, "DEFAULT_AGENT_MODE", "react") == "react"
+            and mode in ("react", "agentic", None, "")
+        )
+        if use_react:
+            try:
+                ambiguity = await _assess_react_query(query, routing_context)
+            except Exception as exc:
+                logger.warning("semantic_ambiguity_gate_failed", error=str(exc))
+                ambiguity = None
+
+            if ambiguity is not None and ambiguity.action == "clarify":
+                yield {"type": "stage", "stage": "classifying"}
+                yield {
+                    "type": "clarification",
+                    "data": {
+                        "family_id": (ambiguity.trace or {}).get("family_id"),
+                        "questions": [
+                            {
+                                "id": "semantic_ambiguity",
+                                "question": ambiguity.question,
+                                "options": ambiguity.options or [],
+                                "recommended": 0,
+                            }
+                        ]
+                    },
+                }
+                yield {
+                    "type": "trace",
+                    "trace": {
+                        "intent": "clarification",
+                        "workflow": "semantic_ambiguity_gate",
+                        "reason": ambiguity.reason,
+                        **(ambiguity.trace or {}),
+                    },
+                }
+                yield {"type": "done"}
+                return
+
+            if ambiguity is not None and ambiguity.action == "refuse":
+                yield {"type": "error", "error": "Yêu cầu làm rõ đã hết hiệu lực. Vui lòng gửi lại câu hỏi."}
+                yield {"type": "done"}
+                return
+            preflight_trace = {
+                **((ambiguity.trace or {}) if ambiguity is not None else {}),
+                "action": ambiguity.action if ambiguity is not None else "proceed",
+                "reason": ambiguity.reason if ambiguity is not None else "gate_unavailable",
+            }
+
+            required_tool_calls = None
+            if ambiguity is not None and ambiguity.action == "web_required":
+                yield {"type": "stage", "stage": "classifying"}
+                required_tool_calls = [
+                    {
+                        "id": "required_web_search",
+                        "name": "search_external_web",
+                        "args": {"query": ambiguity.web_query or query},
+                    }
+                ]
+                query = ambiguity.web_query or query
+
+            if ambiguity is not None and ambiguity.action == "answer_all" and ambiguity.enriched_query:
+                query = ambiguity.enriched_query
+
+            async for event in self.run_react_agent_stream(
+                query=query,
+                filters=filters,
+                session_id=session_id,
+                db=db,
+                required_tool_calls=required_tool_calls,
+                preflight_trace=preflight_trace,
+            ):
+                yield event
+            return
+
 
         from app.core.credentials import CredentialValidator
 
