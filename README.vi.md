@@ -19,7 +19,7 @@ Luồng demo khuyến nghị:
 1. Nạp Wikipedia hoặc upload tài liệu lịch sử vào kho tư liệu nguồn.
 2. Hệ thống chunk, embed, index vào bộ truy xuất hybrid.
 3. Người dùng hỏi đáp trong màn hình Agentic AI.
-4. Theo dõi planner, tool selection, evidence building, claim verification, strict critic và retry loop trong trace.
+4. Theo dõi các bước tiến trình an toàn, tool selection, evidence building và kết quả kiểm chứng trong trace (raw thought không được gửi ra UI).
 5. Đối chiếu câu trả lời kèm citation và xem kết quả đánh giá/eval nếu có.
 
 MVP đã được hard-prune khỏi app chính để tránh gây nhiễu khi demo. Frontend hiện chỉ giữ **Hỏi đáp Agentic** và **Tư liệu nguồn**. Các module **Brain Builder/Biên dịch Tri thức**, **Duyệt Wiki**, **Tiến hóa Tri thức**, **Admin nâng cao**, **Wiki Lịch sử**, **Dòng thời gian** và **Bản đồ tri thức** không còn nằm trong router/sidebar frontend MVP. Backend vẫn giữ một số model/migration lịch sử để không phá database dev, nhưng các API experimental như `/api/v1/brain`, `/api/v1/wiki/pages`, `/api/v1/timeline`, `/api/v1/graph`, `/api/v1/admin` và MCP Second Brain đã bị loại khỏi API surface chính.
@@ -31,9 +31,9 @@ Future work có thể phục hồi Wiki/Timeline/Graph dưới dạng read-only 
 ## ⚡ Các Điểm Nhấn Công Nghệ Cốt Lõi
 
 *   **Bộ máy Tìm kiếm Lai (Hybrid Retrieval Engine)**: Kết hợp tìm kiếm lexical chính xác qua Meilisearch (BM25) và tìm kiếm semantic ngữ nghĩa qua Qdrant (Dense Vectors). Kết quả được hợp nhất bằng thuật toán **Reciprocal Rank Fusion (RRF)** đảm bảo độ phủ thông tin tối đa.
-*   **Điều phối RAG theo mô hình Agentic (LangGraph)**: Sử dụng LangGraph để phân loại độ phức tạp của câu hỏi (Complexity Classifier), phân loại chủ đề (Domain Classifier) và tự động mở rộng truy vấn (Query Expander/HyDE) trước khi tìm kiếm.
-*   **Quy trình Kiểm chứng Trích dẫn (Grounded Citation Pipeline)**: Sử dụng các mô hình NLI (Natural Language Inference) để kiểm chứng chéo câu trả lời của LLM với tài liệu gốc, loại bỏ hoàn toàn các trích dẫn giả mạo và thông tin thiếu căn cứ.
-*   **Hạ tầng Đầy đủ (Full-Stack & Observability)**: UI React + Vite trực quan, Backend FastAPI hiệu năng cao kèm hệ thống Worker nền (RQ + Redis) xử lý nạp tài liệu bất đồng bộ. Tích hợp sẵn Langfuse để trace LLM và Grafana để giám sát hệ thống.
+*   **Điều phối Agent mặc định (ReAct)**: ReAct là đường mặc định của chat, có vòng lặp tool bounded để tra cứu corpus, web khi cần và tổng hợp câu trả lời. Gateway/V2 chỉ chạy khi gọi explicit workflow.
+*   **Quy trình Kiểm chứng Trích dẫn**: Mặc định dùng kiểm tra citation/provenance nhẹ; NLI `mDeBERTa` là tùy chọn và đang tắt trong runtime mặc định để giữ latency ổn định.
+*   **Hạ tầng Full-Stack**: UI React + Vite, Backend FastAPI và queue tuần tự trong process xử lý nạp tài liệu bất đồng bộ. Các adapter RQ/Arq vẫn được giữ cho worker triển khai riêng.
 
 ---
 
@@ -142,26 +142,58 @@ Query ──► Complexity/Domain Classifier ──► Query Expander (HyDE)
 
 ## 📊 Đánh Giá & Kiểm Thử (Evaluation)
 
-Dự án sử dụng bộ dataset chuẩn gồm 50 câu hỏi vàng (Golden Dataset) để đánh giá học thuật thông qua framework RAGAS:
+Protocol retrieval hiện tại là `scripts/eval_retrieval_v3.py`. Luồng retrieval
+đã kết hợp hybrid search với các truy vấn BM25 alias lịch sử ngắn trước khi
+RRF fusion. Bộ đánh giá có
+160 câu, trong đó **96 câu có tài liệu trong corpus** được dùng để đo ranking;
+64 câu còn lại là corpus-gap hoặc out-of-scope nên không trộn vào điểm
+retrieval.
+
+Qrels hiện là **silver title qrels**: match exact title sau chuẩn hóa, không
+substring/fuzzy, chưa được human annotation độc lập. Vì vậy đây là số đo
+engineering nội bộ có thể tái lập, chưa phải claim SOTA.
 
 ```bash
-cd evals
-source ../apps/api/venv/bin/activate
-
-# Chạy đánh giá RAGAS đầy đủ
-python run_ragas.py
-
-# Đánh giá hiệu năng bộ truy xuất (MRR, Hit@k, NDCG)
-python eval_retrieval.py
+GIT_COMMIT=$(git rev-parse HEAD) \\
+  .venv/bin/python scripts/eval_retrieval_v3.py \\
+  --output /tmp/historiai-retrieval-v3.json
 ```
 
-### Chỉ số mục tiêu đạt được:
-| Chỉ số (Metric) | Giá trị Mục tiêu |
-|---|---|
-| RAGAS Faithfulness | > 0.85 |
-| Citation Precision | > 0.80 |
-| Citation Recall | > 0.80 |
-| Wilcoxon p-value | < 0.05 |
+Kết quả chạy ngày 2026-08-27 trên 96/96 câu thành công:
+
+| Metric | Kết quả | Bootstrap 95% CI |
+|---|---:|---:|
+| Hit@5 | **83.3%** | 76.0–89.6% |
+| Recall@5 | **72.9%** | 65.1–80.2% |
+| nDCG@10 | **72.8%** | 65.4–79.8% |
+| MRR@10 | **79.0%** | 71.9–87.3% |
+| MAP@10 | **69.4%** | 61.6–76.7% |
+
+Latency warm là **27.9 ms p50 / 67.4 ms p95**; cold start lần đầu **12.5 s**
+do load model. Fix named-title anchor nâng Hit@5 từ **55.2% lên 66.7%**
+(+11.5 điểm phần trăm) trên cùng protocol; anchor + focused alias nâng tiếp
+từ **66.7% lên 83.3%** (+16.7 điểm phần trăm), bao gồm title filter an toàn
+với dấu câu.
+
+Benchmark v4 đóng băng qrels theo document ID và chia dev/test deterministic
+theo category. Manifest hiện vẫn là silver qrels chưa human-review; test 20 câu
+đạt **80.0% Hit@5**, dev 76 câu đạt **84.2%**. Vì giai đoạn tuning trước đó đã
+dùng aggregate 96 câu của v3, test này là post-hoc sanity check, chưa phải
+held-out sạch:
+
+```bash
+.venv/bin/python scripts/build_benchmark_v4.py
+.venv/bin/python scripts/eval_retrieval_v4.py --split test \\
+  --output /tmp/historiai-retrieval-v4-test.json
+```
+
+Khi đưa vào CV, cần ghi kèm số câu, split, model, trạng thái post-hoc và qrels;
+đây không phải so sánh SOTA bên ngoài.
+
+`evals/run_real_ragas_9router.py` hiện là custom LLM-judge harness, không phải
+official RAGAS package; không dùng nó để công bố các số retrieval ở trên.
+
+Chi tiết protocol và hạn chế: [docs/RETRIEVAL_BENCHMARKS.md](docs/RETRIEVAL_BENCHMARKS.md).
 
 ---
 

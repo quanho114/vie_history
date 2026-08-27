@@ -2,6 +2,11 @@
 
 ## Kết luận
 
+> **Trạng thái sau review (2026-08-27):** Chat UI hiện chọn ReAct làm default
+> duy nhất; adaptive Gateway/V2 là explicit opt-in. PostgreSQL là source of
+> truth và Qdrant/Meilisearch được rebuild + đối chiếu count bằng
+> `scripts/reset_search_indexes.py --all`. Raw thought không còn đi qua SSE.
+
 Core có nhiều kỹ thuật tốt (hybrid retrieval, provenance, citation verifier, eval datasets, SSE, observability), nhưng kiến trúc runtime trước review bị over-engineered: một câu hỏi phổ biến có thể đi qua domain classifier, complexity classifier, LLM planner, nhiều retrieval tool, reasoning LLM, claim extraction, verifier, critic và một retry loop. Chuỗi tuần tự này không phù hợp SLA 20 giây và làm lỗi khó khoanh vùng.
 
 Thay đổi trong đợt review chuyển default runtime sang single-pass adaptive RAG có budget. Deep research graph vẫn còn nhưng là opt-in.

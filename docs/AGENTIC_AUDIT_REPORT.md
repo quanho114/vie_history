@@ -6,6 +6,16 @@
 
 ### A. KẾT LUẬN CHUNG (BRIEF CONCLUSION)
 
+> **Cập nhật runtime:** Báo cáo này là audit lịch sử của các module Agentic
+> trong repo, không phải mô tả mặc định hiện tại. Chat hiện chạy ReAct bounded;
+> Gateway/V2 là opt-in. NLI và graph không được coi là active default khi
+> `ENABLE_NLI_VERIFICATION=false` và `ENABLE_GRAPH=false`; raw thought cũng
+> không được phát ra API, chỉ còn safe progress trace.
+>
+> Các bảng điểm và mô tả NLI chi tiết bên dưới là bằng chứng kiến trúc/historical
+> audit. Runtime hiện tại dùng embedding MiniLM 384-dim, citation verification
+> nhẹ mặc định, và chỉ bật NLI trong workflow explicit/offline.
+
 Dựa trên kết quả phân tích và kiểm định cấu trúc mã nguồn dự án **HistoriAI** tại thư mục `apps/api/app`, hệ thống được phân loại chính xác là:
 > **Agentic AI for Knowledge Retrieval (Hệ thống Agentic AI hỗ trợ truy xuất và tổng hợp tri thức)**
 

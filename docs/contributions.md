@@ -1,5 +1,9 @@
 # HistoriAI: Research-Grade Agentic Historical Document Retrieval
 
+> **Runtime note (2026-08-27):** The active local runtime uses MiniLM 384-dimensional
+> embeddings. NLI citation verification described below is an optional deep/offline
+> capability and is disabled in the default chat path.
+
 This document outlines the architectural innovations and technical contributions of **HistoriAI**, positioning it as a research-grade Agentic Retrieval-Augmented Generation (RAG) system optimized for Vietnamese history (specifically 1945–1975). 
 
 ---

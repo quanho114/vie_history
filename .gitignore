@@ -61,12 +61,18 @@ docs/superpowers/
 !**/README.vi.md
 !README.md
 !README.vi.md
+!CHANGELOG.md
+!AGENTIC_PIPELINE_SPEC.md
+!CONTRIBUTING.md
+!DEV_COMMANDS.md
+!design.md
 !docs/
 !docs/**/*.md
 docs/superpowers/
 
 # Local/tooling ignore
 .understand-anything/
+apps/web/storage/
 storage/documents/
 storage/backups/
 apps/api/storage/backups/

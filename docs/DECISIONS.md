@@ -1,5 +1,12 @@
 # Architecture & Engineering Decisions (DECISIONS.md)
 
+> **Runtime baseline (2026-08-27):** The checked-in development runtime uses
+> `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` with 384-dimensional
+> vectors. The older 1024-dimensional Vietnamese embedding decision below is
+> retained as historical context and is not the active default. NLI verification
+> is also optional and disabled by default; it is enabled only for explicit
+> deep/offline verification workflows.
+
 This document records the 5 critical architectural decisions, trade-offs, and design rationales made during the engineering of **HistoriAI Agent**.
 
 ---
@@ -38,7 +45,7 @@ Historical documents contain hierarchical structure (War $\rightarrow$ Campaign 
 Dense vector representation requires handling Vietnamese diacritics, compound words, and historical terminology.
 
 ### Decision & Trade-offs
-**We chose `AITeamVN/Vietnamese_Embedding_v2` (1024-dim)** over `sentence-transformers/all-MiniLM-L6-v2` or `multilingual-e5-base`:
+**Historical decision (superseded in the current local runtime):** We chose `AITeamVN/Vietnamese_Embedding_v2` (1024-dim) over `sentence-transformers/all-MiniLM-L6-v2` or `multilingual-e5-base`:
 - **Reason**: General multilingual models often exhibit cross-lingual collapse on historical Vietnamese names (*"Nguyễn Ánh"* vs *"Gia Long"*, *"Phan Bội Châu"* vs *"Phan Châu Trinh"*). `Vietnamese_Embedding_v2` was trained specifically on Vietnamese syntax and historical corpora, producing tighter cluster separation.
 - **Trade-off**: Higher vector dimensionality (1024-dim vs 384-dim) increases RAM footprint in Qdrant by $\approx 2.6\times$.
 
@@ -50,7 +57,7 @@ Dense vector representation requires handling Vietnamese diacritics, compound wo
 Preventing hallucinations in sensitive historical inquiries requires an automated fact-checking mechanism.
 
 ### Decision & Trade-offs
-**We established a dual-threshold NLI Verifier** ($\tau_{supported} = 0.75$, $\tau_{partial} = 0.55$) combined with exact claim extraction:
+**Historical optional workflow:** We established a dual-threshold NLI Verifier ($\tau_{supported} = 0.75$, $\tau_{partial} = 0.55$) combined with exact claim extraction. It is not part of the default chat path:
 - **Reason**: LLM-as-a-judge for citation verification is slow ($\ge 2000\text{ ms}$) and suffers from confirmation bias. Running sentence-level NLI using cross-encoder inference provides sub-100ms deterministic classification.
 - **Trade-off**: Claims containing implicit historical reasoning or background knowledge without direct verbatim text in the chunk may be flagged as `unsupported`. We mitigate this by providing extractive fallbacks rather than fabricating text.
 

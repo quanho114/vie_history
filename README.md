@@ -4,9 +4,11 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-492%20passed-brightgreen)](#-test-suite)
+[![Tests](https://img.shields.io/badge/Tests-run%20in%20CI-blue)](#-test-suite)
 
-HistoriAI is a specialized Retrieval-Augmented Generation (RAG) system engineered for Vietnamese historical inquiries (with a curated seed focus on 1945–1975). It features a **hybrid retrieval pipeline** (Qdrant vector search + Meilisearch BM25), an **adaptive query router**, and an **NLI-based citation verification gate** to minimize factual hallucination and ground statements in indexed sources.
+HistoriAI is a specialized Retrieval-Augmented Generation (RAG) system engineered for Vietnamese historical inquiries (with a curated seed focus on 1945–1975). The current default is a bounded **ReAct agent** with hybrid retrieval (Qdrant vector search + Meilisearch BM25), safe progress events, and citation verification. The legacy Gateway/V2 graph remains available only for explicit non-default workflows; NLI verification is optional and disabled by default.
+
+Runtime baseline in the checked-in development environment: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (384 dimensions), `DEFAULT_AGENT_MODE=react`, and `ENABLE_NLI_VERIFICATION=false`.
 
 ---
 
@@ -25,8 +27,8 @@ HistoriAI is a specialized Retrieval-Augmented Generation (RAG) system engineere
          ┌───────────────────────────┴───────────────────────────┐
          ▼                                                       ▼
 ┌─────────────────────────────────┐             ┌─────────────────────────────────┐
-│        Fast RAG Path            │             │      Adaptive Agentic Path      │
-│  (Factoids / Direct Lookup)     │             │ (Multi-hop / Causal / Compare)  │
+│          ReAct Agent            │             │     Explicit V2 Graph Path     │
+│ (default, bounded tool loop)    │             │ (adaptive/deep opt-in only)     │
 └────────────────┬────────────────┘             └────────────────┬────────────────┘
                  │                                               │
                  └───────────────────────┬───────────────────────┘
@@ -48,7 +50,7 @@ HistoriAI is a specialized Retrieval-Augmented Generation (RAG) system engineere
                  │           Synthesis & Verification            │
                  │                                               │
                  │   ├── LLM Answer Generation (Gemini / OpenAI) │
-                 │   ├── NLI Claim Verification (mDeBERTa)       │
+                 │   ├── Optional NLI Claim Verification         │
                  │   └── Extractive Fallback on Gate Failure     │
                  └───────────────────────────────────────────────┘
 ```
@@ -63,9 +65,9 @@ HistoriAI is a specialized Retrieval-Augmented Generation (RAG) system engineere
 | **Relational DB** | PostgreSQL 16 + SQLAlchemy (asyncpg) | Documents, chunks, user sessions, audit logs |
 | **Vector Database** | Qdrant | Dense vector search |
 | **Lexical Search** | Meilisearch (v1.6) | Vietnamese-tuned BM25 fulltext indexing |
-| **Cache & Tasks** | Redis + RQ | Query caching & background document ingestion |
-| **Embedding Model** | `AITeamVN/Vietnamese_Embedding_v2` (1024-dim) / Hashing fallback | Text chunk vectorization |
-| **NLI Verifier** | `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` | Automated premise-hypothesis entailment check |
+| **Cache & Tasks** | Redis + in-process sequential queue (RQ/Arq adapters retained) | Query caching & background document ingestion |
+| **Embedding Model** | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (384-dim, current `.env`) | Text chunk vectorization |
+| **NLI Verifier** | `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` (optional) | Offline/deep verification when explicitly enabled |
 | **LLM Integrations** | Google Gemini, OpenAI, Local Mock | Answer synthesis & query reformulation |
 | **Frontend** | React 18, TypeScript, Vite, Tailwind CSS | Web chat interface & document browser |
 
@@ -105,50 +107,72 @@ PYTHONPATH=apps/api:. python scripts/reset_search_indexes.py --meili --qdrant-em
 
 ---
 
-## 📊 Real Benchmark Results & Measurements
+## 📊 Reproducible Retrieval Benchmark
 
-All numbers reported below were executed and measured directly on the local benchmark suite (`evals/golden_dataset_v2.json`, $N=160$ questions, hardware: Linux x86_64 CPU).
+The canonical protocol is `scripts/eval_retrieval_v3.py`. It evaluates the 96
+corpus-grounded questions in `evals/golden_dataset_v2.json`; the remaining 64
+cases are corpus-gap or out-of-scope checks and are not mixed into ranking
+quality. The production retrieval path now combines broad hybrid retrieval
+with short, focused historical-alias BM25 searches before RRF fusion.
 
-### 1. Retrieval Pipeline Evaluation (Grounded Subset vs. Full Set)
+The qrels are explicitly marked as **silver title qrels**: expected source
+titles are matched with exact normalized document titles, without substring or
+fuzzy matching, and have not yet received independent human annotation. These
+are credible internal engineering measurements, not a claim of state-of-the-art
+performance.
 
-To ensure methodological rigor, the evaluation dataset explicitly distinguishes between questions covered by the 350-document corpus versus known corpus gaps and out-of-scope refusals:
+Run it with:
 
-| Evaluation Metric | Grounded Corpus Set ($N=96$) | Full Evaluation Set ($N=160$) | Target Baseline | Quality Gate Status |
-|---|---|---|---|---|
-| **Hit Rate @ 1** | **50.0%** | **30.0%** | $\ge 20\%$ | **Passed** |
-| **Hit Rate @ 3** | **55.2%** | **33.1%** | $\ge 35\%$ | **Passed** |
-| **Hit Rate @ 5** | **58.3%** | **35.0%** | $\ge 50\%$ | **Passed (Grounded)** |
-| **Hit Rate @ 10** | **58.3%** | **35.0%** | $\ge 50\%$ | **Passed (Grounded)** |
-| **Mean MRR** | **0.530** | **0.318** | $\ge 0.30$ | **Passed (Grounded)** |
-| **Mean NDCG** | **0.543** | **0.326** | $\ge 0.30$ | **Passed (Grounded)** |
-| **Avg Search Latency** | **42.2 ms** | **31.7 ms** | $\le 100\text{ ms}$ | **Passed (Fast)** |
+```bash
+GIT_COMMIT=$(git rev-parse HEAD) \\
+  .venv/bin/python scripts/eval_retrieval_v3.py \\
+  --output /tmp/historiai-retrieval-v3.json
+```
 
-> **Methodological Findings**:
-> - **Grounded Corpus Subset ($N=96$)**: When evaluated on historical questions whose primary documentation exists in the indexed 350 Wikipedia articles, the hybrid pipeline achieves **`Hit@5 = 58.3%`** and **`MRR = 0.530`** (surpassing the quality gate target).
-> - **Full Dataset ($N=160$)**: Includes 34 unindexed historical events (*Known Corpus Gaps*) and 30 *Out-of-Scope* queries, yielding an overall `Hit@5 = 35.0%`.
+Measured on 2026-08-27 with 96/96 successful queries, embedding model
+`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, HyDE disabled,
+document deduplication enabled, and deterministic bootstrap intervals:
 
-### 2. Real Online RAGAS Quality Metrics (Gemini 3.7 Flash High Judge)
+| Metric | Hybrid v3 | Bootstrap 95% interval |
+|---|---:|---:|
+| **Hit Rate @ 5** | **83.3%** | 76.0–89.6% |
+| **Recall @ 5** | **72.9%** | 65.1–80.2% |
+| **nDCG @ 10** | **72.8%** | 65.4–79.8% |
+| **MRR @ 10** | **79.0%** | 71.9–87.3% |
+| **MAP @ 10** | **69.4%** | 61.6–76.7% |
 
-Measured via live inference using `evals/run_real_ragas_9router.py` ($N=15$ grounded test queries):
+Warm retrieval latency was **27.9 ms p50 / 67.4 ms p95**. The first request
+included model initialization and took **12.5 s cold-start**; it is reported
+separately rather than hidden in the warm SLA.
 
-| RAGAS Metric | Real Measured Score ($N=15$) | Target Baseline | Status / Analysis |
-|---|---|---|---|
-| **Faithfulness (Grounding)** | **1.000** (100.0%) | $\ge 0.85$ | **Passed (Optimal)** — Strict Grounding enforces 100% zero-hallucination compliance |
-| **Context Precision** | **0.800** (80.0%) | $\ge 0.60$ | **Passed** — Target relevant documents consistently ranked at Rank 1 |
-| **Answer Relevance** | **0.760** (76.0%) | $\ge 0.75$ | **Passed** — Direct, focused answers to historical questions |
-| **Out-of-Scope Refusal Rate** | **100.0%** (30/30) | $100\%$ | **Passed** (25 via Intent Filter, 5 via Evidence Gate) |
+The anchor, focused-alias, and punctuation-safe title-filter changes improved
+the same protocol from the previous **66.7% to 83.3% Hit@5 (+16.7 percentage
+points)**. A separate full reranker run using the
+cached `mDeBERTa` fallback scored **64.6% Hit@5** with **175.5 ms warm p95**,
+so it is not used as the primary benchmark claim until the intended Vietnamese
+reranker loads successfully.
 
-### 3. Latency Benchmarks (Local Pipeline Execution)
+Benchmark v4 freezes document-ID qrels and a deterministic stratified dev/test
+split. The current draft manifest is not yet human-reviewed; its post-hoc
+20-case test split scored **80.0% Hit@5** and dev scored **84.2%**. Because the
+earlier v3 tuning used the aggregate 96-case source set, this test score is a
+sanity check, not a clean held-out claim. Re-run it with:
 
-Measured across representative benchmark queries on local host CPU:
+```bash
+.venv/bin/python scripts/build_benchmark_v4.py
+.venv/bin/python scripts/eval_retrieval_v4.py --split test \\
+  --output /tmp/historiai-retrieval-v4-test.json
+```
 
-| Execution Path | p50 (Median) | p95 | Notes |
-|---|---|---|---|
-| **Local First-Stage Search** | **27.3 ms** | **107.9 ms** | First-stage Qdrant + Meilisearch + RRF fusion |
-| **Grounded Retrieval Suite** | **36.1 ms** | **96.0 ms** | Average query latency across grounded eval suite |
-| **Cached Query Response** | **0.9 ms** | **1.1 ms** | Redis query cache hit |
-| **Cold Start (Initial Model Load)** | **1,790 ms** | **1,790 ms** | Initial tokenizer/vectorizer initialization |
-| **Online LLM Synthesis (Estimated)** | **1.2 – 2.8 s** | **3.5 – 4.5 s** | Remote API call (Gemini/OpenAI network latency) |
+These are internal silver-qrel measurements, suitable for a CV only when
+labeled with the dataset size, split, model, post-hoc status, and qrel-review
+status; they are not an external SOTA comparison.
+
+The benchmark reports standard retrieval metrics (Hit@k, Precision@k, Recall@k,
+nDCG@k, MRR@10, MAP@10), per-category breakdowns, errors, dataset hash, model
+metadata, and uncertainty intervals. The custom script
+`evals/run_real_ragas_9router.py` is an LLM-judge harness, **not the official
+RAGAS package**, and is not used for the retrieval numbers above.
 
 ---
 
@@ -157,8 +181,9 @@ Measured across representative benchmark queries on local host CPU:
 The backend test suite verifies route contracts, safety guardrails, tokenizers, cleaners, and fail-closed orchestrator state transitions:
 
 ```bash
-PYTHONPATH=apps/api python -m pytest apps/api/tests/ -q
-# Result: 495 passed, 1 skipped (Neo4j optional integration test)
+PYTHONPATH=apps/api .venv/bin/python -m pytest apps/api/tests/ -q
+# The full count is intentionally maintained by CI as tests evolve.
+# Retrieval/benchmark-focused gate on 2026-08-27: 30 passed.
 ```
 
 ---
@@ -167,7 +192,7 @@ PYTHONPATH=apps/api python -m pytest apps/api/tests/ -q
 
 To maintain absolute technical honesty:
 
-1. **Corpus Scope & Provenance**: The primary indexed corpus consists of **350 curated articles (1,420 chunks)** sourced from Vietnamese Wikipedia (`vi.wikipedia.org`) covering the 1945–1975 period. It is a structured educational/research testbed, **not** an exhaustive primary-source state archive.
+1. **Corpus Scope & Provenance**: The current local rebuild snapshot contains **390 documents and 390 chunks** in PostgreSQL, mirrored one-for-one into Qdrant and Meilisearch. It is a structured educational/research testbed, **not** an exhaustive primary-source state archive.
 2. **Out-of-Scope Rejection**: The system actively rejects queries outside Vietnamese history (e.g. coding, current weather, pop culture) and ungrounded hypothetical traps via zero-token classification rules and fallback gates.
 3. **Multi-Turn Context**: Session memory is maintained per chat conversation, but multi-turn coreference resolution across long sessions remains rule-bounded.
 

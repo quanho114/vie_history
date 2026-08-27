@@ -30,24 +30,23 @@ Vie_history/
 
 ## Runtime Flow
 
-The default query path is a bounded, single-pass adaptive RAG pipeline:
+The default query path is the bounded ReAct agent:
 
 ```text
 React ChatPage -> POST /api/v1/query/stream
-  -> deterministic domain/routing rules + cache
+  -> semantic/freshness preflight
+  -> bounded ReAct tool loop (history corpus, web, timeline, clarification)
   -> dense and lexical retrieval in parallel
-  -> RRF fusion
-  -> bounded cross-encoder rerank (RRF fallback on timeout)
-  -> focused evidence context
-  -> one provider-streamed LLM synthesis with [Sn] citations
-  -> response, citations, operational trace
+  -> RRF fusion + bounded rerank
+  -> grounded synthesis with [Sn] citations
+  -> response, citations, safe progress trace
 ```
 
 Normal factual, causal, comparison, and timeline questions use this path. The
-LangGraph planner/verifier/critic loop is an explicit deep-research path and is
-disabled for automatic routing by default. Cache writes, analytics, and memory
-consolidation stay outside user-facing latency. The hard product SLA is p95 under
-20 seconds; runtime budgets are documented in root `AGENTS.md`.
+Gateway/V2 LangGraph planner/verifier/critic loop is an explicit adaptive/deep
+path and is not the default chat architecture. Raw model thought is kept
+internal; the API emits only safe progress labels. Cache writes, analytics, and
+memory consolidation stay outside user-facing latency.
 ## Agentic Source Map
 
 ```text
