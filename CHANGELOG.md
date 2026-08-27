@@ -15,6 +15,7 @@ All notable changes to HistoriAI are documented here.
 
 ### Changed
 
+- Added a reproducible local live-demo runbook, architecture principles, and current runtime flow to both README variants.
 - Standardized the Docker Compose network so the core and full-stack profiles work together without manual network creation.
 - Made ReAct the default agent architecture and kept the legacy Gateway/V2 workflow opt-in.
 - Improved hybrid retrieval with BM25 alias augmentation, reciprocal-rank fusion, era-aware metadata boosts, document deduplication, and stronger lexical anchor gates.

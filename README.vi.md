@@ -10,6 +10,32 @@ HistoriAI là một hệ thống AI học thuật nghiên cứu theo mô hình *
 
 ---
 
+## Live demo
+
+Repo hiện cung cấp một demo full-stack có thể tái lập trên máy local. Chưa có
+public deployment được cấu hình trong repo, vì vậy README không gắn một URL
+online chưa được kiểm chứng. Sau khi khởi động theo hướng dẫn bên dưới, mở:
+
+| Bề mặt | Địa chỉ | Nên kiểm tra |
+|---|---|---|
+| Web app | <http://localhost:12702> | Agentic chat, tư liệu nguồn, citation và progress trace an toàn |
+| API docs | <http://localhost:12701/docs> | REST contract và endpoint query streaming |
+| API health | <http://localhost:12701/health> | Trạng thái sẵn sàng của API |
+
+Kịch bản demo nhanh:
+
+1. Hỏi: `Trận Bạch Đằng năm 938 diễn ra như thế nào và vì sao có ý nghĩa?`
+2. Hỏi tiếp: `So sánh chiến thắng Điện Biên Phủ với Tổng tiến công Tết Mậu Thân.`
+3. Hỏi một câu ngoài phạm vi như `Thời tiết hôm nay ở Hà Nội thế nào?` để xem
+   hệ thống từ chối truy vấn không thuộc corpus lịch sử.
+4. Mở progress trace trong lúc trả lời để xem tool status và evidence building;
+   raw thought không được gửi ra giao diện.
+
+Kết quả cuối cần có citation trỏ về nguồn. Khi grounding gate không đạt, hệ
+thống dùng fallback bị giới hạn thay vì trình bày claim không có căn cứ.
+
+---
+
 ## 🎯 Scope MVP cho Seminar
 
 Scope demo hiện tại được thu gọn về mục tiêu: **xây dựng hệ thống Agentic AI hỗ trợ tra cứu lịch sử Việt Nam**.
@@ -252,11 +278,22 @@ npm run dev
 
 Quy trình xử lý Query:
 ```
-Query ──► Complexity/Domain Classifier ──► Query Expander (HyDE)
-      ──► Hybrid Retrieval (Dense & BM25) ──► RRF Fusion 
-      ──► Cross-Encoder Reranker ──► Guarded Synthesizer
-      ──► Citation Verifier (NLI check) ──► SSE Stream Response
+Query ──► Semantic/Freshness Preflight ──► Bounded ReAct Tool Loop
+      ──► Hybrid Retrieval (Dense & BM25) ──► RRF Fusion
+      ──► Metadata/Era Boost ──► Grounded Synthesizer
+      ──► Citation/Provenance Gate ──► Safe SSE Progress + Answer
 ```
+
+### Các điểm kiến trúc đáng chú ý
+
+| Điểm | Cách triển khai | Giá trị |
+|---|---|---|
+| Agent có giới hạn | ReAct là default, V2 chỉ chạy khi gọi explicit | Tool use và latency có thể dự đoán |
+| Retrieval hai nhánh | Qdrant dense + Meilisearch BM25, alias lịch sử, RRF và boost theo thời kỳ | Bắt được cả cách diễn đạt tiếng Việt lẫn tên riêng chính xác |
+| Gate chống trả lời thiếu căn cứ | Citation/provenance check, NLI tuỳ chọn, extractive fallback | Giảm claim lịch sử không được nguồn hỗ trợ |
+| Index là dữ liệu phát sinh | PostgreSQL là source of truth; Qdrant và Meilisearch được rebuild và đối chiếu | Không âm thầm dùng index thiếu hoặc stale |
+| Trace an toàn | SSE chỉ gửi trạng thái và metadata evidence | Có khả năng quan sát mà không lộ raw thought |
+| Scope theo workspace | JWT/RBAC và project scope cho document, ingestion job và query | Hạn chế đọc chéo dữ liệu giữa các project |
 
 ---
 

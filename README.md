@@ -12,6 +12,31 @@ Runtime baseline in the checked-in development environment: `sentence-transforme
 
 ---
 
+## Live demo
+
+The repository currently ships a reproducible local full-stack demo rather than
+an unverified public deployment. Start the stack with the platform guide below,
+then use these surfaces:
+
+| Surface | URL | What to inspect |
+|---|---|---|
+| Web app | <http://localhost:12702> | Agentic chat, source documents, citations, and safe progress trace |
+| API docs | <http://localhost:12701/docs> | REST contracts and streaming query endpoint |
+| API health | <http://localhost:12701/health> | Service readiness |
+
+Suggested demo prompts:
+
+1. `Trận Bạch Đằng năm 938 diễn ra như thế nào và vì sao có ý nghĩa?`
+2. `So sánh chiến thắng Điện Biên Phủ với Tổng tiến công Tết Mậu Thân.`
+3. `Thời tiết hôm nay ở Hà Nội thế nào?` to demonstrate out-of-scope rejection.
+
+While an answer is streaming, the UI exposes tool progress and evidence
+building without exposing raw model reasoning. The final answer should contain
+source-linked citations; when the grounding gate fails, the system uses a
+bounded fallback instead of presenting unsupported claims as facts.
+
+---
+
 ## 🏗 Architecture Overview
 
 ```
@@ -54,6 +79,17 @@ Runtime baseline in the checked-in development environment: `sentence-transforme
                  │   └── Extractive Fallback on Gate Failure     │
                  └───────────────────────────────────────────────┘
 ```
+
+### Architecture principles
+
+| Principle | Implementation | Engineering value |
+|---|---|---|
+| Bounded agent loop | ReAct is the default; explicit V2 is opt-in | Predictable tool use and latency |
+| Hybrid evidence retrieval | Qdrant dense search + Meilisearch BM25, alias expansion, RRF, and era metadata boosts | Handles both Vietnamese phrasing and exact historical names |
+| Grounded answer gate | Citation/provenance checks, optional NLI, extractive fallback | Reduces unsupported historical claims |
+| Derived search indexes | PostgreSQL is the source of truth; Qdrant and Meilisearch are rebuilt and checked against it | Prevents stale or partial retrieval state |
+| Safe observability | SSE progress events expose status labels and evidence metadata only | Keeps the UI useful without leaking raw thought |
+| Scoped access | JWT/RBAC and project-scoped documents and ingestion jobs | Limits data access across workspaces |
 
 ---
 
