@@ -10,9 +10,21 @@ export default defineConfig({
   },
   server: {
     port: 12702,
+    watch: {
+      ignored: [
+        "**/.venv/**",
+        "**/venv/**",
+        "**/__pycache__/**",
+        "**/data/**",
+        "**/.git/**",
+        "**/evals/**",
+        "**/scripts/**",
+        "**/storage/**",
+      ],
+    },
     proxy: {
       "/api": {
-        target: "http://localhost:8001",
+        target: "http://localhost:12701",
         changeOrigin: true,
       },
     },

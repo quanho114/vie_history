@@ -71,6 +71,7 @@ class IngestionQueueManager:
         tags: Optional[List[str]] = None,
         file_path: Optional[str] = None,
         content_type: Optional[str] = None,
+        project_id: Optional[str] = None,
     ) -> None:
         """Queue a job for sequential processing."""
         self.job_params[job_id] = {
@@ -78,6 +79,7 @@ class IngestionQueueManager:
             "tags": tags,
             "file_path": file_path,
             "content_type": content_type,
+            "project_id": project_id,
         }
         await self.queue.put(job_id)
         logger.info("job_queued", job_id=job_id)
@@ -113,6 +115,7 @@ class IngestionQueueManager:
         tags = params.get("tags")
         file_path_str = params.get("file_path")
         content_type = params.get("content_type")
+        project_id = params.get("project_id")
 
         async with async_session() as db:
             # Fetch job details
@@ -155,6 +158,7 @@ class IngestionQueueManager:
                         user_id=user_id,
                         tags=tags,
                         job_id=job_id,
+                        project_id=project_id or job.project_id,
                     )
                 elif job.source_type == "file":
                     if file_path_str:
@@ -170,6 +174,7 @@ class IngestionQueueManager:
                         content_type=content_type,
                         tags=tags,
                         job_id=job_id,
+                        project_id=project_id or job.project_id,
                     )
                 else:
                     job.status = "failed"

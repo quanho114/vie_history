@@ -143,6 +143,7 @@ def test_quality_report_passes_clean_corpus_with_full_index_coverage() -> None:
     assert report["corpus"]["chunks"] == 1
     assert report["index_coverage"]["qdrant_coverage"] == 1.0
     assert report["index_coverage"]["meili_coverage"] == 1.0
+    assert report["index_consistency"]["consistent"] is True
 
 
 def test_quality_report_fails_on_missing_provenance_duplicates_and_index_mismatch() -> None:
@@ -189,3 +190,4 @@ def test_quality_report_fails_on_missing_provenance_duplicates_and_index_mismatc
     assert "missing_document_provenance" in report["gate"]["failures"]
     assert "missing_chunk_provenance" in report["gate"]["failures"]
     assert "qdrant_coverage=0.00%" in report["gate"]["failures"]
+    assert report["index_consistency"]["consistent"] is False

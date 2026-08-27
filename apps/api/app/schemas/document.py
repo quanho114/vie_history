@@ -67,6 +67,8 @@ class DocumentResponse(BaseModel):
     entity_events: list[str] | None = None
     status: str
     quality_score: float
+    created_by: str | None = None
+    project_id: str | None = None
     created_at: datetime
 
     model_config = {"from_attributes": True}

@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.config import settings
 from app.core.security import get_current_user, CurrentUser
+from app.core.scoping import document_visibility
 from app.core.audit import get_audit_logger, AuditAction
 from app.models.document import Document, DocumentChunk
 from app.schemas.document import (
@@ -30,9 +31,11 @@ async def list_documents(
     status: str | None = None,
     source_type: str | None = None,
     search: str | None = None,
+    project_id: str | None = Query(None, description="Optional project workspace scope"),
 ):
-    """List all documents."""
-    query = select(Document)
+    """List documents visible in the current user/project scope."""
+    scope = document_visibility(current_user, project_id)
+    query = select(Document).where(scope)
 
     # Apply filters
     if status:
@@ -43,7 +46,7 @@ async def list_documents(
         query = query.where(Document.title.ilike(f"%{search}%"))
 
     # Count total
-    count_query = select(func.count(Document.id))
+    count_query = select(func.count(Document.id)).where(scope)
     if status:
         count_query = count_query.where(Document.status == status)
     count_result = await db.execute(count_query)
@@ -84,7 +87,7 @@ async def get_document(
     """Get document by ID with chunks."""
     result = await db.execute(
         select(Document)
-        .where(Document.id == document_id)
+        .where(Document.id == document_id, document_visibility(current_user))
     )
     document = result.scalar_one_or_none()
 
@@ -139,6 +142,8 @@ async def get_document(
         entity_events=document.entity_events,
         status=document.status,
         quality_score=document.quality_score,
+        created_by=document.created_by,
+        project_id=document.project_id,
         created_at=document.created_at,
         markdown_content=markdown_content,
         chunk_count=len(chunks),
@@ -156,7 +161,10 @@ async def get_document_chunks(
     """Get chunks for a document."""
     # Verify document exists
     result = await db.execute(
-        select(Document).where(Document.id == document_id)
+        select(Document).where(
+            Document.id == document_id,
+            document_visibility(current_user),
+        )
     )
     if result.scalar_one_or_none() is None:
         raise HTTPException(
@@ -198,7 +206,10 @@ async def get_document_markdown(
 ):
     """Get raw markdown content of a document."""
     result = await db.execute(
-        select(Document).where(Document.id == document_id)
+        select(Document).where(
+            Document.id == document_id,
+            document_visibility(current_user),
+        )
     )
     document = result.scalar_one_or_none()
 
@@ -229,7 +240,10 @@ async def update_document(
 ):
     """Update a document."""
     result = await db.execute(
-        select(Document).where(Document.id == document_id)
+        select(Document).where(
+            Document.id == document_id,
+            document_visibility(current_user),
+        )
     )
     document = result.scalar_one_or_none()
 
@@ -263,7 +277,10 @@ async def delete_document(
 ):
     """Delete a document, its database chunks, vector indices, and storage files."""
     result = await db.execute(
-        select(Document).where(Document.id == document_id)
+        select(Document).where(
+            Document.id == document_id,
+            document_visibility(current_user),
+        )
     )
     document = result.scalar_one_or_none()
 

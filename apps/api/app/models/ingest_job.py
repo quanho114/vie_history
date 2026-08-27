@@ -17,6 +17,8 @@ class IngestJob(Base):
     __table_args__ = (
         Index("idx_ingest_jobs_status", "status"),
         Index("idx_ingest_jobs_document_id", "document_id"),
+        Index("idx_ingest_jobs_user_id", "user_id"),
+        Index("idx_ingest_jobs_project_id", "project_id"),
         Index("idx_ingest_jobs_created_at", "created_at"),
     )
 
@@ -37,6 +39,16 @@ class IngestJob(Base):
     document_id: Mapped[str | None] = mapped_column(
         UUID(as_uuid=False),
         ForeignKey("documents.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    user_id: Mapped[str | None] = mapped_column(
+        UUID(as_uuid=False),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    project_id: Mapped[str | None] = mapped_column(
+        UUID(as_uuid=False),
+        ForeignKey("projects.id", ondelete="SET NULL"),
         nullable=True,
     )
     started_at: Mapped[datetime | None] = mapped_column(

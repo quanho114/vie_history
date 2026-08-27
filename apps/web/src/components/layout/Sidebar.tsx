@@ -576,7 +576,7 @@ export function Sidebar({
       setPassword(""); // Clear password field on load
 
       const s = user.settings || {};
-      setActiveProvider(s.active_provider || localStorage.getItem("active_provider") || "gemini");
+      setActiveProvider(s.active_provider || localStorage.getItem("active_provider") || "openai");
 
       setGeminiKey(s.gemini_key !== undefined ? s.gemini_key : (localStorage.getItem("gemini_key") || ""));
       setGeminiModel(s.gemini_model || localStorage.getItem("gemini_model") || "gemini-1.5-pro");
@@ -718,6 +718,23 @@ export function Sidebar({
       await updateUserProfile(updatePayload);
 
       // Save locally to localStorage so that the Chat page and other parts can fetch immediately
+      localStorage.setItem("active_provider", activeProvider);
+      localStorage.setItem("gemini_key", geminiKey);
+      localStorage.setItem("gemini_model", geminiModel);
+      localStorage.setItem("groq_key", groqKey);
+      localStorage.setItem("groq_model", groqModel);
+      localStorage.setItem("openai_key", openaiKey);
+      localStorage.setItem("openai_model", openaiModel);
+      localStorage.setItem("openai_base_url", openaiBaseUrl);
+      localStorage.setItem("ollama_url", ollamaUrl);
+      localStorage.setItem("ollama_model", ollamaModel);
+      localStorage.setItem("router_key", routerKey);
+      localStorage.setItem("router_model", routerModel);
+      localStorage.setItem("router_url", routerUrl);
+      localStorage.setItem("rag_mode", ragMode);
+      localStorage.setItem("chunk_limit", String(chunkLimit));
+      localStorage.setItem("llm_temperature", String(llmTemperature));
+
       localStorage.setItem("provider_enabled_gemini", String(geminiEnabled));
       localStorage.setItem("provider_enabled_groq", String(groqEnabled));
       localStorage.setItem("provider_enabled_openai", String(openaiEnabled));

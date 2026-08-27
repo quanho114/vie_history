@@ -370,6 +370,30 @@ def _register_health_endpoints(app: FastAPI) -> None:
     async def api_health_check():
         return {"status": "healthy", "version": __version__}
 
+    @app.get("/readyz", tags=["Health"])
+    async def readiness_check():
+        """Check that both derived search indexes are reachable."""
+        from fastapi.responses import JSONResponse
+
+        try:
+            from app.services.ingestion.quality_gate import get_live_index_counts
+
+            counts = await get_live_index_counts()
+            ready = counts.qdrant_points is not None and counts.meili_documents is not None
+            payload = {
+                "status": "ready" if ready else "degraded",
+                "dependencies": {
+                    "qdrant": counts.qdrant_points is not None,
+                    "meilisearch": counts.meili_documents is not None,
+                },
+            }
+            return JSONResponse(status_code=200 if ready else 503, content=payload)
+        except Exception as exc:
+            return JSONResponse(
+                status_code=503,
+                content={"status": "degraded", "error": str(exc)},
+            )
+
     @app.post("/api/v1/retrieve", tags=["Query"])
     async def retrieve(request: RetrieveRequest):
         from app.services.retrieval.query_service import QueryService

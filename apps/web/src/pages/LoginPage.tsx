@@ -578,7 +578,6 @@ export function LoginPage() {
                         </button>
                       </div>
                     </div>
-
                     {/* Submit button */}
                     <button
                       type="submit"

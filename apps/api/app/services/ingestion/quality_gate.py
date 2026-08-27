@@ -40,6 +40,7 @@ class IndexCounts:
     """Optional live index counts for coverage checks."""
 
     qdrant_points: int | None = None
+    qdrant_vectors: int | None = None
     meili_documents: int | None = None
 
 
@@ -47,6 +48,52 @@ def ratio(value: int | float, total: int | float) -> float:
     if not total:
         return 0.0
     return round(float(value) / float(total), 4)
+
+
+def build_index_consistency(
+    *,
+    document_count: int,
+    chunk_count: int,
+    index_counts: IndexCounts,
+) -> dict[str, Any]:
+    """Compare Postgres source rows with every available search-index count."""
+    checks: dict[str, bool | None] = {
+        "qdrant_points_match_chunks": (
+            index_counts.qdrant_points == chunk_count
+            if index_counts.qdrant_points is not None
+            else None
+        ),
+        "qdrant_vectors_match_chunks": (
+            index_counts.qdrant_vectors == chunk_count
+            if index_counts.qdrant_vectors is not None
+            else None
+        ),
+        "meili_documents_match_chunks": (
+            index_counts.meili_documents == chunk_count
+            if index_counts.meili_documents is not None
+            else None
+        ),
+    }
+    available_checks = [value for value in checks.values() if value is not None]
+    return {
+        "expected": {
+            "postgres_documents": document_count,
+            "postgres_chunks": chunk_count,
+            "qdrant_points": chunk_count,
+            "qdrant_vectors": chunk_count,
+            "meili_documents": chunk_count,
+        },
+        "observed": {
+            "postgres_documents": document_count,
+            "postgres_chunks": chunk_count,
+            "qdrant_points": index_counts.qdrant_points,
+            "qdrant_vectors": index_counts.qdrant_vectors,
+            "meili_documents": index_counts.meili_documents,
+        },
+        "checks": checks,
+        "available": bool(available_checks),
+        "consistent": all(available_checks) if available_checks else None,
+    }
 
 
 def _document_content_hash(document: Document) -> str | None:
@@ -146,6 +193,11 @@ def build_quality_report(
         if index_counts.meili_documents is not None
         else None
     )
+    index_consistency = build_index_consistency(
+        document_count=document_count,
+        chunk_count=chunk_count,
+        index_counts=index_counts,
+    )
 
     failures: list[str] = []
     if documents_without_chunks:
@@ -160,6 +212,8 @@ def build_quality_report(
         failures.append(f"qdrant_coverage={qdrant_coverage:.2%}")
     if meili_coverage is not None and meili_coverage < 0.99:
         failures.append(f"meili_coverage={meili_coverage:.2%}")
+    if index_consistency["available"] and not index_consistency["consistent"]:
+        failures.append("index_count_mismatch")
 
     return {
         "gate": {
@@ -206,13 +260,16 @@ def build_quality_report(
             "meili_documents": index_counts.meili_documents,
             "qdrant_coverage": qdrant_coverage,
             "meili_coverage": meili_coverage,
+            "consistent": index_consistency["consistent"],
         },
+        "index_consistency": index_consistency,
     }
 
 
 async def get_live_index_counts() -> IndexCounts:
     """Best-effort live Qdrant/Meilisearch counts."""
     qdrant_points: int | None = None
+    qdrant_vectors: int | None = None
     meili_documents: int | None = None
 
     try:
@@ -221,6 +278,10 @@ async def get_live_index_counts() -> IndexCounts:
         vector_search = VectorSearch()
         info = vector_search.client.get_collection(vector_search.collection_name)
         qdrant_points = getattr(info, "points_count", None)
+        qdrant_vectors = getattr(info, "vectors_count", None)
+        if qdrant_vectors is None:
+            # HistoriAI stores exactly one dense vector per point.
+            qdrant_vectors = qdrant_points
     except Exception as exc:
         logger.warning("qdrant_coverage_unavailable", error=str(exc))
 
@@ -234,7 +295,11 @@ async def get_live_index_counts() -> IndexCounts:
     except Exception as exc:
         logger.warning("meili_coverage_unavailable", error=str(exc))
 
-    return IndexCounts(qdrant_points=qdrant_points, meili_documents=meili_documents)
+    return IndexCounts(
+        qdrant_points=qdrant_points,
+        qdrant_vectors=qdrant_vectors,
+        meili_documents=meili_documents,
+    )
 
 
 async def build_quality_report_from_db(

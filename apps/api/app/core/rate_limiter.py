@@ -99,7 +99,7 @@ class RateLimitMiddleware:
             return
 
         path = scope.get("path", "")
-        if path in ["/health", "/api/v1/health", "/docs", "/redoc", "/metrics"]:
+        if path in ["/health", "/api/v1/health", "/readyz", "/docs", "/redoc", "/metrics"]:
             await self.app(scope, receive, send)
             return
 
@@ -142,4 +142,3 @@ class RateLimitMiddleware:
             return
 
         await self.app(scope, receive, send)
-

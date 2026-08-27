@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   # === DATABASE (chạy Docker, còn lại chạy dev trên host) ===
 
@@ -29,18 +27,18 @@ services:
     restart: unless-stopped
     command: >
       redis-server
-      --requirepass "${REDIS_PASSWORD}"
+      --requirepass "${REDIS_PASSWORD:-}"
       --appendonly yes
       --maxmemory 256mb
       --maxmemory-policy allkeys-lru
     environment:
-      REDIS_PASSWORD: "${REDIS_PASSWORD}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:-}"
     volumes:
       - redis_data:/data
     ports:
       - "12704:6379"
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-}", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -48,7 +46,7 @@ services:
   # === VECTOR SEARCH ===
 
   qdrant:
-    image: qdrant/qdrant:v1.7.0
+    image: qdrant/qdrant:v1.19.0
     container_name: vie_history_qdrant
     restart: unless-stopped
     volumes:
@@ -57,13 +55,15 @@ services:
       - "12705:6333"   # REST API
       - "12706:6334"   # GRPC
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:6333/readyz"]
+      # The minimal Qdrant image has no curl/wget. Check the Qdrant process
+      # here; the API readiness endpoint performs the HTTP dependency check.
+      test: ["CMD-SHELL", "kill -0 1"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # === ELASTICSEARCH (BM25) ===
-  # Persistent BM25 index with Vietnamese analyzer and synonyms.
+  # === MEILISEARCH (BM25) ===
+  # Persistent lexical index with Vietnamese synonyms.
   # Used for keyword search alongside Qdrant vector search.
 
   meilisearch:

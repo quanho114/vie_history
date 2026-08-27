@@ -11,7 +11,7 @@ services:
     ports:
       - "12708:8080"
     volumes:
-      - ./infrastructure/searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - ./searxng:/etc/searxng:rw
       - searxng_data:/var/cache/searxng
 
   # === OPTIONAL EXPERIMENTAL KNOWLEDGE GRAPH ===

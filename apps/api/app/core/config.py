@@ -63,10 +63,10 @@ class Settings(BaseSettings):
     OLLAMA_MODEL: str = "llama3.2"
 
     # === EMBEDDING ===
-    EMBEDDING_BACKEND: Literal["hashing", "sentence_transformers"] = "hashing"
-    EMBEDDING_MODEL: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-    EMBEDDING_DIMENSION: int = 384
-    EMBEDDING_BATCH_SIZE: int = 32
+    EMBEDDING_BACKEND: Literal["hashing", "sentence_transformers"] = "sentence_transformers"
+    EMBEDDING_MODEL: str = "AITeamVN/Vietnamese_Embedding_v2"
+    EMBEDDING_DIMENSION: int = 1024
+    EMBEDDING_BATCH_SIZE: int = 16
     # Vietnamese-specific model (set to override the default)
     VIETNAMESE_EMBEDDING_MODEL: str = "AITeamVN/Vietnamese_Embedding_v2"
     VIETNAMESE_EMBEDDING_DIMENSION: int = 1024
@@ -112,8 +112,10 @@ class Settings(BaseSettings):
 
     # === PIPELINE FEATURE FLAGS ===
     ENABLE_CONVERSATION_GATEWAY: bool = True
+    ENABLE_REACT_AGENT: bool = True
+    DEFAULT_AGENT_MODE: str = "react"
     ENABLE_HYBRID: bool = True
-    ENABLE_RERANKER: bool = False
+    ENABLE_RERANKER: bool = True
     ENABLE_GRAPH: bool = False
     ENABLE_VERIFICATION: bool = True
     ENABLE_NLI_VERIFICATION: bool = False
@@ -124,11 +126,11 @@ class Settings(BaseSettings):
     AGENT_TOTAL_TIMEOUT_SECONDS: float = Field(default=18.0, ge=5.0, le=60.0)
     LLM_REQUEST_TIMEOUT_SECONDS: float = Field(default=12.0, ge=3.0, le=60.0)
     LLM_MAX_RETRIES: int = Field(default=0, ge=0, le=2)
-    RERANKER_TIMEOUT_SECONDS: float = Field(default=2.0, ge=0.1, le=10.0)
+    RERANKER_TIMEOUT_SECONDS: float = Field(default=2.0, ge=0.1, le=15.0)
     FAST_RAG_RETRIEVAL_TIMEOUT_SECONDS: float = Field(default=4.0, ge=1.0, le=10.0)
 
     # === WEB SEARCH FALLBACK ===
-    ENABLE_WEB_SEARCH_FALLBACK: bool = False
+    ENABLE_WEB_SEARCH_FALLBACK: bool = True
     SEARXNG_BASE_URL: str = ""
     WEB_SEARCH_MAX_RESULTS: int = Field(default=4, ge=1, le=10)
     WEB_SEARCH_TIMEOUT_SECONDS: float = Field(default=8.0, ge=1.0, le=30.0)

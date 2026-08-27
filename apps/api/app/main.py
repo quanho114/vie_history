@@ -60,7 +60,7 @@ if get_settings().APP_ENV == "testing":
             **kwargs: Any,
         ):
             self.app = app
-            self.base_url = base_url
+            self.base_url = str(base_url)
             self.raise_server_exceptions = raise_server_exceptions
 
         def __enter__(self):
@@ -87,7 +87,7 @@ if get_settings().APP_ENV == "testing":
                         app=self.app,
                         raise_app_exceptions=raise_app_exceptions,
                     ),
-                    base_url=self.base_url,
+                    base_url=str(self.base_url),
                 ) as client:
                     try:
                         return await client.request(method, url, **kwargs)

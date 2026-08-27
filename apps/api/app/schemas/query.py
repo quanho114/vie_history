@@ -42,6 +42,10 @@ class QueryRequest(BaseModel):
         default=None,
         description="Force specific mode: factual, timeline, compare, summary, source_audit",
     )
+    routing_context: dict | None = Field(
+        default=None,
+        description="Validated preflight context such as selected candidate ID",
+    )
 
     @field_validator("query")
     @classmethod

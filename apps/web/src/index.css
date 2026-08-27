@@ -303,13 +303,12 @@ button:focus-visible {
   font-size: 14px;
   line-height: 1.7;
   color: var(--body);
-  border-left: 2px solid var(--hairline);
-  padding-left: 14px;
-  transition: border-color 0.25s;
+  border-left: none;
+  padding-left: 0;
 }
 
 .msg-row:hover .bubble-ai {
-  border-left-color: var(--coral);
+  border-left: none;
 }
 
 .tag {
@@ -578,6 +577,32 @@ button:focus-visible {
   position: relative !important;
   top: -0.25em !important;
 }
+
+/* ─── Modern AI Reasoning & Thinking Animations ───────────────────────────── */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 2.4s ease-in-out infinite;
+}
+
 
 .markdown-content sup a {
   color: var(--coral) !important;

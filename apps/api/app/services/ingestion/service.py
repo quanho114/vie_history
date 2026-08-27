@@ -48,6 +48,7 @@ class IngestService:
         user_id: str,
         tags: list[str] | None = None,
         job_id: str | None = None,
+        project_id: str | None = None,
     ) -> IngestJob:
         """Ingest a URL immediately and return the completed/failed job."""
         job = None
@@ -57,6 +58,9 @@ class IngestService:
             )
             job = result.scalar_one_or_none()
             if job:
+                job.user_id = job.user_id or user_id
+                if project_id is not None:
+                    job.project_id = project_id
                 job.status = "running"
                 job.stage = "url_validation"
                 job.started_at = datetime.now(timezone.utc)
@@ -71,6 +75,8 @@ class IngestService:
                 status="running",
                 stage="url_validation",
                 started_at=datetime.now(timezone.utc),
+                user_id=user_id,
+                project_id=project_id,
             )
             job.add_log("Ingestion started")
             db.add(job)
@@ -85,7 +91,7 @@ class IngestService:
 
             job.stage = "persistence"
             job.add_log("Content extracted and cleaned")
-            document = await self._persist_document(db, result, user_id)
+            document = await self._persist_document(db, result, user_id, job.project_id)
             chunks = await self._persist_chunks(db, document, result["markdown"])
 
             job.stage = "indexing"
@@ -123,6 +129,8 @@ class IngestService:
             source_type=job.source_type,
             status="queued",
             stage="queued",
+            user_id=user_id,
+            project_id=job.project_id,
         )
         retried.add_log("Retry queued")
         db.add(retried)
@@ -148,6 +156,7 @@ class IngestService:
             job_id=retried.id,
             user_id=user_id,
             tags=tags,
+            project_id=job.project_id,
         )
         return retried
 
@@ -161,6 +170,7 @@ class IngestService:
         content_type: str | None = None,
         tags: list[str] | None = None,
         job_id: str | None = None,
+        project_id: str | None = None,
     ) -> IngestJob:
         """Ingest a local file immediately."""
         job = None
@@ -170,6 +180,9 @@ class IngestService:
             )
             job = result.scalar_one_or_none()
             if job:
+                job.user_id = job.user_id or user_id
+                if project_id is not None:
+                    job.project_id = project_id
                 job.status = "running"
                 job.stage = "extraction"
                 job.started_at = datetime.now(timezone.utc)
@@ -184,6 +197,8 @@ class IngestService:
                 status="running",
                 stage="extraction",
                 started_at=datetime.now(timezone.utc),
+                user_id=user_id,
+                project_id=project_id,
             )
             job.add_log("File ingestion started")
             db.add(job)
@@ -229,7 +244,7 @@ class IngestService:
                 "html": "",
                 "metadata": {**metadata, "source_type": file_path.suffix.lower().lstrip(".") or "file"},
             }
-            document = await self._persist_document(db, result, user_id)
+            document = await self._persist_document(db, result, user_id, job.project_id)
             chunks = await self._persist_chunks(db, document, markdown)
             indexed = await self._index_chunks(document, chunks, db)
 
@@ -272,6 +287,7 @@ class IngestService:
         db: AsyncSession,
         result: dict[str, Any],
         user_id: str,
+        project_id: str | None = None,
     ) -> Document:
         """Create or update the document row and content files."""
         metadata = dict(result.get("metadata", {}) or {})
@@ -370,6 +386,7 @@ class IngestService:
                 confidence=metadata.get("confidence", 0.0),
                 historical_metadata=metadata.get("historical_metadata"),
                 created_by=user_id,
+                project_id=project_id,
             )
             db.add(document)
 
@@ -467,6 +484,7 @@ class IngestService:
             payloads = [
                 {
                     "document_id": document.id,
+                    "project_id": document.project_id or "__shared__",
                     "document_title": document.title,
                     "source_url": document.source_url,
                     "canonical_url": document.canonical_url,
@@ -498,6 +516,7 @@ class IngestService:
                 {
                     "id":         chunk.id,
                     "document_id": document.id,
+                    "project_id": document.project_id or "__shared__",
                     "document_title": document.title,
                     "section_title": chunk.section_title,
                     "content":    chunk.content,

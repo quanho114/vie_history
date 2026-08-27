@@ -17,6 +17,10 @@ class IngestURLRequest(BaseModel):
         default=None,
         description="Optional period hint (e.g., '1945-1975')",
     )
+    project_id: str | None = Field(
+        default=None,
+        description="Optional project workspace scope",
+    )
 
 
 class IngestFileRequest(BaseModel):
@@ -38,6 +42,8 @@ class IngestJobResponse(BaseModel):
     error_message: str | None = None
     logs: list[dict] = Field(default_factory=list)
     document_id: str | None = None
+    user_id: str | None = None
+    project_id: str | None = None
     started_at: datetime | None = None
     finished_at: datetime | None = None
     created_at: datetime

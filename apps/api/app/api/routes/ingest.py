@@ -10,6 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import CurrentUser
+from app.core.scoping import (
+    document_visibility,
+    ingest_job_visibility,
+    user_can_access_project,
+)
 from app.core.audit import get_audit_logger, AuditAction, AuditEvent
 from app.models.document import Document
 from app.models.ingest_job import IngestJob
@@ -26,6 +31,14 @@ from app.services.ingestion.url_validator import URLValidator
 router = APIRouter()
 ingest_service = IngestService()
 url_validator = URLValidator()
+
+
+async def _validate_project_scope(db: AsyncSession, current_user, project_id: str | None) -> None:
+    if project_id and not await user_can_access_project(db, current_user, project_id):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have access to this project",
+        )
 
 
 @router.post("", status_code=status.HTTP_202_ACCEPTED)
@@ -56,11 +69,14 @@ async def ingest_url(
     The operation creates a job in the database with status 'queued' and adds it to the sequential
     background processing queue, returning immediately.
     """
+    await _validate_project_scope(db, current_user, data.project_id)
     job = IngestJob(
         source_input=data.url,
         source_type="url",
         status="queued",
         stage="queued",
+        user_id=current_user.id,
+        project_id=data.project_id,
     )
     job.add_log("Ingestion queued")
     db.add(job)
@@ -73,6 +89,7 @@ async def ingest_url(
         job_id=job.id,
         user_id=current_user.id,
         tags=data.tags,
+        project_id=data.project_id,
     )
 
     get_audit_logger().log(AuditEvent(
@@ -100,9 +117,11 @@ async def ingest_file(
     current_user: CurrentUser,
     upload: UploadFile = File(...),
     tags: str | None = Form(default=None),
+    project_id: str | None = Form(default=None),
     db: AsyncSession = Depends(get_db),
 ):
     """Ingest a text/markdown/PDF file asynchronously in the background."""
+    await _validate_project_scope(db, current_user, project_id)
     storage_dir = Path("storage/uploads")
     storage_dir.mkdir(parents=True, exist_ok=True)
     suffix = Path(upload.filename or "upload").suffix
@@ -117,6 +136,8 @@ async def ingest_file(
         source_type="file",
         status="queued",
         stage="queued",
+        user_id=current_user.id,
+        project_id=project_id,
     )
     job.add_log("File upload completed, ingestion queued")
     db.add(job)
@@ -131,6 +152,7 @@ async def ingest_file(
         tags=parsed_tags,
         file_path=str(file_path),
         content_type=upload.content_type,
+        project_id=project_id,
     )
 
     get_audit_logger().log(AuditEvent(
@@ -163,13 +185,14 @@ async def list_ingest_jobs(
     status: str | None = None,
 ):
     """List ingestion jobs."""
-    query = select(IngestJob)
+    scope = ingest_job_visibility(current_user)
+    query = select(IngestJob).where(scope)
 
     if status:
         query = query.where(IngestJob.status == status)
 
     # Count total
-    count_query = select(func.count(IngestJob.id))
+    count_query = select(func.count(IngestJob.id)).where(scope)
     if status:
         count_query = count_query.where(IngestJob.status == status)
     count_result = await db.execute(count_query)
@@ -218,7 +241,10 @@ async def get_ingest_job(
 ):
     """Get ingestion job by ID."""
     result = await db.execute(
-        select(IngestJob).where(IngestJob.id == job_id)
+        select(IngestJob).where(
+            IngestJob.id == job_id,
+            ingest_job_visibility(current_user),
+        )
     )
     job = result.scalar_one_or_none()
 
@@ -239,7 +265,10 @@ async def retry_ingest_job(
 ):
     """Retry a failed ingestion job."""
     result = await db.execute(
-        select(IngestJob).where(IngestJob.id == job_id)
+        select(IngestJob).where(
+            IngestJob.id == job_id,
+            ingest_job_visibility(current_user),
+        )
     )
     job = result.scalar_one_or_none()
 
@@ -270,7 +299,10 @@ async def get_ingest_preview(
     Shows cleaned markdown and metadata.
     """
     result = await db.execute(
-        select(IngestJob).where(IngestJob.id == job_id)
+        select(IngestJob).where(
+            IngestJob.id == job_id,
+            ingest_job_visibility(current_user),
+        )
     )
     job = result.scalar_one_or_none()
 
@@ -282,7 +314,10 @@ async def get_ingest_preview(
 
     if job.document_id:
         doc_result = await db.execute(
-            select(Document).where(Document.id == job.document_id)
+            select(Document).where(
+                Document.id == job.document_id,
+                document_visibility(current_user),
+            )
         )
         document = doc_result.scalar_one_or_none()
 
@@ -338,7 +373,7 @@ async def delete_all_ingest_jobs(
 ):
     """Delete all ingestion job history entries."""
     from sqlalchemy import delete
-    await db.execute(delete(IngestJob))
+    await db.execute(delete(IngestJob).where(ingest_job_visibility(current_user)))
     await db.commit()
     return None
 
@@ -351,7 +386,10 @@ async def delete_ingest_job(
 ):
     """Delete an ingestion job history entry."""
     result = await db.execute(
-        select(IngestJob).where(IngestJob.id == job_id)
+        select(IngestJob).where(
+            IngestJob.id == job_id,
+            ingest_job_visibility(current_user),
+        )
     )
     job = result.scalar_one_or_none()
 
