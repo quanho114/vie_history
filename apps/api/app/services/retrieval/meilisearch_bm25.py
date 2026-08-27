@@ -95,7 +95,7 @@ class MeilisearchBM25:
                     synonyms_dict[token] = [t for t in tokens if t != token]
 
             index_client = self.client.index(self.index_name)
-            await index_client.update_filterable_attributes(["document_id", "year"])
+            await index_client.update_filterable_attributes(["document_id", "year", "project_id"])
             await index_client.update_searchable_attributes(["document_title", "section_title", "content"])
             await index_client.update_synonyms(synonyms_dict)
 
@@ -152,6 +152,8 @@ class MeilisearchBM25:
             if filters:
                 if "document_id" in filters:
                     filter_clauses.append(f"document_id = '{filters['document_id']}'")
+                if "project_id" in filters:
+                    filter_clauses.append(f"project_id = '{filters['project_id']}'")
                 if "year_from" in filters or "year_to" in filters:
                     year_from = filters.get("year_from", 0)
                     year_to = filters.get("year_to", 9999)
@@ -210,6 +212,7 @@ class MeilisearchBM25:
             body = {
                 "chunk_id":        chunk_id,
                 "document_id":     chunk.get("document_id", ""),
+                "project_id":      chunk.get("project_id") or "__shared__",
                 "document_title":  chunk.get("document_title", ""),
                 "section_title":   chunk.get("section_title"),
                 "content":         chunk.get("content", ""),
@@ -242,6 +245,7 @@ class MeilisearchBM25:
                 documents.append({
                     "chunk_id":        chunk_id,
                     "document_id":     chunk.get("document_id", ""),
+                    "project_id":      chunk.get("project_id") or "__shared__",
                     "document_title":  chunk.get("document_title", ""),
                     "section_title":   chunk.get("section_title"),
                     "content":         chunk.get("content", ""),

@@ -168,12 +168,12 @@ def aggregate_report(
     )
 
 
-async def run_retrieval(query: str, top_k: int = 10) -> tuple[list[dict], int]:
+async def run_retrieval(query: str, top_k: int = 10, enable_rerank: bool = False) -> tuple[list[dict], int]:
     from app.services.retrieval.query_service import QueryService
     started = time.perf_counter()
     try:
         service = QueryService()
-        chunks = await service.hybrid_search(query, top_k=top_k, skip_rerank=True)
+        chunks = await service.hybrid_search(query, top_k=top_k, skip_rerank=not enable_rerank)
         elapsed_ms = int((time.perf_counter() - started) * 1000)
         return chunks, elapsed_ms
     except Exception as exc:
@@ -210,23 +210,37 @@ async def main():
     parser.add_argument("--dataset", type=Path, default=PROJECT_ROOT / "evals" / "golden_dataset_v2.json")
     parser.add_argument("--top-k", type=int, default=10)
     parser.add_argument("--grounded-only", action="store_true", help="Evaluate only questions grounded in the 350-doc corpus")
+    parser.add_argument("--rerank", action="store_true", help="Enable Cross-Encoder reranking")
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--show-misses", action="store_true", help="Print detailed diagnostic for each missed query")
     args = parser.parse_args()
 
     questions = load_golden_dataset(args.dataset, grounded_only=args.grounded_only)
     eval_mode = "Grounded-Only (N=96)" if args.grounded_only else f"Full Dataset (N={len(questions)})"
+    if args.rerank:
+        eval_mode += " + CrossEncoder Rerank"
     print(f"\n[INFO] Loaded {len(questions)} questions from {args.dataset.name} [Mode: {eval_mode}]")
 
     k_values = [1, 3, 5, 10]
     results: list[RetrievalResult] = []
+    missed_queries = []
 
     for idx, q in enumerate(questions, 1):
-        chunks, elapsed_ms = await run_retrieval(q.question, top_k=args.top_k)
+        chunks, elapsed_ms = await run_retrieval(q.question, top_k=args.top_k, enable_rerank=args.rerank)
         res = evaluate_single(q, chunks, elapsed_ms, k_values)
         results.append(res)
 
         status_str = f"HIT (pos {res.hits[0]})" if res.hits else "MISS"
-        print(f"[{idx}/{len(questions)}] [{status_str}] {q.question[:60]}... ({elapsed_ms}ms)")
+        print(f"[{idx:02d}/{len(questions)}] [{status_str}] {q.question[:60]}... ({elapsed_ms}ms)")
+
+        if not res.hits:
+            retrieved_titles = [c.get("document_title") or c.get("payload", {}).get("document_title") or "Unknown" for c in chunks[:3]]
+            missed_queries.append({
+                "id": q.id,
+                "question": q.question,
+                "expected": list(q.expected_terms),
+                "top_retrieved": retrieved_titles,
+            })
 
     report = aggregate_report(results, k_values, datetime.now(timezone.utc).isoformat())
 
@@ -242,6 +256,17 @@ async def main():
     print(f"  Mean NDCG     : {report.mean_ndcg:.3f}")
     print(f"  Avg Latency   : {report.avg_latency_ms:.1f} ms")
     print("=" * 70)
+
+    if (args.show_misses or args.verbose) and missed_queries:
+        print(f"\n🔍 [DIAGNOSTIC] Chi tiết {len(missed_queries)} câu bị MISS trong top-{args.top_k}:")
+        print("-" * 70)
+        for m in missed_queries:
+            print(f"• ID: {m['id']}")
+            print(f"  Câu hỏi  : {m['question']}")
+            print(f"  Kỳ vọng  : {m['expected']}")
+            print(f"  Lấy nhầm : {m['top_retrieved']}")
+            print()
+        print("-" * 70)
 
     # Check quality gate
     if report.mean_mrr < 0.30 or report.hit_rate_at_5 < 0.40:

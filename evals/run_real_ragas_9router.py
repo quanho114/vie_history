@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Concurrent RAGAS evaluation runner via 9router with timeout handling."""
+"""Concurrent LLM-judge evaluation runner via 9router.
+
+This is a custom judge harness, not the official ``ragas`` package. Keep that
+distinction explicit in reports until the package-backed evaluator is used.
+"""
 
 import asyncio
 import json
+import os
 import re
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
+
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,13 +20,17 @@ API_DIR = ROOT / "apps" / "api"
 sys.path.insert(0, str(API_DIR))
 
 from app.services.retrieval.query_service import QueryService
+
 from scripts.eval_retrieval import load_golden_dataset
 
-ROUTER_URL = "http://localhost:20128/v1"
-ROUTER_KEY = "sk-7e1617d9ba0ab032-087rpv-2b29a497"
-MODEL = "ag/gemini-3.7-flash-high"
+ROUTER_URL = os.environ.get("HISTORIAI_ROUTER_URL", "http://localhost:20128/v1")
+ROUTER_KEY = os.environ.get("HISTORIAI_ROUTER_KEY", "")
+MODEL = os.environ.get("HISTORIAI_ROUTER_MODEL", "ag/gemini-3.7-flash-high")
 
 async def generate_with_9router(prompt: str, system: str = "") -> str:
+    if not ROUTER_KEY:
+        print("    [LLM ERROR] HISTORIAI_ROUTER_KEY is not configured")
+        return ""
     headers = {"Authorization": f"Bearer {ROUTER_KEY}"}
     messages = []
     if system:
@@ -46,12 +55,12 @@ async def generate_with_9router(prompt: str, system: str = "") -> str:
                         try:
                             chunk = json.loads(data_str)
                             delta = chunk["choices"][0]["delta"]
-                            if "content" in delta and delta["content"]:
+                            if delta.get("content"):
                                 collected.append(delta["content"])
-                        except Exception:
-                            pass
+                        except (IndexError, KeyError, TypeError, json.JSONDecodeError):
+                            continue
             return "".join(collected).strip()
-    except Exception as e:
+    except (httpx.HTTPError, OSError) as e:
         print(f"    [LLM ERROR] {e}")
         return ""
 

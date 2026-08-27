@@ -3,6 +3,7 @@
 from app.services.retrieval.historical_utils import (
     normalize_vietnamese_text,
     expand_historical_query,
+    historical_focus_queries,
 )
 
 
@@ -53,3 +54,23 @@ def test_expand_historical_query_does_not_expand_person_alias_inside_campaign_na
     assert expanded == query
     assert "Nguyễn Ái Quốc" not in expanded
     assert "Bác Hồ" not in expanded
+
+
+def test_historical_focus_queries_keep_named_event_searches_short() -> None:
+    queries = historical_focus_queries("Chiến dịch Huế – Đà Nẵng diễn ra năm 1975?")
+
+    assert queries[:2] == ["Chiến dịch Huế – Đà Nẵng", "Huế Đà Nẵng 1975"]
+    assert all(len(query.replace("–", "").split()) <= 5 for query in queries)
+
+
+def test_historical_focus_queries_preserve_campaign_title_without_person_expansion() -> None:
+    queries = historical_focus_queries("Chiến dịch Hồ Chí Minh diễn ra năm 1975?")
+
+    assert "Chiến dịch Hồ Chí Minh" in queries
+    assert "Nguyễn Ái Quốc" not in queries
+
+
+def test_historical_focus_queries_keep_catalog_title_variants() -> None:
+    queries = historical_focus_queries("So sánh Chiến tranh đặc biệt và Chiến tranh cục bộ")
+
+    assert "Chiến tranh cục bộ (Chiến tranh Việt Nam)" in queries

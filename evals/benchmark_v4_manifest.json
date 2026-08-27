@@ -1,0 +1,1853 @@
+{
+  "protocol": "historiai-retrieval-benchmark-v4",
+  "created_at": "2026-08-27T14:07:10.075136+00:00",
+  "status": "draft_silver_qrels",
+  "source_dataset": {
+    "path": "evals/golden_dataset_v2.json",
+    "sha256": "80420837633f0bff7ac69990dc858ffd559ab3737eaa66fd989e71eb1edfb477",
+    "total_questions": 160,
+    "grounded_questions": 96
+  },
+  "split": {
+    "method": "deterministic_stratified_hash",
+    "seed": 20260827,
+    "test_fraction": 0.2,
+    "counts": {
+      "dev": 76,
+      "test": 20
+    },
+    "by_category": {
+      "ambiguous_date_or_name": {
+        "dev": 15,
+        "test": 4
+      },
+      "fact_lookup": {
+        "dev": 35,
+        "test": 9
+      },
+      "multihop_reasoning": {
+        "dev": 26,
+        "test": 7
+      }
+    }
+  },
+  "qrels": {
+    "unit": "document",
+    "matching": "exact_normalized_document_title",
+    "human_reviewed": false,
+    "review_required_for": "unmatched_expected_sources and multi-hop relevance"
+  },
+  "catalog": {
+    "document_count": 390,
+    "sha256": "71de9f0d3ff95cb606106f4a7569f396f203c333f38fda785052dd4a259a0730"
+  },
+  "cases": [
+    {
+      "id": "g001",
+      "question": "Diễn biến và ý nghĩa chính của Cách mạng Tháng Tám 1945 là gì?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Cách mạng Tháng Tám"
+        ],
+        "silver_relevant_document_ids": [
+          "id:6a9f6ee9-62d4-4ff3-ae34-85c875bbe3eb"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g002",
+      "question": "Ý nghĩa và kết quả của Chiến dịch Điện Biên Phủ năm 1954 là gì?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Điện Biên Phủ",
+          "Điện Biên Phủ"
+        ],
+        "silver_relevant_document_ids": [
+          "id:5e7d62b9-9745-4a44-965f-1de8639d0b44",
+          "id:b165753e-dea0-4108-aede-d7b95c765c71"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g003",
+      "question": "Nội dung chính và ngày ký kết Hiệp định Genève 1954 là gì?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Genève 1954"
+        ],
+        "silver_relevant_document_ids": [
+          "id:7d1ca2f2-fc4d-4f1c-b5b3-3dc9f3d4692d"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g004",
+      "question": "Chiến dịch Hồ Chí Minh diễn ra vào thời gian nào và đạt kết quả gì?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Hồ Chí Minh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:b9de92e4-ce7b-4bff-a143-5aa838e65c12"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g005",
+      "question": "Toàn quốc kháng chiến bùng nổ vào ngày tháng năm nào?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Toàn quốc kháng chiến"
+        ],
+        "silver_relevant_document_ids": [
+          "id:faf96588-3345-46cf-9fb5-88d52181a794"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g006",
+      "question": "Mục tiêu và diễn biến của Chiến dịch Việt Bắc Thu - Đông 1947 là gì?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Việt Bắc"
+        ],
+        "silver_relevant_document_ids": [
+          "id:8dbd1abe-5a39-494c-a592-f82b655c6c5c"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g007",
+      "question": "Chiến dịch Biên giới (Lê Hồng Phong 2) diễn ra vào năm nào và có ý nghĩa gì?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Biên giới"
+        ],
+        "silver_relevant_document_ids": [
+          "id:4a024509-3616-4b28-829c-b0e56d8e364e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g008",
+      "question": "Chiến dịch Hòa Bình diễn ra vào giai đoạn nào?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Hòa Bình"
+        ],
+        "silver_relevant_document_ids": [
+          "id:3a60aa69-bfe6-455c-9888-35328dd7b651"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g009",
+      "question": "Chiến dịch Tây Bắc năm 1952 của Quân đội Nhân dân Việt Nam nhằm mục tiêu gì?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Tây Bắc"
+        ],
+        "silver_relevant_document_ids": [
+          "id:920f5558-a896-4e11-a8ac-853b6bc0a47b"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g010",
+      "question": "Cuộc Tổng tiến công và nổi dậy Tết Mậu Thân diễn ra năm nào?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Sự kiện Tết Mậu Thân"
+        ],
+        "silver_relevant_document_ids": [
+          "id:cfc3e291-d842-46cf-9eb3-ec579866b5a8"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g011",
+      "question": "Phong trào Đồng khởi nổ ra tiêu biểu nhất tại địa phương nào?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Phong trào Đồng khởi"
+        ],
+        "silver_relevant_document_ids": [
+          "id:888d40bc-319d-47f4-82ad-f82b6fe92a21"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g012",
+      "question": "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam thành lập năm nào?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam"
+        ],
+        "silver_relevant_document_ids": [
+          "id:e8cca4ac-2d51-48bd-a02f-e6c409458eb4"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g013",
+      "question": "Chiến dịch Đường 9 - Khe Sanh diễn ra vào năm nào?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Đường 9 – Khe Sanh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:460c368e-1180-42b6-9ad0-628eadb4eb6c"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g014",
+      "question": "Chiến dịch Đường 9 - Nam Lào (Lam Sơn 719) diễn ra năm nào?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Lam Sơn 719"
+        ],
+        "silver_relevant_document_ids": [
+          "id:b3e7863a-678d-4f9c-b52b-1f2e80854513"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g015",
+      "question": "Chiến dịch Tây Nguyên năm 1975 bắt đầu từ trận đánh nào?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Duyên hải Nam Trung Bộ và Tây Nguyên"
+        ],
+        "silver_relevant_document_ids": [
+          "id:744944d4-e53e-4146-bd54-486a571a0b2e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g016",
+      "question": "Chiến dịch Huế – Đà Nẵng diễn ra vào tháng nào năm 1975?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Huế"
+        ],
+        "silver_relevant_document_ids": [
+          "id:3b570d4b-1689-4c18-9762-448cc9290565"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g017",
+      "question": "Đại tướng Võ Nguyên Giáp giữ trọng trách gì trong hai cuộc kháng chiến?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Võ Nguyên Giáp"
+        ],
+        "silver_relevant_document_ids": [
+          "id:fa93acb2-f6fa-4f36-a50c-16e641907ca5"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g018",
+      "question": "Đại tướng Văn Tiến Dũng giữ vai trò gì trong Chiến dịch Hồ Chí Minh?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Văn Tiến Dũng",
+          "Chiến dịch Hồ Chí Minh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:b9de92e4-ce7b-4bff-a143-5aa838e65c12"
+        ],
+        "unmatched_expected_sources": [
+          "Văn Tiến Dũng"
+        ],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g019",
+      "question": "Tổng Bí thư Lê Duẩn có vai trò gì trong thời kỳ kháng chiến chống Mỹ?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Lê Duẩn"
+        ],
+        "silver_relevant_document_ids": [
+          "id:5c405b19-d6dd-44ab-b083-1ff684149032"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g025",
+      "question": "Bếp Hoàng Cầm ra đời trong chiến dịch nào?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Bếp Hoàng Cầm",
+          "Chiến dịch Hòa Bình"
+        ],
+        "silver_relevant_document_ids": [
+          "id:ed6cd183-b274-4ffb-99e8-560247351f9f",
+          "id:3a60aa69-bfe6-455c-9888-35328dd7b651"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g026",
+      "question": "Hiệp định Paris 1973 quy định điều khoản gì về quân đội Mỹ?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Paris 1973"
+        ],
+        "silver_relevant_document_ids": [
+          "id:60b3353f-47fa-4d40-bdf6-eb8a275e431e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g027",
+      "question": "Nước Việt Nam Dân chủ Cộng hòa ra đời vào năm nào?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Việt Nam Dân chủ Cộng hòa"
+        ],
+        "silver_relevant_document_ids": [
+          "id:6a077eb1-15c6-4b97-9024-50671f609176"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g029",
+      "question": "Tướng Christian de Castries (Đờ Cát) là chỉ huy của lực lượng nào tại Điện Biên Phủ?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Điện Biên Phủ",
+          "Christian de Castries"
+        ],
+        "silver_relevant_document_ids": [
+          "id:5e7d62b9-9745-4a44-965f-1de8639d0b44",
+          "id:0a0e0880-f1c4-4e78-8f4e-9c6dbd8fa6cd"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g030",
+      "question": "Chiến dịch Lam Sơn 719 diễn ra ở tuyến hành lang nào?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Lam Sơn 719"
+        ],
+        "silver_relevant_document_ids": [
+          "id:b3e7863a-678d-4f9c-b52b-1f2e80854513"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g032",
+      "question": "Đại tướng Nguyễn Quyết có vai trò gì trong Cách mạng Tháng Tám tại Hà Nội?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Cách mạng Tháng Tám",
+          "Đại tướng Nguyễn Quyết"
+        ],
+        "silver_relevant_document_ids": [
+          "id:6a9f6ee9-62d4-4ff3-ae34-85c875bbe3eb",
+          "id:68eaa182-bc65-4558-bee4-191739177a1d"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g036",
+      "question": "Đại đoàn 316 (Sư đoàn 316) tham gia chiến dịch lịch sử nào tiêu biểu?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Quân đội nhân dân Việt Nam"
+        ],
+        "silver_relevant_document_ids": [
+          "id:23776119-a7cb-486a-aa3f-6441bf35e211"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g037",
+      "question": "Đại đoàn 308 (Sư đoàn Quân Tiên phong) là đại đoàn đầu tiên của quân đội được thành lập khi nào?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Quân đội nhân dân Việt Nam"
+        ],
+        "silver_relevant_document_ids": [
+          "id:23776119-a7cb-486a-aa3f-6441bf35e211"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g038",
+      "question": "Sư đoàn 304 tham gia những trận đánh lớn nào?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Quân đội nhân dân Việt Nam"
+        ],
+        "silver_relevant_document_ids": [
+          "id:23776119-a7cb-486a-aa3f-6441bf35e211"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g039",
+      "question": "Chiến dịch Tết 1969 diễn ra nhằm mục đích gì?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Tết 1969"
+        ],
+        "silver_relevant_document_ids": [
+          "id:e9f4a210-2181-4b8f-ba91-075df80c9841"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g043",
+      "question": "Tướng Pháp Henri Navarre đề ra kế hoạch quân sự năm nào?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Henri Navarre",
+          "Kế hoạch Navarre"
+        ],
+        "silver_relevant_document_ids": [
+          "id:8ef8af3b-24ef-45ec-b2eb-77b6119938de"
+        ],
+        "unmatched_expected_sources": [
+          "Kế hoạch Navarre"
+        ],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g045",
+      "question": "Phó Thủ tướng Phạm Văn Đồng là trưởng đoàn Việt Nam tại hội nghị quốc tế nào?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Genève 1954",
+          "Phạm Văn Đồng"
+        ],
+        "silver_relevant_document_ids": [
+          "id:7d1ca2f2-fc4d-4f1c-b5b3-3dc9f3d4692d",
+          "id:1d713ff5-be5d-425b-a044-de20d2587c75"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g046",
+      "question": "Bà Nguyễn Thị Bình giữ cương vị gì tại Hội nghị Paris 1973?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Paris 1973"
+        ],
+        "silver_relevant_document_ids": [
+          "id:60b3353f-47fa-4d40-bdf6-eb8a275e431e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g047",
+      "question": "Đồng chí Trường Chinh giữ chức vụ Tổng Bí thư Đảng trong giai đoạn nào?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Trường Chinh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:09b2e0b7-656e-4926-b78c-dba967cd8b82"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g050",
+      "question": "Chiến dịch Hump năm 1965 diễn ra ở địa phương nào?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Hump"
+        ],
+        "silver_relevant_document_ids": [
+          "id:6337493a-f649-45a7-a626-b8bed8801062"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g051",
+      "question": "Chiến dịch Sea Dragon của Hải quân Mỹ tại Việt Nam là gì?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Sea Dragon"
+        ],
+        "silver_relevant_document_ids": [
+          "id:b214521d-818a-4020-a5e9-93de8c2314a6"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g052",
+      "question": "Sự kiện 30 tháng 4 năm 1975 đánh dấu mốc lịch sử gì?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Sự kiện 30 tháng 4 năm 1975",
+          "Chiến dịch Hồ Chí Minh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:ccc3dea0-382d-4fa8-a312-c7eaa521e1ec",
+          "id:b9de92e4-ce7b-4bff-a143-5aa838e65c12"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g053",
+      "question": "Vua Bảo Đại thoái vị vào thời gian nào?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Cách mạng Tháng Tám",
+          "Bảo Đại"
+        ],
+        "silver_relevant_document_ids": [
+          "id:6a9f6ee9-62d4-4ff3-ae34-85c875bbe3eb",
+          "id:e4883d24-1e34-49c0-a15a-c8ccb80a888c"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g054",
+      "question": "Trận Sài Gòn (1955) là cuộc giao tranh giữa những lực lượng nào?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Trận Sài Gòn (1955)"
+        ],
+        "silver_relevant_document_ids": [
+          "id:16d47052-b0e7-4ba6-a9a4-552b60a9e6ae"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g055",
+      "question": "Chiến dịch Hoàng Diệu (1955) do ai tiến hành?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Hoàng Diệu (1955)"
+        ],
+        "silver_relevant_document_ids": [
+          "id:ab11ecd4-09f3-4a7d-9eec-1a9c527e41b5"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g056",
+      "question": "Chính phủ Quốc gia Việt Nam tồn tại trong giai đoạn nào?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Quốc gia Việt Nam"
+        ],
+        "silver_relevant_document_ids": [
+          "id:809d4460-2f52-4d46-a593-c370541d7b01"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g057",
+      "question": "Nguyễn Văn Thiệu giữ chức vụ Tổng thống Việt Nam Cộng hòa khi nào?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Nguyễn Văn Thiệu"
+        ],
+        "silver_relevant_document_ids": [
+          "id:7df66c8a-8baa-400a-8368-28fc08d13820"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g058",
+      "question": "Dương Văn Minh tuyên bố đầu hàng vào thời khắc nào ngày 30/4/1975?",
+      "category": "fact_lookup",
+      "difficulty": "easy",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Sự kiện 30 tháng 4 năm 1975",
+          "Dương Văn Minh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:ccc3dea0-382d-4fa8-a312-c7eaa521e1ec",
+          "id:832481b8-458b-4cb5-bc48-0195c686aba7"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g059",
+      "question": "Binh chủng Radar thuộc Quân chủng nào của Quân đội Nhân dân Việt Nam?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Binh chủng Radar, Quân đội nhân dân Việt Nam"
+        ],
+        "silver_relevant_document_ids": [
+          "id:14d70c14-6d3e-4221-8c38-719026be04ce"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g060",
+      "question": "Chiến dịch Phụng Hoàng (Phoenix Program) do CIA tổ chức nhằm mục đích gì?",
+      "category": "fact_lookup",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Phụng Hoàng"
+        ],
+        "silver_relevant_document_ids": [
+          "id:d481514f-ddea-4108-aed3-aaf024d0ae72"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g061",
+      "question": "Chiến thắng Điện Biên Phủ năm 1954 đã tác động trực tiếp như thế nào đến đàm phán Hiệp định Genève?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Điện Biên Phủ",
+          "Hiệp định Genève 1954"
+        ],
+        "silver_relevant_document_ids": [
+          "id:5e7d62b9-9745-4a44-965f-1de8639d0b44",
+          "id:7d1ca2f2-fc4d-4f1c-b5b3-3dc9f3d4692d"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g062",
+      "question": "So sánh sự khác biệt giữa Chiến tranh đặc biệt và Chiến tranh cục bộ của Mỹ?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến tranh cục bộ (Chiến tranh Việt Nam)",
+          "Chiến tranh đặc biệt"
+        ],
+        "silver_relevant_document_ids": [
+          "id:99a4cb89-733d-43d9-8c89-05db4b8758e7"
+        ],
+        "unmatched_expected_sources": [
+          "Chiến tranh đặc biệt"
+        ],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g063",
+      "question": "Tại sao việc giải phóng Buôn Ma Thuột dẫn đến sự sụp đổ nhanh chóng của VNCH năm 1975?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Duyên hải Nam Trung Bộ và Tây Nguyên"
+        ],
+        "silver_relevant_document_ids": [
+          "id:744944d4-e53e-4146-bd54-486a571a0b2e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g064",
+      "question": "Mối quan hệ giữa Nghị quyết 15 (1959) và phong trào Đồng Khởi năm 1960?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Phong trào Đồng khởi",
+          "Nghị quyết 15 Ban Chấp hành Trung ương Đảng"
+        ],
+        "silver_relevant_document_ids": [
+          "id:888d40bc-319d-47f4-82ad-f82b6fe92a21",
+          "id:e50fd300-ce1f-49d4-bef8-e212bee87c02"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g065",
+      "question": "Chiến thắng Điện Biên Phủ trên không 1972 đã buộc Mỹ phải thay đổi lập trường gì tại Paris?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Paris 1973",
+          "Chiến dịch Linebacker II"
+        ],
+        "silver_relevant_document_ids": [
+          "id:60b3353f-47fa-4d40-bdf6-eb8a275e431e",
+          "id:f5df51eb-69c5-4592-9907-a69c87cdbded"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g066",
+      "question": "So sánh Hiệp định Genève 1954 và Hiệp định Paris 1973 về vấn đề rút quân ngoại quốc?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Paris 1973",
+          "Hiệp định Genève 1954"
+        ],
+        "silver_relevant_document_ids": [
+          "id:60b3353f-47fa-4d40-bdf6-eb8a275e431e",
+          "id:7d1ca2f2-fc4d-4f1c-b5b3-3dc9f3d4692d"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g067",
+      "question": "Tại sao Mỹ chuyển từ Chiến tranh cục bộ sang Việt Nam hóa chiến tranh sau năm 1968?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Sự kiện Tết Mậu Thân",
+          "Việt Nam hóa chiến tranh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:cfc3e291-d842-46cf-9eb3-ec579866b5a8",
+          "id:b2c66edd-529c-485e-8244-ad96c85fcdfa"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g068",
+      "question": "Vai trò hậu phương miền Bắc đối với tiền tuyến miền Nam trong kháng chiến chống Mỹ?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Đường Trường Sơn",
+          "Kháng chiến chống Mỹ"
+        ],
+        "silver_relevant_document_ids": [
+          "id:57c50490-3c32-4603-90ae-fe939c1c29f3",
+          "id:7e753888-35c6-49b6-bcab-932064bebe56"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g069",
+      "question": "Phân tích nguyên nhân chuyển phương châm 'Đánh nhanh thắng nhanh' sang 'Đánh chắc tiến chắc' ở Điện Biên Phủ?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Điện Biên Phủ",
+          "Võ Nguyên Giáp"
+        ],
+        "silver_relevant_document_ids": [
+          "id:5e7d62b9-9745-4a44-965f-1de8639d0b44",
+          "id:fa93acb2-f6fa-4f36-a50c-16e641907ca5"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g070",
+      "question": "Mối liên hệ giữa chiến thắng Biên giới 1950 và sự thay đổi thế chiến lược của cuộc kháng chiến chống Pháp?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Biên giới"
+        ],
+        "silver_relevant_document_ids": [
+          "id:4a024509-3616-4b28-829c-b0e56d8e364e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g071",
+      "question": "Tại sao Hiệp định Sơ bộ 6/3/1946 được coi là sách lược ngoại giao tài tình của Hồ Chí Minh?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Genève 1954",
+          "Hồ Chí Minh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:7d1ca2f2-fc4d-4f1c-b5b3-3dc9f3d4692d",
+          "id:313f4574-db6e-4f8d-8e74-b6109eca0644"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g072",
+      "question": "Chiến dịch Đường 9 - Nam Lào 1971 đã chứng minh điều gì về chiến lược Việt Nam hóa chiến tranh?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Lam Sơn 719"
+        ],
+        "silver_relevant_document_ids": [
+          "id:b3e7863a-678d-4f9c-b52b-1f2e80854513"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g073",
+      "question": "Phân tích nguyên nhân thắng lợi của cuộc Tổng tiến công mùa Xuân 1975?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Sự kiện 30 tháng 4 năm 1975",
+          "Chiến dịch Hồ Chí Minh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:ccc3dea0-382d-4fa8-a312-c7eaa521e1ec",
+          "id:b9de92e4-ce7b-4bff-a143-5aa838e65c12"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g074",
+      "question": "So sánh quy mô và tính chất giữa Chiến dịch Việt Bắc 1947 và Chiến dịch Biên giới 1950?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Việt Bắc",
+          "Chiến dịch Biên giới"
+        ],
+        "silver_relevant_document_ids": [
+          "id:8dbd1abe-5a39-494c-a592-f82b655c6c5c",
+          "id:4a024509-3616-4b28-829c-b0e56d8e364e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g075",
+      "question": "Ý nghĩa của việc thành lập Chính phủ Cách mạng lâm thời miền Nam Việt Nam năm 1969 trên mặt trận ngoại giao?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Paris 1973",
+          "Chính phủ Cách mạng lâm thời Cộng hòa miền Nam Việt Nam"
+        ],
+        "silver_relevant_document_ids": [
+          "id:60b3353f-47fa-4d40-bdf6-eb8a275e431e",
+          "id:9f6e67d0-f63f-48c5-8752-5fc195a71537"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g076",
+      "question": "Tại sao cuộc Tổng tiến công Tết Mậu Thân 1968 được coi là bước ngoặt quyết định của chiến tranh?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Sự kiện Tết Mậu Thân"
+        ],
+        "silver_relevant_document_ids": [
+          "id:cfc3e291-d842-46cf-9eb3-ec579866b5a8"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g077",
+      "question": "Tác động của phong trào phản chiến tại Mỹ đối với tiến trình ký kết Hiệp định Paris 1973?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Paris 1973"
+        ],
+        "silver_relevant_document_ids": [
+          "id:60b3353f-47fa-4d40-bdf6-eb8a275e431e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g078",
+      "question": "So sánh nghệ thuật nghi binh trong Chiến dịch Tây Nguyên 1975 và Chiến dịch Điện Biên Phủ 1954?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Điện Biên Phủ",
+          "Duyên hải Nam Trung Bộ và Tây Nguyên"
+        ],
+        "silver_relevant_document_ids": [
+          "id:5e7d62b9-9745-4a44-965f-1de8639d0b44",
+          "id:744944d4-e53e-4146-bd54-486a571a0b2e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g079",
+      "question": "Tại sao Pháp lại bất ngờ trước khả năng kéo pháo lên đồi cao của bộ đội Việt Nam tại Điện Biên Phủ?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Điện Biên Phủ"
+        ],
+        "silver_relevant_document_ids": [
+          "id:5e7d62b9-9745-4a44-965f-1de8639d0b44"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g081",
+      "question": "Vì sao đàm phán Việt–Pháp năm 1946 thất bại dẫn đến toàn quốc kháng chiến?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Genève 1954",
+          "Toàn quốc kháng chiến"
+        ],
+        "silver_relevant_document_ids": [
+          "id:7d1ca2f2-fc4d-4f1c-b5b3-3dc9f3d4692d",
+          "id:faf96588-3345-46cf-9fb5-88d52181a794"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g082",
+      "question": "So sánh vai trò chỉ huy của Võ Nguyên Giáp và Văn Tiến Dũng trong hai chiến dịch lịch sử 1954 và 1975?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Văn Tiến Dũng",
+          "Võ Nguyên Giáp"
+        ],
+        "silver_relevant_document_ids": [
+          "id:fa93acb2-f6fa-4f36-a50c-16e641907ca5"
+        ],
+        "unmatched_expected_sources": [
+          "Văn Tiến Dũng"
+        ],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g083",
+      "question": "Tác động của việc Mỹ cắt giảm viện trợ sau năm 1973 đến sức mạnh quân đội Sài Gòn?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Paris 1973",
+          "Chiến dịch Hồ Chí Minh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:60b3353f-47fa-4d40-bdf6-eb8a275e431e",
+          "id:b9de92e4-ce7b-4bff-a143-5aa838e65c12"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g084",
+      "question": "Tại sao chiến dịch Vạn Tường được ví như 'Ấp Bắc đối với quân Mỹ'?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Can thiệp của Hoa Kỳ trong Chiến tranh Việt Nam",
+          "Trận Ấp Bắc"
+        ],
+        "silver_relevant_document_ids": [
+          "id:58d4b17e-62c3-4f9e-984d-bd342b0b4ef9"
+        ],
+        "unmatched_expected_sources": [
+          "Trận Ấp Bắc"
+        ],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g085",
+      "question": "Sự chuyển hướng chiến lược từ giải phóng nông thôn sang tiến công đô thị trong Tết Mậu Thân 1968?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Sự kiện Tết Mậu Thân"
+        ],
+        "silver_relevant_document_ids": [
+          "id:cfc3e291-d842-46cf-9eb3-ec579866b5a8"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g087",
+      "question": "Mối quan hệ giữa trận đồi A1 và thời điểm kết thúc chiến dịch Điện Biên Phủ?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Điện Biên Phủ",
+          "Trận đồi A1"
+        ],
+        "silver_relevant_document_ids": [
+          "id:5e7d62b9-9745-4a44-965f-1de8639d0b44",
+          "id:c4bbe117-c6e1-47fe-9ea1-b63c6c661ea0"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g088",
+      "question": "So sánh thế và lực của Việt Nam trước và sau Chiến dịch Biên giới 1950?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Biên giới"
+        ],
+        "silver_relevant_document_ids": [
+          "id:4a024509-3616-4b28-829c-b0e56d8e364e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g090",
+      "question": "Ý nghĩa của việc mở Đường Hồ Chí Minh trên biển đối với chiến trường Khu 5 và Nam Bộ?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hồ Chí Minh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:313f4574-db6e-4f8d-8e74-b6109eca0644"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g091",
+      "question": "Vì sao tổng tuyển cử tự do năm 1956 quy định trong Hiệp định Genève không được diễn ra?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Genève 1954",
+          "Ngô Đình Diệm"
+        ],
+        "silver_relevant_document_ids": [
+          "id:7d1ca2f2-fc4d-4f1c-b5b3-3dc9f3d4692d",
+          "id:9b57a276-2143-40ee-b5ca-d7de857e359d"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g093",
+      "question": "Tại sao Bộ Chính trị quyết định rút ngắn kế hoạch giải phóng miền Nam từ 2 năm xuống năm 1975?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Duyên hải Nam Trung Bộ và Tây Nguyên",
+          "Chiến dịch Hồ Chí Minh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:744944d4-e53e-4146-bd54-486a571a0b2e",
+          "id:b9de92e4-ce7b-4bff-a143-5aa838e65c12"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g094",
+      "question": "Mệnh lệnh 'Thần tốc, thần tốc hơn nữa' của Đại tướng Võ Nguyên Giáp phát ra trong bối cảnh nào?",
+      "category": "multihop_reasoning",
+      "difficulty": "medium",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Hồ Chí Minh",
+          "Võ Nguyên Giáp"
+        ],
+        "silver_relevant_document_ids": [
+          "id:b9de92e4-ce7b-4bff-a143-5aa838e65c12",
+          "id:fa93acb2-f6fa-4f36-a50c-16e641907ca5"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g095",
+      "question": "So sánh phong trào Đồng Khởi 1960 với phong trào phá Ấp chiến lược 1963?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến tranh đặc biệt",
+          "Phong trào Đồng khởi"
+        ],
+        "silver_relevant_document_ids": [
+          "id:888d40bc-319d-47f4-82ad-f82b6fe92a21"
+        ],
+        "unmatched_expected_sources": [
+          "Chiến tranh đặc biệt"
+        ],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g098",
+      "question": "Tại sao ta chọn hướng tiến công Tây Nguyên năm 1975 thay vì đánh thẳng vào Sài Gòn ngay từ đầu?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Duyên hải Nam Trung Bộ và Tây Nguyên"
+        ],
+        "silver_relevant_document_ids": [
+          "id:744944d4-e53e-4146-bd54-486a571a0b2e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g099",
+      "question": "Mối quan hệ giữa sự sụp đổ phòng tuyến Xuân Lộc và việc Tổng thống Nguyễn Văn Thiệu từ chức ngày 21/4/1975?",
+      "category": "multihop_reasoning",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Nguyễn Văn Thiệu",
+          "Trận Xuân Lộc"
+        ],
+        "silver_relevant_document_ids": [
+          "id:7df66c8a-8baa-400a-8368-28fc08d13820",
+          "id:cf93131f-80d6-4c8e-9ddf-8ab0bb8b7200"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g101",
+      "question": "Trận Bạch Đằng diễn ra vào năm nào và ai là người lãnh đạo?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Điện Biên Phủ"
+        ],
+        "silver_relevant_document_ids": [
+          "id:5e7d62b9-9745-4a44-965f-1de8639d0b44"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g102",
+      "question": "Chiến dịch Tây Bắc diễn ra vào thời gian nào?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Tây Bắc"
+        ],
+        "silver_relevant_document_ids": [
+          "id:920f5558-a896-4e11-a8ac-853b6bc0a47b"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g103",
+      "question": "Hiệp ước được ký giữa Việt Nam và Pháp ngày 6/3/1946 có tên là gì?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Genève 1954"
+        ],
+        "silver_relevant_document_ids": [
+          "id:7d1ca2f2-fc4d-4f1c-b5b3-3dc9f3d4692d"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g104",
+      "question": "Chiến dịch Hòa Bình diễn ra vào năm nào?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Hòa Bình"
+        ],
+        "silver_relevant_document_ids": [
+          "id:3a60aa69-bfe6-455c-9888-35328dd7b651"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g105",
+      "question": "Cuộc hành quân Lam Sơn 719 là tên gọi khác của chiến dịch nào?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Lam Sơn 719"
+        ],
+        "silver_relevant_document_ids": [
+          "id:b3e7863a-678d-4f9c-b52b-1f2e80854513"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g106",
+      "question": "Ai là người chỉ huy Quân đội Việt Nam trong Chiến dịch Biên giới 1950?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Võ Nguyên Giáp",
+          "Chiến dịch Biên giới"
+        ],
+        "silver_relevant_document_ids": [
+          "id:fa93acb2-f6fa-4f36-a50c-16e641907ca5",
+          "id:4a024509-3616-4b28-829c-b0e56d8e364e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g107",
+      "question": "Năm 1945 có những mốc sự kiện chính nào?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Cách mạng Tháng Tám"
+        ],
+        "silver_relevant_document_ids": [
+          "id:6a9f6ee9-62d4-4ff3-ae34-85c875bbe3eb"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g108",
+      "question": "Chiến dịch Tây Nguyên diễn ra năm 1975 khác gì với Chiến dịch Đắk Tô - Tân Cảnh 1972?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "hard",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Duyên hải Nam Trung Bộ và Tây Nguyên"
+        ],
+        "silver_relevant_document_ids": [
+          "id:744944d4-e53e-4146-bd54-486a571a0b2e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g111",
+      "question": "Tướng Tôn Thất Đính tham gia sự kiện lịch sử nào năm 1963?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Việt Nam Cộng hòa"
+        ],
+        "silver_relevant_document_ids": [
+          "id:fb68036a-d2e2-4624-9f42-f8ba1d1944d1"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g112",
+      "question": "Trận Khe Sanh 1968 kéo dài bao nhiêu ngày?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "medium",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Đường 9 – Khe Sanh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:460c368e-1180-42b6-9ad0-628eadb4eb6c"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g113",
+      "question": "Chiến dịch Đông Xuân 1953-1954 và Chiến dịch Điện Biên Phủ 1954 có quan hệ thế nào?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Điện Biên Phủ",
+          "Chiến cuộc Đông Xuân 1953–1954"
+        ],
+        "silver_relevant_document_ids": [
+          "id:5e7d62b9-9745-4a44-965f-1de8639d0b44"
+        ],
+        "unmatched_expected_sources": [
+          "Chiến cuộc Đông Xuân 1953–1954"
+        ],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g117",
+      "question": "Hội nghị Giơnevơ năm 1954 bắt đầu và kết thúc vào thời gian nào?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "medium",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Genève 1954"
+        ],
+        "silver_relevant_document_ids": [
+          "id:7d1ca2f2-fc4d-4f1c-b5b3-3dc9f3d4692d"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g118",
+      "question": "Chiến dịch phản công Đường 9 - Khe Sanh 1971 có khác gì Chiến dịch Đường 9 - Khe Sanh 1968?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "hard",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Lam Sơn 719",
+          "Chiến dịch Đường 9 – Khe Sanh"
+        ],
+        "silver_relevant_document_ids": [
+          "id:b3e7863a-678d-4f9c-b52b-1f2e80854513",
+          "id:460c368e-1180-42b6-9ad0-628eadb4eb6c"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g119",
+      "question": "Căn cứ địa cách mạng Việt Bắc bao gồm những tỉnh nào?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Chiến dịch Việt Bắc"
+        ],
+        "silver_relevant_document_ids": [
+          "id:8dbd1abe-5a39-494c-a592-f82b655c6c5c"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g120",
+      "question": "Nguyễn Văn Thiệu giữ chức vụ Tổng thống Việt Nam Cộng hòa trong giai đoạn nào?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Nguyễn Văn Thiệu"
+        ],
+        "silver_relevant_document_ids": [
+          "id:7df66c8a-8baa-400a-8368-28fc08d13820"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g121",
+      "question": "Tướng Navarre đảm nhận chức vụ Tổng chỉ huy quân đội Pháp ở Đông Dương thay ai?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Henri Navarre"
+        ],
+        "silver_relevant_document_ids": [
+          "id:8ef8af3b-24ef-45ec-b2eb-77b6119938de"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g123",
+      "question": "Trận Thành cổ Quảng Trị năm 1972 kéo dài bao nhiêu ngày đêm?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "easy",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Quảng Trị"
+        ],
+        "silver_relevant_document_ids": [
+          "id:4537fa6d-85a9-4f65-a98c-11278df676c9"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g125",
+      "question": "Hội nghị Quốc tế về Việt Nam họp tại Paris năm 1973 gồm những bên nào tham gia?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "medium",
+      "split": "dev",
+      "qrels": {
+        "expected_source_titles": [
+          "Hiệp định Paris 1973"
+        ],
+        "silver_relevant_document_ids": [
+          "id:60b3353f-47fa-4d40-bdf6-eb8a275e431e"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    },
+    {
+      "id": "g126",
+      "question": "Đại hội II của Đảng Cộng sản Đông Dương năm 1951 đổi tên Đảng thành gì?",
+      "category": "ambiguous_date_or_name",
+      "difficulty": "medium",
+      "split": "test",
+      "qrels": {
+        "expected_source_titles": [
+          "Đảng Cộng sản Việt Nam"
+        ],
+        "silver_relevant_document_ids": [
+          "id:b5b4b67e-f252-4d82-aa2e-56af97ab3084"
+        ],
+        "unmatched_expected_sources": [],
+        "status": "silver_pending_human_review",
+        "human_reviewed": false
+      }
+    }
+  ]
+}

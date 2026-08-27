@@ -134,6 +134,13 @@ class VectorSearch:
                             match=models.MatchValue(value=filters["document_id"]),
                         )
                     )
+                if "project_id" in filters:
+                    must_conditions.append(
+                        models.FieldCondition(
+                            key="project_id",
+                            match=models.MatchValue(value=filters["project_id"]),
+                        )
+                    )
                 if must_conditions:
                     qdrant_filter = models.Filter(must=must_conditions)
 

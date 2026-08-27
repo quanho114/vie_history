@@ -1,0 +1,29 @@
+{
+  "families": [
+    {
+      "id": "bach-dang",
+      "label": "Bạch Đằng",
+      "description": "Các trận thủy chiến lịch sử trên sông Bạch Đằng trong những giai đoạn khác nhau của lịch sử Việt Nam.",
+      "candidates": [
+        {
+          "id": "bach-dang-938",
+          "label": "938 — Ngô Quyền chống Nam Hán",
+          "description": "Trận thủy chiến trên sông Bạch Đằng năm 938 do Ngô Quyền chỉ huy chống quân Nam Hán.",
+          "metadata": {"years": [938], "people": ["Ngô Quyền"], "opponents": ["Nam Hán"], "period": "thế kỷ X"}
+        },
+        {
+          "id": "bach-dang-981",
+          "label": "981 — Lê Hoàn chống Tống",
+          "description": "Trận thủy chiến trên sông Bạch Đằng năm 981 do Lê Hoàn chỉ huy chống quân Tống.",
+          "metadata": {"years": [981], "people": ["Lê Hoàn"], "opponents": ["Tống"], "period": "thế kỷ X"}
+        },
+        {
+          "id": "bach-dang-1288",
+          "label": "1288 — Trần Quốc Tuấn chống Nguyên-Mông",
+          "description": "Trận thủy chiến trên sông Bạch Đằng năm 1288 do Trần Quốc Tuấn chỉ huy chống quân Nguyên-Mông.",
+          "metadata": {"years": [1288], "people": ["Trần Quốc Tuấn"], "opponents": ["Nguyên-Mông"], "period": "thế kỷ XIII"}
+        }
+      ]
+    }
+  ]
+}

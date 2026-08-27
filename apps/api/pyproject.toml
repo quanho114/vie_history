@@ -19,7 +19,7 @@ dependencies = [
 
     # AI / Retrieval
     "sentence-transformers>=2.4.0",
-    "qdrant-client>=1.7.0",
+    "qdrant-client>=1.19.0,<1.20.0",
     "rank-bm25>=0.2.2",
     "numpy>=1.26.0",
     "tenacity>=8.2.0",

@@ -179,3 +179,58 @@ Trả về bản tóm tắt ngắn gọn bằng tiếng Việt:"""
 
         logger.info("contextualize_and_index_complete", document_id=document_id, chunks=len(augmented))
         return len(augmented)
+
+
+def enrich_chunks_with_structural_context(chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """
+    Augment retrieved chunks with document title, section breadcrumb hierarchy, and temporal metadata.
+
+    This ensures that when chunks are passed to the Answer Synthesizer and NLI Verifier,
+    they retain critical contextual anchors (e.g. "Chiến dịch Điện Biên Phủ > Đợt 3 > Trận đồi A1")
+    even if the individual 512-token chunk only contains local narrative prose.
+    """
+    enriched_chunks: list[dict[str, Any]] = []
+
+    for chunk in chunks:
+        c = dict(chunk)
+        payload = c.get("payload") or {}
+
+        doc_title = (
+            c.get("document_title")
+            or payload.get("document_title")
+            or c.get("title")
+            or ""
+        ).strip()
+
+        section_title = (
+            c.get("section_title")
+            or payload.get("section_title")
+            or ""
+        ).strip()
+
+        section_path_raw = c.get("section_path") or payload.get("section_path") or []
+        if isinstance(section_path_raw, list):
+            section_path = " > ".join([str(p).strip() for p in section_path_raw if str(p).strip()])
+        else:
+            section_path = str(section_path_raw).strip()
+
+        path_label = section_path or section_title
+
+        # Build hierarchical context prefix
+        header_parts = []
+        if doc_title:
+            header_parts.append(f"Chủ đề: {doc_title}")
+        if path_label and path_label != doc_title:
+            header_parts.append(f"Mục: {path_label}")
+
+        content_raw = str(c.get("content") or payload.get("content") or "").strip()
+
+        if header_parts and not content_raw.startswith("["):
+            context_header = f"[{' | '.join(header_parts)}]\n"
+            c["content"] = f"{context_header}{content_raw}"
+        else:
+            c["content"] = content_raw
+
+        enriched_chunks.append(c)
+
+    return enriched_chunks

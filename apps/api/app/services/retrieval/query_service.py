@@ -30,6 +30,94 @@ if TYPE_CHECKING:
 logger = get_logger("query_service")
 
 
+_GENERIC_HISTORY_TOKENS = {
+    "ai", "bao", "bien", "cach", "chi", "chien", "dich", "duoc",
+    "danh", "dau", "gi", "giai", "hai", "khi", "la", "lich", "nam", "ngay", "nguoi",
+    "o", "su", "tai", "thang", "tran", "tranh", "tuyen", "va", "ve", "viet", "vo",
+    "y", "co", "cua", "nhung", "nhu", "the", "nao",
+}
+
+
+def has_strong_keyword_anchor(query: str, candidate: dict[str, Any]) -> bool:
+    """Require a concrete query token before trusting BM25-only retrieval."""
+    from app.services.retrieval.historical_utils import (
+        HISTORICAL_ALIASES,
+        normalize_vietnamese_text,
+    )
+
+    normalized_query = re.sub(
+        r"[^\w\s]",
+        " ",
+        normalize_vietnamese_text(query),
+        flags=re.UNICODE,
+    )
+    normalized_query = " ".join(normalized_query.split())
+    query_tokens = [
+        token
+        for token in re.findall(r"[\w]+", normalized_query)
+        if token not in _GENERIC_HISTORY_TOKENS and (len(token) >= 3 or token.isdigit())
+    ]
+    if not query_tokens:
+        return False
+
+    payload = candidate.get("payload") or {}
+    candidate_text = " ".join(
+        str(candidate.get(field) or payload.get(field) or "")
+        for field in ("document_title", "section_title", "content")
+    )
+    normalized_candidate = normalize_vietnamese_text(candidate_text)
+    candidate_tokens = set(re.findall(r"[\w]+", normalized_candidate))
+
+    # An exact multi-token title in the query is stronger evidence than a raw
+    # RRF score.  This matters when dense and lexical backends return the same
+    # event with different chunk IDs and fusion splits their score.  Keep the
+    # phrase requirement so a generic token such as "chiến" cannot bypass the
+    # gate by itself.
+    candidate_title = str(candidate.get("document_title") or payload.get("document_title") or "")
+    normalized_title = " ".join(normalize_vietnamese_text(candidate_title).split())
+    title_tokens = re.findall(r"[\w]+", normalized_title)
+    meaningful_title_tokens = [token for token in title_tokens if token not in _GENERIC_HISTORY_TOKENS]
+
+    # A canonical title or alias from the same historical entity group is a
+    # strong lexical anchor even when the user also supplied a year that is
+    # absent from that document's title/content chunk.
+    for alias_key, aliases in HISTORICAL_ALIASES.items():
+        if alias_key not in normalized_query:
+            continue
+        normalized_aliases = {
+            " ".join(normalize_vietnamese_text(alias).split())
+            for alias in aliases
+        }
+        if normalized_title in normalized_aliases:
+            return True
+
+    if (
+        len(title_tokens) >= 2
+        and meaningful_title_tokens
+        and normalized_title in normalized_query
+    ):
+        return True
+
+    matched = [token for token in query_tokens if token in candidate_tokens]
+
+    has_numeric_anchor = any(token.isdigit() for token in query_tokens)
+    if has_numeric_anchor:
+        query_numbers = {token for token in query_tokens if token.isdigit()}
+        candidate_numbers = {token for token in candidate_tokens if token.isdigit()}
+        if not query_numbers.intersection(candidate_numbers):
+            return False
+        named_tokens = [token for token in query_tokens if not token.isdigit()]
+        if named_tokens and not any(token in candidate_tokens for token in named_tokens):
+            return False
+
+    has_named_anchor = any(len(token) >= 4 for token in query_tokens)
+    if not (has_numeric_anchor or has_named_anchor or len(query_tokens) >= 2):
+        return False
+
+    required_matches = 2 if len(query_tokens) >= 3 and not has_numeric_anchor else 1
+    return len(matched) >= required_matches
+
+
 class QueryService:
     """
     Combined query service using two-stage hybrid retrieval + reranking.
@@ -139,32 +227,42 @@ class QueryService:
 
     def calculate_dynamic_weights(self, query: str) -> dict[str, float]:
         q = query.lower()
-        
+
         # Factual, lexical-heavy indicators (names, locations, dates, specific historical events)
         lexical_words = [
-            "ai là", "tên gì", "ngày tháng", "năm nào", "khi nào", "bao nhiêu", 
+            "ai là", "tên gì", "ngày tháng", "năm nào", "khi nào", "bao nhiêu",
             "ở đâu", "địa điểm", "tỉnh nào", "thành phố", "sông nào", "núi nào", "đèo nào",
             "kinh đô", "thủ đô", "căn cứ", "ông là", "bà là", "vua nào", "tướng nào",
             "đại tướng", "tổng thống", "vương phi", "hoàng hậu", "thái tử", "hoàng đế",
             "trận chiến", "trận đánh", "chiến dịch", "hiệp định", "hiệp ước", "hòa ước",
-            "tuyên ngôn", "khởi nghĩa", "nổi dậy", "sự kiện", "phong trào"
+            "tuyên ngôn", "khởi nghĩa", "nổi dậy", "sự kiện", "phong trào", "chiến thắng",
+            "hội nghị", "đại hội", "phòng tuyến", "tổng tiến công"
         ]
-        
+
+        # Check if the query has concrete historical entities or numbers
+        has_lexical_indicator = any(char.isdigit() for char in q) or any(w in q for w in lexical_words)
+
         # Conceptual, semantic-heavy indicators (explanations, comparisons, significance)
         semantic_words = [
             "so sánh", "tại sao", "vì sao", "khác nhau", "bài học", "thế nào",
             "như thế nào", "phân tích", "ý nghĩa", "nguyên nhân", "tác động",
-            "ảnh hưởng", "vai trò", "hậu quả", "kinh nghiệm", "đánh giá"
+            "ảnh hưởng", "vai trò", "hậu quả", "kinh nghiệm", "đánh giá", "mối quan hệ", "mối liên hệ"
         ]
-        
-        if any(char.isdigit() for char in q) or any(w in q for w in lexical_words):
-            # Heavy focus on BM25 for keyword/exact matching
-            return {"vector": 0.3, "bm25": 0.7}
-            
-        if any(w in q for w in semantic_words):
-            # Heavy focus on Vector search for concept/semantic matches
-            return {"vector": 0.8, "bm25": 0.2}
-            
+
+        has_semantic_indicator = any(w in q for w in semantic_words)
+
+        if has_lexical_indicator and not has_semantic_indicator:
+            # Pure factual lookup: Heavy focus on BM25
+            return {"vector": 0.35, "bm25": 0.65}
+
+        if has_lexical_indicator and has_semantic_indicator:
+            # Complex reasoning on concrete historical events: Balanced hybrid
+            return {"vector": 0.50, "bm25": 0.50}
+
+        if has_semantic_indicator:
+            # Pure conceptual/abstract question: Leaning vector
+            return {"vector": 0.65, "bm25": 0.35}
+
         # Default balanced configuration
         return {"vector": 0.5, "bm25": 0.5}
 
@@ -205,8 +303,12 @@ class QueryService:
             effective_top_k = min(top_k, self.final_top_k)
 
         # ── Historical Query Expansion ──────────────────────────────
-        from app.services.retrieval.historical_utils import expand_historical_query
+        from app.services.retrieval.historical_utils import (
+            expand_historical_query,
+            historical_focus_queries,
+        )
         expanded_query = expand_historical_query(query)
+        focus_queries = historical_focus_queries(query)
         if expanded_query != query:
             logger.info("query_expanded_historically", original=query, expanded=expanded_query)
 
@@ -230,12 +332,13 @@ class QueryService:
         )
 
         # ── Stage 1: First-stage retrieval ─────────────────────────
-        # Extract focused historical entity keywords to prevent BM25 question dilution
         from app.services.retrieval.historical_utils import normalize_vietnamese_text
+        anchor_query = expanded_query
+
+        # 1.1 Clean preambles for BM25 search
         clean_q = query
-        # Remove common conversational query phrasing for BM25 search
         for prefix in [
-            "diễn biến và ý nghĩa chính của", "diễn biến và ý nghĩa của", "diễn biến chính của", "diễn biến của", 
+            "diễn biến và ý nghĩa chính của", "diễn biến và ý nghĩa của", "diễn biến chính của", "diễn biến của",
             "ý nghĩa và kết quả của", "ý nghĩa lịch sử của", "ý nghĩa của", "kết quả của",
             "những điều khoản chính của", "nội dung chính của", "nội dung và ngày ký kết", "mục tiêu và diễn biến của",
             "mục tiêu của", "nguyên nhân của", "ai là người lãnh đạo", "ai là người chỉ huy",
@@ -243,14 +346,21 @@ class QueryService:
             "diễn ra vào ngày tháng năm nào", "diễn ra vào năm nào", "diễn ra vào thời gian nào", "bắt đầu từ trận đánh nào",
             "diễn ra ở đâu", "diễn ra tại tỉnh nào", "được ký kết giữa ai với ai",
             "thành lập vào ngày tháng năm nào", "thành lập năm nào", "bắt đầu từ ngày nào",
-            "toàn thắng ngày nào", "kết thúc vào năm nào", "là gì", "như thế nào", "ở đâu", "khi nào", "bao nhiêu"
+            "toàn thắng ngày nào", "kết thúc vào năm nào", "là gì", "như thế nào", "ở đâu", "khi nào", "bao nhiêu",
+            "tại sao", "vì sao", "so sánh", "khác gì với", "khác nhau như thế nào", "mối quan hệ giữa",
+            "mối liên hệ giữa", "tác động của", "ảnh hưởng của", "vai trò của", "ý nghĩa của việc",
+            "bao gồm những tỉnh nào", "gồm những bên nào tham gia", "đổi tên đảng thành gì"
         ]:
             if prefix in clean_q.lower():
                 pattern = re.compile(re.escape(prefix), re.IGNORECASE)
-                clean_q = pattern.sub("", clean_q)
-        clean_q = clean_q.strip(" ?.,!:;—–-")
+                clean_q = pattern.sub(" ", clean_q)
+        clean_q = " ".join(clean_q.split()).strip(" ?.,!:;—–-")
 
         bm25_query = clean_q if len(clean_q) >= 4 else query
+
+        # Merge key expanded alias terms into BM25 query to guarantee keyword match
+        if expanded_query != query and len(expanded_query) > len(query):
+            bm25_query = f"{bm25_query} {expanded_query}"
 
         vector_results, bm25_results = await self._first_stage(
             query=bm25_query,
@@ -258,6 +368,14 @@ class QueryService:
             filters=filters,
             hyde_info=hyde_info,
         )
+
+        if bm25_results and focus_queries:
+            bm25_results = await self._augment_bm25_results(
+                focus_queries=focus_queries,
+                broad_results=bm25_results,
+                candidate_size=self.candidate_size,
+                filters=filters,
+            )
 
         # Calculate dynamic weights based on the original query
         dynamic_weights = self.calculate_dynamic_weights(query)
@@ -272,6 +390,44 @@ class QueryService:
             boost_bm25=effective_bm25_weight,
         )
 
+        # A lexical backend can return fuzzy matches even when no dense result
+        # exists. Keep those results only when the candidate contains a strong
+        # named/date anchor from the user's query.
+        if not vector_results and bm25_results:
+            fused = [
+                item
+                for item in fused
+                if has_strong_keyword_anchor(anchor_query, item)
+            ]
+            if not fused:
+                logger.info("bm25_only_query_failed_anchor_gate", query=query[:40])
+                return []
+
+        # Dense retrieval can still return a full list of semantically nearest
+        # neighbours for an event/entity that is absent from the corpus. For
+        # explicit factual queries, require at least one concrete lexical
+        # anchor before allowing those neighbours into synthesis. This keeps
+        # the BM25-only rule effective when the vector backend is merely
+        # returning low-confidence fallback neighbours.
+        normalized_query = normalize_vietnamese_text(query)
+        query_tokens = [
+            token
+            for token in re.findall(r"[\w]+", normalized_query)
+            if token not in _GENERIC_HISTORY_TOKENS and (len(token) >= 3 or token.isdigit())
+        ]
+        has_explicit_anchor = any(char.isdigit() for char in query) or (
+            len(query_tokens) >= 1
+            and any(
+                token in normalized_query
+                for token in ("ai la", "chien dich", "hiep dinh", "khoi nghia", "tong tien cong")
+            )
+        ) or ("tran" in normalized_query and len(query_tokens) >= 2)
+        if has_explicit_anchor and fused:
+            fused = [item for item in fused if has_strong_keyword_anchor(anchor_query, item)]
+            if not fused:
+                logger.info("explicit_query_failed_anchor_gate", query=query[:40])
+                return []
+
         if not fused:
             logger.warning("hybrid_search_no_results", query=query[:30])
             return []
@@ -279,27 +435,19 @@ class QueryService:
         # ── Stage 2.5: Corpus Relevance Gate (Threshold check) ────
         # If the top fusion candidate has near-zero relevance score and no keyword match,
         # reject out-of-domain queries to prevent spurious chunk hallucination.
-        top_fused_score = fused[0].get("score", 0.0) if fused else 0.0
-        if top_fused_score < 0.008:
+        top_fused_score = fused[0].get("rrf_score", fused[0].get("score", 0.0)) if fused else 0.0
+        has_anchored_candidate = any(has_strong_keyword_anchor(anchor_query, item) for item in fused)
+        if top_fused_score < 0.008 and not has_anchored_candidate:
             logger.info("query_below_corpus_relevance_gate", query=query[:40], score=top_fused_score)
             return []
+        if top_fused_score < 0.008 and has_anchored_candidate:
+            logger.info("corpus_relevance_gate_overridden_by_named_anchor", query=query[:40])
 
         # ── Stage 3: Cross-encoder Reranking ──────────────────────
-        if not settings.ENABLE_RERANKER:
-            skip_rerank = True
-
-        if skip_rerank:
-            candidates = fused[:effective_top_k]
-            for item in candidates:
-                item["cross_encoder_score"] = 0.0
-                item["rerank_score"] = item.get("rrf_score", item.get("score", 0))
-            results = candidates
-        else:
+        if not skip_rerank:
             await self._ensure_reranker()
             if self.reranker is not None:
                 candidates = fused  # give reranker full fused list to pick from
-                # Cross-encoder inference is synchronous and CPU-heavy. Keep it
-                # off the event loop and degrade to RRF when its budget expires.
                 import asyncio
                 try:
                     results = await asyncio.wait_for(
@@ -321,11 +469,16 @@ class QueryService:
                         item["rerank_score"] = item.get("rrf_score", item.get("score", 0))
                     results = fused[:effective_top_k]
             else:
-                # No reranker: use fusion scores as final scores
                 for item in fused[:effective_top_k]:
                     item["cross_encoder_score"] = 0.0
                     item["rerank_score"] = item.get("rrf_score", item.get("score", 0))
                 results = fused[:effective_top_k]
+        else:
+            candidates = fused[:effective_top_k]
+            for item in candidates:
+                item["cross_encoder_score"] = 0.0
+                item["rerank_score"] = item.get("rrf_score", item.get("score", 0))
+            results = candidates
 
         # ── Stage 4: Metadata-Aware Boosting ────────────────────────
         from app.services.retrieval.query_metadata_extractor import extract_query_metadata
@@ -349,7 +502,16 @@ class QueryService:
 
         # ── Stage 4.5: Entity-Aware Boosting ────────────────────────
         results = self._apply_entity_boosting(query, results)
-        results = self._filter_to_explicit_document_title(query, results)
+        results = self._filter_to_explicit_document_title(anchor_query, results)
+
+        # Keep the same lexical contract after reranking. A cross-encoder can
+        # reorder a mixed candidate pool, so the final response must not
+        # re-introduce an unanchored neighbour that was filtered upstream.
+        if has_explicit_anchor:
+            results = [item for item in results if has_strong_keyword_anchor(anchor_query, item)]
+            if not results:
+                logger.info("reranked_results_failed_anchor_gate", query=query[:40])
+                return []
 
         # ── Stage 5: Normalize to standard output format ───────────
         return self._normalize(results)
@@ -482,6 +644,75 @@ class QueryService:
 
         return []
 
+    async def _augment_bm25_results(
+        self,
+        focus_queries: list[str],
+        broad_results: list[dict[str, Any]],
+        candidate_size: int,
+        filters: dict | None,
+    ) -> list[dict[str, Any]]:
+        """Merge focused alias searches ahead of the broad lexical result set."""
+        focused_tasks = [
+            self._bm25_search(
+                query=focus_query,
+                top_k=min(candidate_size, 10),
+                filters=filters,
+            )
+            for focus_query in focus_queries
+        ]
+        focused_lists = await asyncio.gather(*focused_tasks, return_exceptions=True)
+
+        merged: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        # Interleave ranks so a strong exact hit from the second or third
+        # alias is not buried behind ten weaker hits from the first alias.
+        valid_focused_lists = [
+            result_list
+            for result_list in focused_lists
+            if not isinstance(result_list, Exception)
+        ]
+        for rank in range(max((len(result_list) for result_list in valid_focused_lists), default=0)):
+            for result_list in valid_focused_lists:
+                if rank >= len(result_list):
+                    continue
+                item = result_list[rank]
+                identity = str(
+                    item.get("id")
+                    or item.get("chunk_id")
+                    or item.get("document_id")
+                    or item.get("document_title")
+                    or item.get("content", "")[:120]
+                )
+                if identity in seen:
+                    continue
+                seen.add(identity)
+                merged.append(item)
+
+        for item in broad_results:
+            identity = str(
+                item.get("id")
+                or item.get("chunk_id")
+                or item.get("document_id")
+                or item.get("document_title")
+                or item.get("content", "")[:120]
+            )
+            if identity in seen:
+                continue
+            seen.add(identity)
+            merged.append(item)
+
+        for result_list in focused_lists:
+            if isinstance(result_list, Exception):
+                logger.warning("focused_bm25_search_failed", error=str(result_list))
+
+        logger.info(
+            "focused_bm25_augmented",
+            focus_queries=len(focus_queries),
+            broad_hits=len(broad_results),
+            merged_hits=len(merged),
+        )
+        return merged
+
     def _apply_entity_boosting(self, query: str, results: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Boost chunks mentioning query entities or canonical aliases."""
         from app.services.retrieval.historical_utils import (
@@ -527,12 +758,24 @@ class QueryService:
         """If the query explicitly names a document/event title, drop off-topic results."""
         from app.services.retrieval.historical_utils import normalize_vietnamese_text
 
-        normalized_query = " ".join(normalize_vietnamese_text(query).split())
+        normalized_query = re.sub(
+            r"[^\w\s]",
+            " ",
+            normalize_vietnamese_text(query),
+            flags=re.UNICODE,
+        )
+        normalized_query = " ".join(normalized_query.split())
         matching_titles: set[str] = set()
         for item in results:
             payload = item.get("payload") or {}
             title = str(item.get("document_title") or payload.get("document_title") or "")
-            normalized_title = " ".join(normalize_vietnamese_text(title).split())
+            normalized_title = re.sub(
+                r"[^\w\s]",
+                " ",
+                normalize_vietnamese_text(title),
+                flags=re.UNICODE,
+            )
+            normalized_title = " ".join(normalized_title.split())
             if len(normalized_title) >= 8 and normalized_title in normalized_query:
                 matching_titles.add(normalized_title)
 
@@ -543,7 +786,13 @@ class QueryService:
         for item in results:
             payload = item.get("payload") or {}
             title = str(item.get("document_title") or payload.get("document_title") or "")
-            if " ".join(normalize_vietnamese_text(title).split()) in matching_titles:
+            normalized_title = re.sub(
+                r"[^\w\s]",
+                " ",
+                normalize_vietnamese_text(title),
+                flags=re.UNICODE,
+            )
+            if " ".join(normalized_title.split()) in matching_titles:
                 focused.append(item)
         return focused or results
 

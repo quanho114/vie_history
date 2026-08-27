@@ -37,6 +37,10 @@ LOW_QUALITY_RESULT_DOMAINS = (
 )
 
 PREFERRED_RESULT_DOMAINS = (
+    "fifa.com",
+    "apnews.com",
+    "reuters.com",
+    "bbc.com",
     "wikipedia.org",
     "britannica.com",
     "history.com",
@@ -48,6 +52,10 @@ PREFERRED_RESULT_DOMAINS = (
     "baotanglichsu.vn",
     "vietnamplus.vn",
     "hochiminh.vn",
+    "vnexpress.net",
+    "tuoitre.vn",
+    "thanhnien.vn",
+    "vov.vn",
 )
 
 WIKIPEDIA_SUMMARY_URL = "https://en.wikipedia.org/api/rest_v1/page/summary/{title}"
@@ -86,6 +94,10 @@ _SEARCH_INTENT_PATTERNS = [
     r"\bphan\s+tich\b",
 ]
 
+_QUESTION_FILLER_PATTERNS = [
+    r"\b(?:có|co|không|khong|ko|k|liệu|lieu)\b",
+]
+
 
 def _hostname(url: str) -> str:
     return urlparse(url).netloc.lower().removeprefix("www.")
@@ -104,11 +116,28 @@ def build_web_search_queries(query: str) -> list[str]:
     cleaned = raw_query
     for pattern in [*_QUERY_FILLER_PATTERNS, *_SEARCH_INTENT_PATTERNS]:
         cleaned = re.sub(pattern, " ", cleaned, flags=re.IGNORECASE)
+    # Convert common shorthand in current-event questions into terms that
+    # encyclopedic/web indexes understand (e.g. "wc2026" -> "World Cup 2026").
+    cleaned = re.sub(
+        r"\bwc\s*-?\s*(?=(?:1\d{3}|20\d{2})\b)",
+        "World Cup ",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    for pattern in _QUESTION_FILLER_PATTERNS:
+        cleaned = re.sub(pattern, " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\s+(?:và|va|với|voi|vs|versus)\s+", " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"[?!.。]+$", "", cleaned).strip(" ,;:-")
     cleaned = " ".join(cleaned.split())
 
-    candidates = [cleaned, raw_query] if cleaned and cleaned != raw_query else [raw_query]
+    # Expand common abbreviations for Vietnamese entities
+    expanded_abbr = cleaned
+    expanded_abbr = re.sub(r"\b(?:tp\.hcm|tphcm|tp hcm|tp\. hcm)\b", "Thành phố Hồ Chí Minh", expanded_abbr, flags=re.IGNORECASE)
+    expanded_abbr = re.sub(r"\b(?:hcmus)\b", "Đại học Khoa học Tự nhiên Thành phố Hồ Chí Minh", expanded_abbr, flags=re.IGNORECASE)
+    expanded_abbr = re.sub(r"\b(?:đhqg|dhqg)\b", "Đại học Quốc gia", expanded_abbr, flags=re.IGNORECASE)
+    expanded_abbr = " ".join(expanded_abbr.split())
+
+    candidates = [expanded_abbr, cleaned, raw_query]
     deduped: list[str] = []
     seen: set[str] = set()
     for candidate in candidates:
@@ -218,10 +247,14 @@ class WebSearchService:
 
     async def search(self, query: str, *, max_results: int | None = None) -> list[dict[str, Any]]:
         """Return web results as citation-ready pseudo chunks."""
-        if not self.is_configured:
+        limit = max_results or settings.WEB_SEARCH_MAX_RESULTS
+        search_queries = build_web_search_queries(query)
+        if not search_queries:
             return []
 
-        limit = max_results or settings.WEB_SEARCH_MAX_RESULTS
+        if not self.is_configured:
+            return await self._wikipedia_api_search(query, limit=limit)
+
         search_queries = build_web_search_queries(query)
         if not search_queries:
             return []
@@ -313,3 +346,124 @@ class WebSearchService:
             logger.warning("wikipedia_world_war_fallback_failed", error=str(exc))
             return _curated_world_war_chunks(limit)
         return chunks or _curated_world_war_chunks(limit)
+    async def _wikipedia_api_search(self, query: str, limit: int = 4) -> list[dict[str, Any]]:
+        """Search Wikipedia API (Vietnamese & English) and convert articles to citation-ready chunks."""
+        search_queries = build_web_search_queries(query)
+        if not search_queries:
+            return []
+
+        headers = {
+            "User-Agent": "HistoriAI/1.0 (local research assistant; contact@historiai.local)",
+        }
+        chunks: list[dict[str, Any]] = []
+        seen_urls: set[str] = set()
+
+        async def _query_opensearch(sq: str) -> list[str]:
+            url = "https://vi.wikipedia.org/w/api.php"
+            params = {"action": "opensearch", "search": sq, "format": "json", "limit": limit}
+            try:
+                async with httpx.AsyncClient(timeout=self.timeout_seconds, headers=headers) as client:
+                    res = await client.get(url, params=params)
+                    if res.status_code == 200:
+                        data = res.json()
+                        return data[1] if isinstance(data, list) and len(data) > 1 else []
+            except Exception:
+                pass
+            return []
+
+        async def _query_wiki_lang(sq: str, lang: str = "vi") -> list[dict[str, Any]]:
+            url = f"https://{lang}.wikipedia.org/w/api.php"
+            params = {
+                "action": "query",
+                "list": "search",
+                "srsearch": sq,
+                "format": "json",
+                "srlimit": limit,
+            }
+            try:
+                async with httpx.AsyncClient(timeout=self.timeout_seconds, headers=headers) as client:
+                    res = await client.get(url, params=params)
+                    if res.status_code == 200:
+                        return res.json().get("query", {}).get("search", [])
+            except Exception as exc:
+                logger.warning("wiki_api_search_failed", lang=lang, error=str(exc), query=sq[:60])
+            return []
+
+        async def _fetch_summary(title: str) -> str | None:
+            url = f"https://vi.wikipedia.org/api/rest_v1/page/summary/{quote(title.replace(' ', '_'))}"
+            try:
+                async with httpx.AsyncClient(timeout=self.timeout_seconds, headers=headers) as client:
+                    res = await client.get(url)
+                    if res.status_code == 200:
+                        return res.json().get("extract")
+            except Exception:
+                pass
+            return None
+
+        # First: Try OpenSearch for direct entity matches
+        candidate_titles: list[str] = []
+        for sq in search_queries[:2]:
+            titles = await _query_opensearch(sq)
+            for t in titles:
+                if t not in candidate_titles:
+                    candidate_titles.append(t)
+
+        # For opensearch direct hits, fetch summaries
+        for title in candidate_titles[:limit]:
+            summary = await _fetch_summary(title)
+            page_url = f"https://vi.wikipedia.org/wiki/{quote(title.replace(' ', '_'))}"
+            if summary and page_url not in seen_urls:
+                seen_urls.add(page_url)
+                digest = hashlib.sha256(page_url.encode("utf-8")).hexdigest()[:16]
+                chunks.append({
+                    "chunk_id": f"web::{digest}",
+                    "document_id": f"web::{digest}",
+                    "document_title": title,
+                    "source_url": page_url,
+                    "section_title": "Wikipedia entry",
+                    "content": f"{title}\n\n{summary}",
+                    "score": 4.5,
+                    "source_type": "external_web",
+                    "external": True,
+                })
+                if len(chunks) >= limit:
+                    break
+
+        # Second: If still need more, fallback to keyword search
+        if len(chunks) < limit:
+            for sq in search_queries[:2]:
+                wiki_results = await _query_wiki_lang(sq, "vi")
+                if not wiki_results:
+                    wiki_results = await _query_wiki_lang(sq, "en")
+
+                for item in wiki_results:
+                    title = str(item.get("title") or "").strip()
+                    raw_snippet = str(item.get("snippet") or "").strip()
+                    clean_snippet = re.sub(r"<[^>]+>", "", raw_snippet).strip()
+                    page_url = f"https://vi.wikipedia.org/wiki/{quote(title.replace(' ', '_'))}"
+
+                    if not title or not clean_snippet or page_url in seen_urls:
+                        continue
+                    seen_urls.add(page_url)
+
+                    digest = hashlib.sha256(page_url.encode("utf-8")).hexdigest()[:16]
+                    chunks.append({
+                        "chunk_id": f"web::{digest}",
+                        "document_id": f"web::{digest}",
+                        "document_title": title,
+                        "source_url": page_url,
+                        "section_title": "Wikipedia web search",
+                        "content": f"{title}\n\n{clean_snippet}",
+                        "score": 4.0,
+                        "source_type": "external_web",
+                        "external": True,
+                    })
+                    if len(chunks) >= limit:
+                        break
+                if len(chunks) >= limit:
+                    break
+
+        if not chunks and _needs_world_war_fallback(query):
+            chunks = await self._wikipedia_world_war_fallback(limit)
+
+        return chunks

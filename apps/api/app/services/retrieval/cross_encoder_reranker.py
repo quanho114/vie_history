@@ -98,8 +98,8 @@ class CrossEncoderReranker:
 
     def _ensure_model(self) -> bool:
         """Lazy-load the cross-encoder model. Returns True if loaded."""
-        if self._available is not None:
-            return self._available and self._model is not None
+        if self._model is not None:
+            return True
 
         if self._loaded:
             return self._model is not None
@@ -111,8 +111,8 @@ class CrossEncoderReranker:
                 self.model_name,
                 max_length=self.max_length,
                 device=self.device,
-                local_files_only=True,
             )
+            self._available = True
             logger.info(
                 "cross_encoder_loaded",
                 model=self.model_name,
@@ -135,9 +135,9 @@ class CrossEncoderReranker:
                         fallback_model,
                         max_length=self.max_length,
                         device=self.device,
-                        local_files_only=True,
                     )
                     self.model_name = fallback_model
+                    self._available = True
                     logger.info(
                         "cross_encoder_loaded_fallback",
                         model=fallback_model,
@@ -150,27 +150,7 @@ class CrossEncoderReranker:
                         model=fallback_model,
                         error=str(fallback_exc),
                     )
-                    # Last resort: try online load of the originally configured model
-                    try:
-                        logger.info("attempting_online_download_of_configured_model", model=self.model_name)
-                        from sentence_transformers import CrossEncoder as _CE
-                        self._model = _CE(
-                            self.model_name,
-                            max_length=self.max_length,
-                            device=self.device,
-                        )
-                        logger.info(
-                            "cross_encoder_loaded_online",
-                            model=self.model_name,
-                            device=self.device,
-                        )
-                        return True
-                    except Exception as online_exc:
-                        logger.warning(
-                            "cross_encoder_online_load_failed",
-                            model=self.model_name,
-                            error=str(online_exc),
-                        )
+            self._available = False
             return False
 
     @property
@@ -210,7 +190,7 @@ class CrossEncoderReranker:
 
         try:
             # Build (query, text) pairs for all candidates
-            texts = [c.get("content", c.get("payload", {}).get("content", "")) for c in pool]
+            texts = [str(c.get("content") or c.get("payload", {}).get("content") or "") for c in pool]
             pairs = [[query, text] for text in texts]
 
             # Run cross-encoder scoring directly on the current thread to avoid openmp/threading deadlocks
@@ -261,10 +241,10 @@ class CrossEncoderReranker:
                 if self._ensure_model():
                     try:
                         # Retry on CPU directly
-                        texts = [c.get("content", c.get("payload", {}).get("content", "")) for c in pool]
+                        texts = [str(c.get("content") or c.get("payload", {}).get("content") or "") for c in pool]
                         pairs = [[query, text] for text in texts]
                         scores = self._score_batch_sync(pairs)
-                        
+
                         reranked = []
                         for i, candidate in enumerate(pool):
                             ce_score = float(scores[i]) if i < len(scores) else 0.0

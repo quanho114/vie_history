@@ -13,6 +13,14 @@ def test_build_web_search_queries_removes_chat_intent_and_preserves_subjects() -
     assert queries[-1] == "giúp tui so sánh Magna Carta và Tuyên ngôn Nhân quyền 1789 nha"
 
 
+def test_build_web_search_queries_expands_current_event_shorthand() -> None:
+    from app.services.retrieval.web_search import build_web_search_queries
+
+    queries = build_web_search_queries("messi có vô địch wc2026 k")
+
+    assert queries[0] == "messi vô địch World Cup 2026"
+
+
 @pytest.mark.asyncio
 async def test_web_search_tries_rewritten_queries_before_raw_query(monkeypatch) -> None:
     from app.services.retrieval.web_search import WebSearchService
@@ -124,11 +132,12 @@ async def test_searxng_web_search_converts_results_to_chunks(monkeypatch) -> Non
 
 
 @pytest.mark.asyncio
-async def test_web_search_returns_empty_when_unconfigured() -> None:
+async def test_web_search_returns_empty_when_unconfigured(monkeypatch) -> None:
+    from unittest.mock import AsyncMock
     from app.services.retrieval.web_search import WebSearchService
 
+    monkeypatch.setattr(WebSearchService, "_wikipedia_api_search", AsyncMock(return_value=[]))
     assert await WebSearchService(base_url="").search("anything") == []
-
 
 @pytest.mark.asyncio
 async def test_web_search_prefers_trusted_sources_and_filters_weak_domains(monkeypatch) -> None:

@@ -29,6 +29,7 @@ SEED_FILES = [
     ROOT / "data/seed/wiki_1945_1975_batch2_verified.json",
     ROOT / "data/seed/wiki_1945_1975_batch3_50_verified.json",
     ROOT / "data/seed/wiki_persons_batch4_100_verified.json",
+    ROOT / "data/seed/wiki_gaps_batch5_34_verified.json",
 ]
 
 async def main():
@@ -45,6 +46,12 @@ async def main():
     async with async_session_factory() as db:
         user = (await db.execute(select(User).order_by(User.created_at.asc()).limit(1))).scalar_one()
         user_id = str(user.id)
+
+        # Clean existing documents to allow clean re-population without duplicate constraint violation
+        print("Cleaning up old documents before fresh population...")
+        await db.execute(text("DELETE FROM document_chunks;"))
+        await db.execute(text("DELETE FROM documents;"))
+        await db.commit()
 
     chunker = IngestionPipeline()
     meili = await get_meilisearch_bm25()
@@ -107,12 +114,7 @@ async def main():
                 print(f"  [{idx}/{len(all_pages)}] Committed {doc_count} docs, {chunk_count} chunks...", flush=True)
 
     print(f"\nDB commit complete: {doc_count} docs, {chunk_count} chunks in {time.perf_counter() - start_time:.2f}s")
-
-    # Now synchronize to Qdrant and Meilisearch
-    print("Re-indexing Qdrant & Meilisearch...")
-    from scripts.reset_search_indexes import reset_indexes
-    await reset_indexes(clean_orphans_only=False)
-    print("Corpus successfully seeded and indexed!")
+    print("Database population done. Run reset_search_indexes.py to re-index search engines.")
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -1,24 +1,29 @@
 #!/usr/bin/env python3
 """Reset HistoriAI search indexes from cleaned Postgres chunks.
 
-This script rebuilds Meilisearch/BM25 without invoking the embedding model.
-Qdrant is reset to an empty collection with the configured vector size, so stale
-dense vectors do not point at removed chunks.
+This script rebuilds both search indexes from the Postgres chunk table and then
+checks that the index counts match the source of truth.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import os
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
+
+from dotenv import load_dotenv
 
 
 ROOT = Path(__file__).resolve().parents[1]
 API_DIR = ROOT / "apps" / "api"
+# The API is usually launched from the repository root, while this script
+# changes into apps/api for imports. Load the same runtime configuration first
+# so rebuilds cannot silently use the model/dimension defaults.
+load_dotenv(ROOT / ".env", override=False)
 sys.path.insert(0, str(API_DIR))
 os.chdir(API_DIR)
 
@@ -51,7 +56,8 @@ def load_chunks() -> list[dict[str, Any]]:
                 d.title AS document_title,
                 d.source_url,
                 d.quality_score,
-                d.detected_years
+                d.detected_years,
+                d.project_id
             FROM document_chunks c
             JOIN documents d ON d.id = c.document_id
             ORDER BY d.created_at, c.chunk_index
@@ -72,6 +78,7 @@ def load_chunks() -> list[dict[str, Any]]:
                 "year": years[0] if years else None,
                 "source_url": row["source_url"],
                 "quality_score": float(row["quality_score"] or 0),
+                "project_id": str(row["project_id"]) if row.get("project_id") else None,
                 "token_count": row["token_count"],
                 "chunk_hash": (row.get("chunk_metadata") or {}).get("chunk_hash"),
                 "content_hash": (row.get("chunk_metadata") or {}).get("content_hash"),
@@ -105,10 +112,11 @@ def reset_qdrant() -> dict[str, Any]:
 async def reset_meili(chunks: list[dict[str, Any]], batch_size: int) -> dict[str, Any]:
     meili = await get_meilisearch_bm25()
     try:
-        task = await meili.client.delete_index(meili.index_name)
-        await meili.client.wait_for_task(task.task_uid, timeout_in_ms=30_000)
-    except Exception:
-        pass
+        task = await meili.client.delete_index_if_exists(meili.index_name)
+        if hasattr(task, "task_uid"):
+            await meili.client.wait_for_task(task.task_uid, timeout_in_ms=30_000)
+    except Exception as exc:
+        raise RuntimeError(f"Could not clear Meilisearch index {meili.index_name}: {exc}") from exc
     meili._initialized = False
     await meili.initialize()
 
@@ -121,6 +129,7 @@ async def reset_meili(chunks: list[dict[str, Any]], batch_size: int) -> dict[str
             documents.append({
                 "chunk_id": chunk_id,
                 "document_id": chunk.get("document_id", ""),
+                "project_id": chunk.get("project_id") or "__shared__",
                 "document_title": chunk.get("document_title", ""),
                 "section_title": chunk.get("section_title"),
                 "content": chunk.get("content", ""),
@@ -157,6 +166,7 @@ async def embed_qdrant(chunks: list[dict[str, Any]], batch_size: int) -> dict[st
         payloads = [
             {
                 "document_id": chunk["document_id"],
+                "project_id": chunk.get("project_id") or "__shared__",
                 "document_title": chunk["document_title"],
                 "source_url": chunk["source_url"],
                 "section_title": chunk["section_title"],
@@ -185,15 +195,44 @@ async def embed_qdrant(chunks: list[dict[str, Any]], batch_size: int) -> dict[st
     }
 
 
+async def read_live_index_counts() -> dict[str, int | None]:
+    """Read both index counts without changing either index."""
+    client = QdrantClient(url=settings.QDRANT_URL)
+    info = client.get_collection(settings.QDRANT_COLLECTION)
+    qdrant_points = getattr(info, "points_count", None)
+    qdrant_vectors = getattr(info, "vectors_count", None) or qdrant_points
+
+    meili = await get_meilisearch_bm25()
+    await meili.initialize()
+    stats = await meili.client.index(meili.index_name).get_stats()
+    return {
+        "qdrant_points": qdrant_points,
+        "qdrant_vectors": qdrant_vectors,
+        "meili_documents": getattr(stats, "number_of_documents", None),
+    }
+
+
 def update_document_status(status: str) -> None:
     with db_connect() as conn, conn.cursor() as cur:
         cur.execute("UPDATE documents SET status = %s", (status,))
         conn.commit()
 
 
+def load_document_count() -> int:
+    with db_connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) AS count FROM documents")
+        return int(cur.fetchone()["count"])
+
+
 async def main_async(args: argparse.Namespace) -> int:
+    if args.all:
+        args.qdrant = True
+        args.qdrant_embed = True
+        args.meili = True
+
     chunks = load_chunks()
     result: dict[str, Any] = {
+        "postgres_documents": load_document_count(),
         "postgres_chunks": len(chunks),
         "qdrant": None,
         "qdrant_embed": None,
@@ -207,12 +246,28 @@ async def main_async(args: argparse.Namespace) -> int:
     if args.qdrant_embed:
         result["qdrant_embed"] = await embed_qdrant(chunks, args.batch_size)
 
-    meili_ok = not args.meili or result["meili"]["document_count"] == len(chunks)
-    qdrant_ok = not args.qdrant_embed or result["qdrant_embed"]["points_count"] == len(chunks)
-    if meili_ok and qdrant_ok:
+    live_counts = None
+    if args.check or args.qdrant or args.qdrant_embed or args.meili:
+        live_counts = await read_live_index_counts()
+        result["consistency"] = live_counts
+
+    meili_ok = live_counts is None or live_counts["meili_documents"] == len(chunks)
+    qdrant_ok = live_counts is None or (
+        live_counts["qdrant_points"] == len(chunks)
+        and (
+            live_counts["qdrant_vectors"] is None
+            or live_counts["qdrant_vectors"] == len(chunks)
+        )
+    )
+    if (args.qdrant_embed or args.meili or args.all) and meili_ok and qdrant_ok:
         update_document_status("approved")
 
-    print(SimpleNamespace(**result))
+    print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+    if args.check or args.qdrant or args.qdrant_embed or args.meili:
+        if not meili_ok or not qdrant_ok:
+            return 1
+    if not args.qdrant and not args.qdrant_embed and not args.meili:
+        return 0
     if not meili_ok or not qdrant_ok:
         return 1
     return 0
@@ -223,10 +278,12 @@ def main() -> int:
     parser.add_argument("--qdrant", action="store_true", help="Reset Qdrant collection to empty.")
     parser.add_argument("--qdrant-embed", action="store_true", help="Embed and upsert Postgres chunks into Qdrant.")
     parser.add_argument("--meili", action="store_true", help="Reset and rebuild Meilisearch from Postgres chunks.")
+    parser.add_argument("--all", action="store_true", help="Rebuild both indexes and verify exact counts.")
+    parser.add_argument("--check", action="store_true", help="Only compare live indexes with Postgres chunks.")
     parser.add_argument("--batch-size", type=int, default=500)
     args = parser.parse_args()
-    if not args.qdrant and not args.qdrant_embed and not args.meili:
-        parser.error("Pass at least one of --qdrant, --qdrant-embed, or --meili")
+    if not args.qdrant and not args.qdrant_embed and not args.meili and not args.all and not args.check:
+        parser.error("Pass --all, --check, or one of the index operation flags")
     return asyncio.run(main_async(args))
 
 

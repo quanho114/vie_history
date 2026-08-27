@@ -113,7 +113,16 @@ async def align_all():
                     "chu huy mân": "Chu Huy Mân",
                     "henri navarre": "Henri Navarre",
                     "christian de castries": "Christian de Castries",
-                    "nguyễn thị bình": "Hiệp định Paris 1973"
+                    "nguyễn thị bình": "Nguyễn Thị Bình",
+                    "núi thành": "Trận Núi Thành",
+                    "tạm ước": "Tạm ước Việt - Pháp (1946)",
+                    "chu văn tấn": "Chu Văn Tấn",
+                    "cầu giấy": "Trận Cầu Giấy",
+                    "xuân - hè 1972": "Chiến dịch Xuân – Hè 1972",
+                    "củ chi": "Địa đạo Củ Chi",
+                    "nam bộ kháng chiến": "Nam Bộ kháng chiến",
+                    "hạt lúa": "Chiến dịch Đồng bằng Bắc Bộ",
+                    "kháng chiến chống mỹ": "Kháng chiến chống Mỹ"
                 }
                 for k, v in alias_map.items():
                     if k in src_clean:

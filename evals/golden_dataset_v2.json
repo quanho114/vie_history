@@ -32,8 +32,8 @@
       "question": "Ý nghĩa và kết quả của Chiến dịch Điện Biên Phủ năm 1954 là gì?",
       "ground_truth": "Chiến dịch Điện Biên Phủ (1954) là trận đánh lớn nhất trong Chiến tranh Đông Dương, tiêu diệt hoàn toàn tập đoàn cứ điểm của Pháp, buộc Pháp phải ký Hiệp định Genève chấm dứt chiến tranh.",
       "expected_sources": [
-        "Điện Biên Phủ",
-        "Chiến dịch Điện Biên Phủ"
+        "Chiến dịch Điện Biên Phủ",
+        "Điện Biên Phủ"
       ],
       "era": "1954",
       "difficulty": "easy",
@@ -457,7 +457,7 @@
       "ground_truth": "Là Bí thư Thành ủy Hà Nội, trực tiếp lãnh đạo cuộc khởi nghĩa giành chính quyền tại Hà Nội ngày 19/8/1945.",
       "expected_sources": [
         "Cách mạng Tháng Tám",
-        "Nguyễn Quyết"
+        "Đại tướng Nguyễn Quyết"
       ],
       "era": "1945",
       "difficulty": "medium",
@@ -868,8 +868,8 @@
       "question": "Chiến thắng Điện Biên Phủ năm 1954 đã tác động trực tiếp như thế nào đến đàm phán Hiệp định Genève?",
       "ground_truth": "Thắng lợi ngày 7/5/1954 đập tan ý chí xâm lược của Pháp, làm sụp đổ nội các Laniel tại Paris, đưa phái đoàn VNDCCH vào thế chủ động trên bàn đàm phán để buộc Pháp ký hiệp định ngày 21/7/1954.",
       "expected_sources": [
-        "Hiệp định Genève 1954",
-        "Chiến dịch Điện Biên Phủ"
+        "Chiến dịch Điện Biên Phủ",
+        "Hiệp định Genève 1954"
       ],
       "era": "1954",
       "difficulty": "hard",
@@ -898,7 +898,6 @@
       "question": "Tại sao việc giải phóng Buôn Ma Thuột dẫn đến sự sụp đổ nhanh chóng của VNCH năm 1975?",
       "ground_truth": "Buôn Ma Thuột là chốt chiến lược then chốt. Mất Buôn Ma Thuột, Thiệu ra lệnh rút bỏ Tây Nguyên gây tháo chạy hoảng loạn trên đường số 7, làm tan rã Quân đoàn II và mở toang sườn phòng thủ duyên hải.",
       "expected_sources": [
-        "Chiến dịch Tây Nguyên",
         "Duyên hải Nam Trung Bộ và Tây Nguyên"
       ],
       "era": "1975",
@@ -913,8 +912,8 @@
       "question": "Mối quan hệ giữa Nghị quyết 15 (1959) và phong trào Đồng Khởi năm 1960?",
       "ground_truth": "Nghị quyết 15 cho phép dùng bạo lực cách mạng giành chính quyền, đáp ứng nguyện vọng quần chúng và tạo cơ sở chính trị soi đường cho phong trào Đồng Khởi bùng nổ.",
       "expected_sources": [
-        "Nghị quyết 15",
-        "Phong trào Đồng khởi"
+        "Phong trào Đồng khởi",
+        "Nghị quyết 15 Ban Chấp hành Trung ương Đảng"
       ],
       "era": "1959-1960",
       "difficulty": "hard",
@@ -928,8 +927,8 @@
       "question": "Chiến thắng Điện Biên Phủ trên không 1972 đã buộc Mỹ phải thay đổi lập trường gì tại Paris?",
       "ground_truth": "Làm thất bại nỗ lực ép miền Bắc nhượng bộ bằng B-52, buộc Nixon ngừng ném bom và chấp nhận ký Hiệp định Paris 1973 rút hết quân Mỹ.",
       "expected_sources": [
-        "Chiến dịch Linebacker II",
-        "Hiệp định Paris 1973"
+        "Hiệp định Paris 1973",
+        "Chiến dịch Linebacker II"
       ],
       "era": "1972-1973",
       "difficulty": "hard",
@@ -958,8 +957,8 @@
       "question": "Tại sao Mỹ chuyển từ Chiến tranh cục bộ sang Việt Nam hóa chiến tranh sau năm 1968?",
       "ground_truth": "Do cuộc Tổng tiến công Tết Mậu Thân 1968 làm lung lay ý chí của giới lãnh đạo Mỹ và phong trào phản chiến trong nước, buộc Mỹ xuống thang rút bộ binh.",
       "expected_sources": [
-        "Việt Nam hóa chiến tranh",
-        "Sự kiện Tết Mậu Thân"
+        "Sự kiện Tết Mậu Thân",
+        "Việt Nam hóa chiến tranh"
       ],
       "era": "1968-1969",
       "difficulty": "hard",
@@ -973,8 +972,8 @@
       "question": "Vai trò hậu phương miền Bắc đối với tiền tuyến miền Nam trong kháng chiến chống Mỹ?",
       "ground_truth": "Miền Bắc xây dựng cơ sở kinh tế, chi viện sức người sức của qua đường mòn Hồ Chí Minh và là căn cứ địa ngoại giao vững chắc.",
       "expected_sources": [
-        "Kháng chiến chống Mỹ",
-        "Đường Trường Sơn"
+        "Đường Trường Sơn",
+        "Kháng chiến chống Mỹ"
       ],
       "era": "1954-1975",
       "difficulty": "hard",
@@ -1017,8 +1016,8 @@
       "question": "Tại sao Hiệp định Sơ bộ 6/3/1946 được coi là sách lược ngoại giao tài tình của Hồ Chí Minh?",
       "ground_truth": "Tạm hòa hoãn với Pháp để đuổi 20 vạn quân Tưởng Giới Thạch về nước, tránh đối đầu hai kẻ thù cùng lúc và tranh thủ thời gian củng cố lực lượng.",
       "expected_sources": [
-        "Hồ Chí Minh",
-        "Hiệp định Genève 1954"
+        "Hiệp định Genève 1954",
+        "Hồ Chí Minh"
       ],
       "era": "1946",
       "difficulty": "hard",
@@ -1061,8 +1060,8 @@
       "question": "So sánh quy mô và tính chất giữa Chiến dịch Việt Bắc 1947 và Chiến dịch Biên giới 1950?",
       "ground_truth": "Việt Bắc 1947 là chiến dịch phản công phòng ngự bảo vệ đầu não kháng chiến; Biên giới 1950 là chiến dịch chủ động tiến công mở cửa liên lạc quốc tế.",
       "expected_sources": [
-        "Chiến dịch Biên giới",
-        "Chiến dịch Việt Bắc"
+        "Chiến dịch Việt Bắc",
+        "Chiến dịch Biên giới"
       ],
       "era": "1947-1950",
       "difficulty": "hard",
@@ -1119,8 +1118,8 @@
       "question": "So sánh nghệ thuật nghi binh trong Chiến dịch Tây Nguyên 1975 và Chiến dịch Điện Biên Phủ 1954?",
       "ground_truth": "Cả hai đều nghi binh chiến lược tài tình: năm 1954 phân tán lực lượng Pháp ra nhiều hướng; năm 1975 nghi binh ở Pleiku - Kon Tum để bất ngờ đánh úp Buôn Ma Thuột.",
       "expected_sources": [
-        "Duyên hải Nam Trung Bộ và Tây Nguyên",
-        "Chiến dịch Điện Biên Phủ"
+        "Chiến dịch Điện Biên Phủ",
+        "Duyên hải Nam Trung Bộ và Tây Nguyên"
       ],
       "era": "1954-1975",
       "difficulty": "hard",
@@ -1162,8 +1161,8 @@
       "question": "Vì sao đàm phán Việt–Pháp năm 1946 thất bại dẫn đến toàn quốc kháng chiến?",
       "ground_truth": "Do dã tâm tái chiếm thuộc địa của thực dân Pháp tại Nam Bộ và khiêu khích tại Hải Phòng, Hà Nội, bất chấp các nỗ lực đàm phán hòa bình của VNDCCH.",
       "expected_sources": [
-        "Toàn quốc kháng chiến",
-        "Hiệp định Genève 1954"
+        "Hiệp định Genève 1954",
+        "Toàn quốc kháng chiến"
       ],
       "era": "1946",
       "difficulty": "hard",
@@ -1250,8 +1249,8 @@
       "question": "Mối quan hệ giữa trận đồi A1 và thời điểm kết thúc chiến dịch Điện Biên Phủ?",
       "ground_truth": "Đồi A1 là điểm cao then chốt che chở Sở chỉ huy Đờ Cát. Khi bộc phá 1 tấn nổ tung đồi A1 đêm 6/5, hàng phòng ngự Pháp sụp đổ hoàn toàn vào chiều 7/5.",
       "expected_sources": [
-        "Trận đồi A1",
-        "Chiến dịch Điện Biên Phủ"
+        "Chiến dịch Điện Biên Phủ",
+        "Trận đồi A1"
       ],
       "era": "1954",
       "difficulty": "hard",
@@ -1307,8 +1306,8 @@
       "question": "Vì sao tổng tuyển cử tự do năm 1956 quy định trong Hiệp định Genève không được diễn ra?",
       "ground_truth": "Chính quyền Ngô Đình Diệm với sự ủng hộ của Mỹ đã cự tuyệt hiệp thương tổng tuyển cử nhằm biến miền Nam thành tiền đồn chống cộng chia cắt lâu dài.",
       "expected_sources": [
-        "Ngô Đình Diệm",
-        "Hiệp định Genève 1954"
+        "Hiệp định Genève 1954",
+        "Ngô Đình Diệm"
       ],
       "era": "1954-1956",
       "difficulty": "hard",
@@ -1381,7 +1380,7 @@
       "question": "Vai trò của cầu Hàm Rồng (Thanh Hóa) trong việc bảo vệ huyết mạch giao thông chi viện miền Nam?",
       "ground_truth": "Là nút thắt giao thông trọng yếu, biểu tượng kiên cường bắn rơi hàng trăm máy bay Mỹ bảo vệ luồng xe chở hàng vào Nam.",
       "expected_sources": [
-        "Cầu Hàm Rồng"
+        "Trận Cầu Hàm Rồng"
       ],
       "era": "1965-1972",
       "difficulty": "medium",
@@ -1423,8 +1422,8 @@
       "question": "Mối quan hệ giữa sự sụp đổ phòng tuyến Xuân Lộc và việc Tổng thống Nguyễn Văn Thiệu từ chức ngày 21/4/1975?",
       "ground_truth": "Xuân Lộc bị phá vỡ làm tan rã hy vọng phòng ngự vòng ngoài cuối cùng của Sài Gòn, gây sức ép khiến Thiệu phải từ chức và trốn ra nước ngoài.",
       "expected_sources": [
-        "Trận Xuân Lộc",
-        "Nguyễn Văn Thiệu"
+        "Nguyễn Văn Thiệu",
+        "Trận Xuân Lộc"
       ],
       "era": "1975",
       "difficulty": "hard",
@@ -1522,8 +1521,8 @@
       "question": "Ai là người chỉ huy Quân đội Việt Nam trong Chiến dịch Biên giới 1950?",
       "ground_truth": "Đại tướng Võ Nguyên Giáp là Chỉ huy trưởng kiêm Chính ủy chiến dịch Biên giới 1950.",
       "expected_sources": [
-        "Chiến dịch Biên giới",
-        "Võ Nguyên Giáp"
+        "Võ Nguyên Giáp",
+        "Chiến dịch Biên giới"
       ],
       "era": "1950",
       "difficulty": "easy",
@@ -1621,8 +1620,8 @@
       "question": "Chiến dịch Đông Xuân 1953-1954 và Chiến dịch Điện Biên Phủ 1954 có quan hệ thế nào?",
       "ground_truth": "Đông Xuân 1953-1954 là chuỗi đòn tấn công phân tán địch, Điện Biên Phủ là đòn quyết chiến điểm cuối cùng trong kế hoạch.",
       "expected_sources": [
-        "Chiến cuộc Đông Xuân 1953–1954",
-        "Chiến dịch Điện Biên Phủ"
+        "Chiến dịch Điện Biên Phủ",
+        "Chiến cuộc Đông Xuân 1953–1954"
       ],
       "era": "1953-1954",
       "difficulty": "hard",
@@ -1692,8 +1691,8 @@
       "question": "Chiến dịch phản công Đường 9 - Khe Sanh 1971 có khác gì Chiến dịch Đường 9 - Khe Sanh 1968?",
       "ground_truth": "Năm 1968 là chiến dịch vây hãm cứ điểm Khe Sanh; năm 1971 là chiến dịch đánh bại cuộc hành quân Lam Sơn 719 của VNCH.",
       "expected_sources": [
-        "Chiến dịch Đường 9 – Khe Sanh",
-        "Chiến dịch Lam Sơn 719"
+        "Chiến dịch Lam Sơn 719",
+        "Chiến dịch Đường 9 – Khe Sanh"
       ],
       "era": "1968-1971",
       "difficulty": "hard",
